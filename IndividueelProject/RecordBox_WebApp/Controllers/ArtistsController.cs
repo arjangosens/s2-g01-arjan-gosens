@@ -7,7 +7,7 @@ namespace RecordBox_WebApp.Controllers
 {
     public class ArtistsController : Controller
     {
-        private IArtistRepository _artistRepository;
+        private readonly IArtistRepository _artistRepository;
 
         public ArtistsController(IArtistRepository artistRepository)
         {
@@ -38,6 +38,25 @@ namespace RecordBox_WebApp.Controllers
                 actionResult = View(artistDetailVM);
             }
 
+            return actionResult;
+        }
+        [HttpGet]
+        public IActionResult Create()
+        {
+            ModifyArtistVM modifyArtistVM = new ModifyArtistVM();
+            return View("Modify", modifyArtistVM);
+        }
+
+        [HttpPost]
+        public IActionResult Create([Bind("Name,Description,ImageUrl")] ModifyArtistVM modifyArtistVM)
+        {
+            IActionResult actionResult = BadRequest();
+            if (ModelState.IsValid)
+            {
+                ArtistDTO artistDTO = new ArtistDTO(new Guid(), modifyArtistVM.Name!, modifyArtistVM.Description, modifyArtistVM.ImageUrl);
+                _artistRepository.Create(artistDTO);
+                actionResult = RedirectToAction("Index");
+            }
             return actionResult;
         }
     }

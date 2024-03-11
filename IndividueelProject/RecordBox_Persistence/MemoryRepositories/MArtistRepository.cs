@@ -23,6 +23,16 @@ namespace RecordBox_Persistence.MemoryRepositories
             };
         }
 
+        public void Create(ArtistDTO artist)
+        {
+            _artists.Add(new Artist(artist.ArtistId, artist.Name, artist.Description, artist.ImageUrl));
+        }
+
+        public void Delete(Guid id)
+        {
+            throw new NotImplementedException();
+        }
+
         public List<ArtistDTO> GetAll()
         {
             return _artists.Select(a => new ArtistDTO(a)).ToList();
@@ -31,6 +41,11 @@ namespace RecordBox_Persistence.MemoryRepositories
         public ArtistDTO? GetById(Guid id)
         {
             return _artists.Where(a => a.ArtistId == id).Select(a => new ArtistDTO(a)).FirstOrDefault();
+        }
+
+        public void Update(ArtistDTO artist)
+        {
+            throw new NotImplementedException();
         }
     }
 }
