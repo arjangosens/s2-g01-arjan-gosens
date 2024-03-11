@@ -1,0 +1,36 @@
+﻿using RecordBox_Application.DataTransferObjects;
+using RecordBox_Application.Interfaces;
+using RecordBox_Domain;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace RecordBox_Persistence.MemoryRepositories
+{
+    public class MArtistRepository : IArtistRepository
+    {
+        private List<Artist> _artists;
+
+        public MArtistRepository()
+        {
+            _artists = new List<Artist>()
+            {
+                new Artist(Guid.NewGuid(), "The Beatles", "The Beatles is a band...", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/The_Beatles_arrive_at_JFK_Airport.jpg/1280px-The_Beatles_arrive_at_JFK_Airport.jpg"),
+                new Artist(Guid.NewGuid(), "The Rolling Stones", null, "https://upload.wikimedia.org/wikipedia/commons/a/af/Stones_members_montage2.jpg"),
+                new Artist(Guid.NewGuid(), "The Who", null, null)
+            };
+        }
+
+        public List<ArtistDTO> GetAll()
+        {
+            return _artists.Select(a => new ArtistDTO(a)).ToList();
+        }
+
+        public ArtistDTO? GetById(Guid id)
+        {
+            return _artists.Where(a => a.ArtistId == id).Select(a => new ArtistDTO(a)).FirstOrDefault();
+        }
+    }
+}

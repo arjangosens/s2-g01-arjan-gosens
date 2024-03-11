@@ -1,0 +1,23 @@
+﻿@model ArtistOverviewVM
+@{
+    ViewData["Title"] = "Artists";
+}
+<div class="row text-center">
+    <h1>Artists</h1>
+</div>
+<div class="row">
+    @foreach (ArtistItemVM artist in Model.Artists)
+    {
+        <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+            <div class="card">
+                <img class="card-img-top artist-card-img" src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" alt="Card image">
+                <div class="card-body">
+                    <h4 class="card-title">@artist.Name</h4>
+                    <a asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-primary">View</a>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+

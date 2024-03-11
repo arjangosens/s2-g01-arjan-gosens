@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="MemoryRepositories\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\RecordBox_Application\RecordBox_Application.csproj" />
     <ProjectReference Include="..\RecordBox_Domain\RecordBox_Domain.csproj" />
   </ItemGroup>

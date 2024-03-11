@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using RecordBox_WebApp.Models;
+using RecordBox_Application.ViewModels;
+using RecordBox_Application.ViewModels.Artist;
 using System.Diagnostics;
 
 namespace RecordBox_WebApp.Controllers
@@ -11,16 +12,6 @@ namespace RecordBox_WebApp.Controllers
         public HomeController(ILogger<HomeController> logger)
         {
             _logger = logger;
-        }
-
-        public IActionResult Index()
-        {
-            return View();
-        }
-
-        public IActionResult Privacy()
-        {
-            return View();
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

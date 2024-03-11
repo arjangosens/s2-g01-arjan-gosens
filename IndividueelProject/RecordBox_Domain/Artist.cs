@@ -17,7 +17,7 @@
         public List<Release> ReleasesAsMainArtist { get { return _releasesAsMainArtist; } }
         public List<Release> ReleasesAsFeaturedArtist { get { return _releasesAsFeaturedArtist; } }
 
-        public Artist(Guid artistId, string name, string description, string imageUrl)
+        public Artist(Guid artistId, string name, string? description, string? imageUrl)
         {
             _artistId = artistId;
             _name = name;
