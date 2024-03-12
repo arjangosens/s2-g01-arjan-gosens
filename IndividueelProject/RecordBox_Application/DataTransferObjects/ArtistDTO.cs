@@ -21,13 +21,5 @@ namespace RecordBox_Application.DataTransferObjects
             Description = description;
             ImageUrl = imageUrl;
         }
-
-        public ArtistDTO(Artist artist)
-        {
-            ArtistId = artist.ArtistId;
-            Name = artist.Name;
-            Description = artist.Description;
-            ImageUrl = artist.ImageUrl;
-        }
     }
 }

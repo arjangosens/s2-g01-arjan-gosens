@@ -87,5 +87,11 @@ namespace RecordBox_WebApp.Controllers
 
             return actionResult;
         }
+
+        public IActionResult Delete(Guid id)
+        {
+            _artistRepository.Delete(id);
+            return RedirectToAction("Index");
+        }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using RecordBox_Application.DataTransferObjects;
 using RecordBox_Application.Interfaces;
+using RecordBox_Application.Mappers;
 using RecordBox_Domain;
 using System;
 using System.Collections.Generic;
@@ -30,17 +31,17 @@ namespace RecordBox_Persistence.MemoryRepositories
 
         public void Delete(Guid id)
         {
-            throw new NotImplementedException();
+            _artists.RemoveAll(a => a.ArtistId == id);
         }
 
         public List<ArtistDTO> GetAll()
         {
-            return _artists.Select(a => new ArtistDTO(a)).ToList();
+            return _artists.Select(a => ArtistMapper.ToArtistDTO(a)).ToList();
         }
 
         public ArtistDTO? GetById(Guid id)
         {
-            return _artists.Where(a => a.ArtistId == id).Select(a => new ArtistDTO(a)).FirstOrDefault();
+            return _artists.Where(a => a.ArtistId == id).Select(a => ArtistMapper.ToArtistDTO(a)).FirstOrDefault();
         }
 
         public void Update(ArtistDTO artist)

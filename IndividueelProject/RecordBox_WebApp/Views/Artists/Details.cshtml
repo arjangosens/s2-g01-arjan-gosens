@@ -5,8 +5,12 @@
 
 <div class="row mb-2">
     <div class="col d-flex flex-column justify-content-around bg-body artist-banner" style="background-image:url(@(Model.ImageUrl ?? "/img/artist-placeholder.jpg"));">
-        <div class="align-self-start flex-grow-1">
-            <a asp-action="Edit" asp-route-id="@Model.ArtistId" class="btn btn-light mt-2"><i class="fa-solid fa-pencil"></i></a>
+        <div class="align-self-start flex-grow-1 mt-2">
+            <a asp-action="Edit" asp-route-id="@Model.ArtistId" class="btn btn-sm btn-light"><i class="fa-solid fa-pencil"></i></a>
+            <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteArtistModal">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+
         </div>
         <div class="align-self-center">
             <h1 class="text-center  text-white fw-bold p-2">@Model.Name</h1>
@@ -19,3 +23,24 @@
         <p>@(Model.Description ?? "No information given...")</p>
     </div>
 </div>
+
+<!-- Modal -->
+<div class="modal fade" id="deleteArtistModal" tabindex="-1" aria-labelledby="deleteArtistModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="deleteArtistModalLabel">Delete artist?</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure that you want to delete the artist <b>"@Model.Name"</b>?</p>
+                <p class="text-danger">This action cannot be undone!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a asp-action="Delete" asp-route-id="@Model.ArtistId" class="btn btn-danger">Delete artist</a>
+            </div>
+        </div>
+    </div>
+</div>
+
