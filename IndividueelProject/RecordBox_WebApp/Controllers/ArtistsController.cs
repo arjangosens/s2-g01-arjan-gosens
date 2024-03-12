@@ -47,16 +47,44 @@ namespace RecordBox_WebApp.Controllers
             return View("Modify", modifyArtistVM);
         }
 
+        [HttpGet]
+        public IActionResult Edit(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            ArtistDTO? artistDTO = _artistRepository.GetById(id);
+
+            if (artistDTO != null)
+            {
+                ModifyArtistVM modifyArtistVM = new ModifyArtistVM(artistDTO.ArtistId, artistDTO.Name, artistDTO?.Description, artistDTO?.ImageUrl);
+                actionResult = View("Modify", modifyArtistVM);
+            }
+
+            return actionResult;
+        }
+
         [HttpPost]
-        public IActionResult Create(ModifyArtistVM model)
+        public IActionResult Save(ModifyArtistVM model)
         {
             IActionResult actionResult = BadRequest();
+
             if (ModelState.IsValid)
             {
-                ArtistDTO artistDTO = new ArtistDTO(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
-                _artistRepository.Create(artistDTO);
-                actionResult = RedirectToAction("Index");
+                if (model.ArtistId != null)
+                {
+                    ArtistDTO artistDTO = new ArtistDTO(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
+                    _artistRepository.Update(artistDTO);
+
+                    actionResult = RedirectToAction("Details", new { id = artistDTO.ArtistId });
+                }
+                else
+                {
+                    ArtistDTO artistDTO = new ArtistDTO(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
+                    _artistRepository.Create(artistDTO);
+
+                    actionResult = RedirectToAction("Index");
+                }
             }
+
             return actionResult;
         }
     }

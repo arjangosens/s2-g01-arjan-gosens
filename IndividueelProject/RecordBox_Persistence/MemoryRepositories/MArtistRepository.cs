@@ -45,7 +45,14 @@ namespace RecordBox_Persistence.MemoryRepositories
 
         public void Update(ArtistDTO artist)
         {
-            throw new NotImplementedException();
+            Artist? artistToUpdate = _artists.FirstOrDefault(a => a.ArtistId == artist.ArtistId);
+
+            if (artistToUpdate != null)
+            {
+                artistToUpdate.Name = artist.Name;
+                artistToUpdate.Description = artist.Description;
+                artistToUpdate.ImageUrl = artist.ImageUrl;
+            }
         }
     }
 }

@@ -12,7 +12,6 @@ namespace RecordBox_Application.ViewModels.Artist
         public Guid? ArtistId { get; set; }
 
         [Required(ErrorMessage = "Name is required")]
-        [MinLength(1, ErrorMessage = "Name must be at least 2 characters long")]
         public string? Name { get; set; }
 
         public string? Description { get; set; }
@@ -24,7 +23,7 @@ namespace RecordBox_Application.ViewModels.Artist
  
         }
 
-        public ModifyArtistVM(Guid artistId, string name, string description, string imageUrl)
+        public ModifyArtistVM(Guid artistId, string name, string? description, string? imageUrl)
         {
             ArtistId = artistId;
             Name = name;
