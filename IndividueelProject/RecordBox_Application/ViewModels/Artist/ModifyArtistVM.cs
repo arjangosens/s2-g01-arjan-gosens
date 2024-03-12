@@ -11,10 +11,12 @@ namespace RecordBox_Application.ViewModels.Artist
     {
         public Guid? ArtistId { get; set; }
 
-        [StringLength(60, MinimumLength = 1)]
         [Required(ErrorMessage = "Name is required")]
+        [MinLength(1, ErrorMessage = "Name must be at least 2 characters long")]
         public string? Name { get; set; }
+
         public string? Description { get; set; }
+
         public string? ImageUrl { get; set; }
 
         public ModifyArtistVM()

@@ -48,12 +48,12 @@ namespace RecordBox_WebApp.Controllers
         }
 
         [HttpPost]
-        public IActionResult Create([Bind("Name,Description,ImageUrl")] ModifyArtistVM modifyArtistVM)
+        public IActionResult Create(ModifyArtistVM model)
         {
             IActionResult actionResult = BadRequest();
             if (ModelState.IsValid)
             {
-                ArtistDTO artistDTO = new ArtistDTO(new Guid(), modifyArtistVM.Name!, modifyArtistVM.Description, modifyArtistVM.ImageUrl);
+                ArtistDTO artistDTO = new ArtistDTO(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
                 _artistRepository.Create(artistDTO);
                 actionResult = RedirectToAction("Index");
             }
