@@ -1,11 +1,11 @@
 using RecordBox_Application.Interfaces;
-using RecordBox_Persistence.MemoryRepositories;
+using RecordBox_Persistence.DBRepositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<IArtistRepository, MArtistRepository>();
+builder.Services.AddSingleton<IArtistRepository, DBArtistRepository>();
 
 var app = builder.Build();
 

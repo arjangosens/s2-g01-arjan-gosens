@@ -10,17 +10,27 @@
 
 </div>
 <div class="row">
-    @foreach (ArtistItemVM artist in Model.Artists)
+    @if (Model.Artists.Count > 0)
     {
-        <div class="col-12 col-sm-6 col-md-4 col-xl-3 mb-4">
-            <div class="card">
-                <img class="card-img-top artist-card-img" src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" alt="Card image">
-                <div class="card-body">
-                    <h4 class="card-title">@artist.Name</h4>
-                    <a asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-primary stretched-link">View</a>
+        @foreach (ArtistItemVM artist in Model.Artists)
+        {
+            <div class="col-12 col-sm-6 col-md-4 col-xl-3 mb-4">
+                <div class="card">
+                    <img class="card-img-top artist-card-img" src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" alt="Card image">
+                    <div class="card-body">
+                        <h4 class="card-title">@artist.Name</h4>
+                        <a asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-primary stretched-link">View</a>
+                    </div>
                 </div>
             </div>
+        }
+    }
+    else
+    {
+        <div class="col text-center">
+            <p>No artists were found...</p>
         </div>
     }
+
 </div>
 

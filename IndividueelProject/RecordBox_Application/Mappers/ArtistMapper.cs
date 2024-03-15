@@ -1,4 +1,4 @@
-﻿using RecordBox_Application.DataTransferObjects;
+﻿using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Domain;
 using System;
 using System.Collections.Generic;

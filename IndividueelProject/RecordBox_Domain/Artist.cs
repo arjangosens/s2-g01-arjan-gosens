@@ -1,4 +1,4 @@
-﻿namespace RecordBox_Domain
+namespace RecordBox_Domain
 {
     public class Artist
     {

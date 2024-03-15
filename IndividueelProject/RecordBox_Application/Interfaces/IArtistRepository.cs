@@ -1,4 +1,4 @@
-﻿using RecordBox_Application.DataTransferObjects;
+﻿using RecordBox_Application.DataTransferObjects.Artist;
 
 namespace RecordBox_Application.Interfaces
 {
