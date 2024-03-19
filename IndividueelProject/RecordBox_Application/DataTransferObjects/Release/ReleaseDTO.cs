@@ -20,6 +20,17 @@ namespace RecordBox_Application.DataTransferObjects.Release
         public List<ArtistDTO> MainArtists { get; set; }
         public List<ArtistDTO> FeaturedArtists { get; set; }
 
+        public ReleaseDTO(Guid releaseId, string name, ReleaseType releaseType)
+        {
+            Songs = new List<string>();
+            MainArtists = new List<ArtistDTO>();
+            FeaturedArtists = new List<ArtistDTO>();
+
+            ReleaseId = releaseId;
+            Name = name;
+            ReleaseType = releaseType;
+        }
+
         public ReleaseDTO(Guid releaseId, string name, ReleaseType releaseType, string? imageUrl, string? genre, List<string> songs)
         {
             ReleaseId = releaseId;

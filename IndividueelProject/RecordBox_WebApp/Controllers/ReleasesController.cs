@@ -18,6 +18,27 @@ namespace RecordBox_WebApp.Controllers
             _artistRepository = artistRepository;
         }
 
+        public IActionResult Details(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+
+            ReleaseDTO? releaseDTO = _releaseRepository.GetById(id);
+
+            if (releaseDTO != null)
+            {
+                ReleaseDetailVM releaseDetailVM = new ReleaseDetailVM(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType) { 
+                    ReleaseDate = releaseDTO.ReleaseDate,
+                    Genre = releaseDTO.Genre,
+                    ImageUrl = releaseDTO.ImageUrl
+                };
+
+
+                actionResult = View(releaseDetailVM);
+            }
+
+            return actionResult;
+        }
+
         [HttpGet]
         public IActionResult Create(Guid id)
         {

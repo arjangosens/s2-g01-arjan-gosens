@@ -13,7 +13,7 @@
 
         </div>
         <div class="align-self-center">
-            <h1 class="text-center  text-white fw-bold p-2">@Model.Name</h1>
+            <h1 class="text-center text-white fw-bold p-2">@Model.Name</h1>
         </div>
     </div>
 </div>
@@ -38,14 +38,14 @@
         <div class="row mb-2">
             <div class="col text-center">
                 <h2>Releases</h2>
-                
+
                 <div class="d-flex flex-row">
                     <hr class="flex-grow-1 me-2" />
                     <a asp-controller="Releases" asp-action="Create" asp-route-id="@Model.ArtistId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
                     <hr class="flex-grow-1 ms-2" />
                 </div>
-                
-                
+
+
                 @if (Model.Releases.Count > 0)
                 {
                     @foreach (ReleaseItemVM release in Model.Releases)
@@ -58,6 +58,7 @@
                                     <small>@release.ReleaseDate</small>
                                 </div>
                                 <p class="card-text">@release.ReleaseType</p>
+                                <a asp-controller="Releases" asp-action="Details" asp-route-id="@release.ReleaseId" class="stretched-link"></a>
                             </div>
                         </div>
                     }

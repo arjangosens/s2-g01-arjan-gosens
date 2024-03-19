@@ -91,7 +91,38 @@ namespace RecordBox_Persistence.DBRepositories
 
         public ReleaseDTO? GetById(Guid id)
         {
-            throw new NotImplementedException();
+            OpenConnection();
+
+            SqlCommand command = new SqlCommand("Release_GetById", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add(new SqlParameter("@ReleaseId", id));
+
+            using SqlDataReader reader = command.ExecuteReader();
+            ReleaseDTO? release = null;
+
+            if (reader.HasRows)
+            {
+                reader.Read();
+
+                ReleaseType releaseType = (ReleaseType)reader.GetInt32("ReleaseType");
+                string? imageUrl = (reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl"));
+                string? genre = (reader.IsDBNull("Genre") ? null : reader.GetString("Genre"));
+                DateOnly? releaseDate = (reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate")));
+
+                release = new ReleaseDTO(reader.GetGuid("ReleaseId"), reader.GetString("Name"), releaseType)
+                {
+                    ImageUrl = imageUrl,
+                    Genre = genre,
+                    ReleaseDate = releaseDate
+                };
+            }
+
+            CloseConnection();
+
+            return release;
         }
 
         public void RemoveArtist(Guid releaseId, Guid artistId)
