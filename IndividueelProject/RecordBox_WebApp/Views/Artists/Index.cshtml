@@ -5,6 +5,11 @@
 <div class="row text-center mb-4">
     <div class="col">
         <h1 class="page-header">Artists</h1>
+        <div class="d-flex flex-row">
+            <hr class="flex-grow-1 me-2" />
+            <a asp-action="Create" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+            <hr class="flex-grow-1 ms-2" />
+        </div>
         <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add new artist</a>
     </div>
 
@@ -28,7 +33,7 @@
     else
     {
         <div class="col text-center">
-            <p>No artists were found...</p>
+            <p class="text-secondary">No artists were found...</p>
         </div>
     }
 

@@ -1,0 +1,53 @@
+﻿@model ModifyReleaseVM
+@{
+    ViewData["Title"] = Model.GetTitle();
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <h1 class="page-header text-center">@Model.GetTitle()</h1>
+        <form asp-action="Save" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!--ReleaseId-->
+            <input asp-for="ReleaseId" type="hidden" />
+            <input asp-for="InitialArtistId" type="hidden" />
+
+            <!--Name-->
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Name <small class="text-danger">(required)</small></label>
+                <input asp-for="Name" placeholder="Name" type="text" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <!--Release type-->
+            <div class="mb-3">
+                <label asp-for="ReleaseType" class="form-label">Release type <small class="text-danger">(required)</small></label>
+                <select class="form-select" asp-for="ReleaseType" asp-items="Html.GetEnumSelectList<ReleaseType>()">
+                </select>
+            </div>
+
+            <!--Genre-->
+            <div class="mb-3">
+                <label asp-for="Genre" class="form-label">Genre</label>
+                <input asp-for="Genre" placeholder="Genre" type="text" class="form-control" />
+                <span asp-validation-for="Genre" class="text-danger"></span>
+            </div>
+
+            <!--Release date-->
+            <div class="mb-3">
+                <label asp-for="ReleaseDate" class="form-label">Release date</label>
+                <input asp-for="ReleaseDate" type="date" class="form-control" />
+                <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+            </div>
+
+            <!--Image URL-->
+            <div class="mb-4">
+                <label asp-for="ImageUrl" class="form-label">Image URL</label>
+                <input asp-for="ImageUrl" placeholder="https://www.example.com/image.jpg" type="text" class="form-control" />
+            </div>
+
+            <input type="submit" value="Submit" class="btn btn-primary" />
+        </form>
+    </div>
+</div>

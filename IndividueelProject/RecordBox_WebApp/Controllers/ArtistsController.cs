@@ -1,17 +1,21 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.DataTransferObjects.Artist;
+using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.ViewModels.Artist;
+using RecordBox_Application.ViewModels.Release;
 
 namespace RecordBox_WebApp.Controllers
 {
     public class ArtistsController : Controller
     {
         private readonly IArtistRepository _artistRepository;
+        private readonly IReleaseRepository _releaseRepository;
 
-        public ArtistsController(IArtistRepository artistRepository)
+        public ArtistsController(IArtistRepository artistRepository, IReleaseRepository releaseRepository)
         {
             _artistRepository = artistRepository;
+            _releaseRepository = releaseRepository;
         }
 
         public IActionResult Index()
@@ -34,7 +38,23 @@ namespace RecordBox_WebApp.Controllers
 
             if (artistDTO != null)
             {
-                ArtistDetailVM artistDetailVM = new ArtistDetailVM(artistDTO.ArtistId, artistDTO.Name, artistDTO.Description, artistDTO.ImageUrl);
+                ArtistDetailVM artistDetailVM = new ArtistDetailVM(artistDTO.ArtistId, artistDTO.Name) { 
+                    Description = artistDTO.Description,
+                    ImageUrl = artistDTO.ImageUrl,
+                };
+
+                List<ReleaseCollectiontemDTO> releases = _releaseRepository.GetByArtist(artistDTO.ArtistId, true);
+                foreach (ReleaseCollectiontemDTO release in releases)
+                {
+                    artistDetailVM.Releases.Add(new ReleaseItemVM(release.ReleaseId, release.Name, release.ReleaseType, release.ImageUrl, release.ReleaseDate));
+                }
+
+                List<ReleaseCollectiontemDTO> appearances = _releaseRepository.GetByArtist(artistDTO.ArtistId, false);
+                foreach (ReleaseCollectiontemDTO appearance in appearances)
+                {
+                    artistDetailVM.Releases.Add(new ReleaseItemVM(appearance.ReleaseId, appearance.Name, appearance.ReleaseType, appearance.ImageUrl, appearance.ReleaseDate));
+                }
+
                 actionResult = View(artistDetailVM);
             }
 

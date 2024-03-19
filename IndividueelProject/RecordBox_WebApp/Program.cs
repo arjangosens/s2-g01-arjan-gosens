@@ -5,7 +5,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<IArtistRepository, DBArtistRepository>();
+builder.Services.AddScoped<IArtistRepository, DBArtistRepository>();
+builder.Services.AddScoped<IReleaseRepository, DBReleaseRepository>();
 
 var app = builder.Build();
 

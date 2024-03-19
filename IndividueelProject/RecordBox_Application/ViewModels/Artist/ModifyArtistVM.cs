@@ -33,10 +33,10 @@ namespace RecordBox_Application.ViewModels.Artist
 
         public string GetTitle()
         {
-            string title = "Add new Artist";
+            string title = "Add new artist";
             if (ArtistId != null)
             {
-                title = "Modify Artist";
+                title = "Modify artist";
             }
             return title;
         }

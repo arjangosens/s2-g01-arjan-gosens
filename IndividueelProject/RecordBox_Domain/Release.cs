@@ -11,6 +11,7 @@ namespace RecordBox_Domain
         private Guid _releaseId;
         private string _name;
         private ReleaseType _releaseType;
+        private DateOnly? _releaseDate;
         private string? _imageUrl;
         private string? _genre;
         private List<string> _songs;
@@ -21,18 +22,29 @@ namespace RecordBox_Domain
         public Guid ReleaseId { get { return _releaseId; } private set { _releaseId = value;  } }
         public string Name { get { return _name; } set { _name = value; } }
         public ReleaseType ReleaseType { get { return _releaseType; } set { _releaseType = value; } }
+        public DateOnly? ReleaseDate { get { return _releaseDate; } set { _releaseDate = value; } }
         public string? ImageUrl { get { return _imageUrl; } set { _imageUrl = value; } }
         public string? Genre { get { return _genre; } set { _genre = value; } }
         public List<string> Songs { get { return _songs; } }
         public List<Artist> MainArtists { get { return _mainArtists; } }
         public List<Artist> FeaturedArtists { get { return _featuredArtists; } }
 
+        public Release(Guid releaseId, string name, ReleaseType releaseType)
+        {
+            _songs = new List<string>();
+            _mainArtists = new List<Artist>();
+            _featuredArtists = new List<Artist>();
+            _releaseId = releaseId;
+            _name = name;
+            _releaseType = releaseType;
+        }
 
-        public Release(Guid releaseId, string name, ReleaseType releaseType, string? imageUrl, string? genre, List<string> songs, List<Artist> mainArtists, List<Artist> featuredArtists)
+        public Release(Guid releaseId, string name, ReleaseType releaseType, DateOnly? releaseDate, string? imageUrl, string? genre, List<string> songs, List<Artist> mainArtists, List<Artist> featuredArtists)
         {
             _releaseId = releaseId;
             _name = name;
             _releaseType = releaseType;
+            _releaseDate = releaseDate;
             _imageUrl = imageUrl;
             _songs = new List<string>();
             _mainArtists = new List<Artist>();

@@ -18,13 +18,72 @@
     </div>
 </div>
 <div class="row justify-content-center">
-    <div class="col-12 col-md-10 col-lg-8 text-center">
-        <h2>Description</h2>
-        <p>@(Model.Description ?? "No information given...")</p>
+    <div class="col-12 col-md-10 col-lg-8">
+        <!--Description-->
+        <div class="row mb-2">
+            <div class="col text-center">
+                <h2>Description</h2>
+                @if (String.IsNullOrEmpty(Model.Description))
+                {
+                    <p class="text-secondary">No information given...</p>
+                }
+                else
+                {
+                    <p>@Model.Description</p>
+                }
+            </div>
+        </div>
+
+        <!--Releases-->
+        <div class="row mb-2">
+            <div class="col text-center">
+                <h2>Releases</h2>
+                
+                <div class="d-flex flex-row">
+                    <hr class="flex-grow-1 me-2" />
+                    <a asp-controller="Releases" asp-action="Create" asp-route-id="@Model.ArtistId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+                    <hr class="flex-grow-1 ms-2" />
+                </div>
+                
+                
+                @if (Model.Releases.Count > 0)
+                {
+                    @foreach (ReleaseItemVM release in Model.Releases)
+                    {
+                        <div class="card text-start d-flex flex-row mb-2">
+                            <img src="@(release.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="...">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h5 class="card-title">@release.Name</h5>
+                                    <small>@release.ReleaseDate</small>
+                                </div>
+                                <p class="card-text">@release.ReleaseType</p>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-secondary">No releases found...</p>
+                }
+
+                <!--Appearances-->
+                @if (Model.Appearances.Count > 0)
+                {
+                    <h4>Appeared on</h4>
+                    <ul class="list-group">
+                        @foreach (ReleaseItemVM appearance in Model.Appearances)
+                        {
+                            <li>@appearance.Name</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Modal -->
+<!-- Delete artist modal -->
 <div class="modal fade" id="deleteArtistModal" tabindex="-1" aria-labelledby="deleteArtistModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -43,4 +102,3 @@
         </div>
     </div>
 </div>
-
