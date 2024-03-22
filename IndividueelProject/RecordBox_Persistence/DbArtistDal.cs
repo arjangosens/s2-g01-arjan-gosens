@@ -10,9 +10,9 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 
-namespace RecordBox_Persistence.DBRepositories
+namespace RecordBox_Persistence
 {
-    public class DBArtistRepository : DBRepositoryBase, IArtistRepository
+    public class DbArtistDal : DbDalBase, IArtistDal
     {
         public void Create(ArtistDTO artist)
         {
@@ -67,8 +67,8 @@ namespace RecordBox_Persistence.DBRepositories
                 {
                     Guid artistId = reader.GetGuid("ArtistId");
                     string name = reader.GetString("Name");
-                    string? description = (reader.IsDBNull("Description") ? null : reader.GetString("Description"));
-                    string? imageUrl = (reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl"));
+                    string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
+                    string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
                     ArtistDTO artist = new ArtistDTO(reader.GetGuid("ArtistId"), reader.GetString("Name"), description, imageUrl);
                     artists.Add(artist);
                 }
@@ -96,8 +96,8 @@ namespace RecordBox_Persistence.DBRepositories
             if (reader.HasRows)
             {
                 reader.Read();
-                string? description = (reader.IsDBNull("Description") ? null : reader.GetString("Description"));
-                string? imageUrl = (reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl"));
+                string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
+                string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
                 artistDTO = new ArtistDTO(reader.GetGuid("ArtistId"), reader.GetString("Name"), description, imageUrl);
             }
 

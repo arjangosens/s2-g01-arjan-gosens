@@ -2,7 +2,7 @@
 
 namespace RecordBox_Application.Interfaces
 {
-    public interface IArtistRepository
+    public interface IArtistDal
     {
         List<ArtistDTO> GetAll();
         ArtistDTO? GetById(Guid id);

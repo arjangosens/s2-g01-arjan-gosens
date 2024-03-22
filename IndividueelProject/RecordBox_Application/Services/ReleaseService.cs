@@ -1,0 +1,77 @@
+﻿using RecordBox_Application.DataTransferObjects.Release;
+using RecordBox_Application.Interfaces;
+using RecordBox_Application.Mappers;
+using RecordBox_Domain;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace RecordBox_Application.Services
+{
+    public class ReleaseService
+    {
+        private readonly IReleaseDal _releaseDal;
+
+        public ReleaseService(IReleaseDal releaseDal)
+        {
+            _releaseDal = releaseDal;
+        }
+
+        public List<Release> GetAll()
+        {
+            List<Release> releases = new List<Release>();
+
+            List<ReleaseCollectiontemDTO> releasesDTOs = _releaseDal.GetAll();
+
+            foreach (ReleaseCollectiontemDTO releaseDTO in releasesDTOs)
+            {
+                releases.Add(ReleaseMapper.ToDomain(releaseDTO));
+            }
+
+            return releases;
+        }
+
+        public List<Release> GetByArtist(Guid artistId, bool? isMainArtist)
+        {
+            List<Release> releases = new List<Release>();
+
+            List<ReleaseCollectiontemDTO> releasesDTOs = _releaseDal.GetByArtist(artistId, isMainArtist);
+
+            foreach (ReleaseCollectiontemDTO releaseDTO in releasesDTOs)
+            {
+                releases.Add(ReleaseMapper.ToDomain(releaseDTO));
+            }
+
+            return releases;
+        }
+
+        public Release? GetById(Guid id)
+        {
+            Release? release = null;
+            ReleaseDTO? releaseDTO = _releaseDal.GetById(id);
+
+            if (releaseDTO != null)
+            {
+                release = ReleaseMapper.ToDomain(releaseDTO);
+            }
+
+            return release;
+        }
+
+        public void Create(Release release, Guid artistId)
+        {
+            ReleaseCreationDTO dto = ReleaseMapper.ToReleaseCreationDTO(release, artistId);
+
+            _releaseDal.Create(dto);
+        }
+
+        public void Update(Release release)
+        {
+            ReleaseDTO dto = ReleaseMapper.ToReleaseDTO(release);
+
+            _releaseDal.Update(dto);
+        }
+    }
+}

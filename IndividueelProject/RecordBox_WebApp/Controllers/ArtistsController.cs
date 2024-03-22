@@ -2,30 +2,32 @@
 using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.Interfaces;
+using RecordBox_Application.Services;
 using RecordBox_Application.ViewModels.Artist;
 using RecordBox_Application.ViewModels.Release;
+using RecordBox_Domain;
 
 namespace RecordBox_WebApp.Controllers
 {
     public class ArtistsController : Controller
     {
-        private readonly IArtistRepository _artistRepository;
-        private readonly IReleaseRepository _releaseRepository;
+        private readonly ArtistService _artistService;
+        private readonly ReleaseService _releaseService;
 
-        public ArtistsController(IArtistRepository artistRepository, IReleaseRepository releaseRepository)
+        public ArtistsController(IArtistDal artistDal, IReleaseDal releaseDal)
         {
-            _artistRepository = artistRepository;
-            _releaseRepository = releaseRepository;
+            _artistService = new ArtistService(artistDal);
+            _releaseService = new ReleaseService(releaseDal);
         }
 
         public IActionResult Index()
         {
             ArtistOverviewVM artistOverviewVM = new ArtistOverviewVM();
 
-            List<ArtistDTO> artists = _artistRepository.GetAll();
-            foreach (ArtistDTO artistDTO in artists)
+            List<Artist> artists = _artistService.GetAll();
+            foreach (Artist artist in artists)
             {
-                artistOverviewVM.Artists.Add(new ArtistItemVM(artistDTO.ArtistId, artistDTO.Name, artistDTO.ImageUrl));
+                artistOverviewVM.Artists.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
             }
 
             return View(artistOverviewVM);
@@ -34,23 +36,24 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Details(Guid id)
         {
             IActionResult actionResult = NotFound();
-            ArtistDTO? artistDTO = _artistRepository.GetById(id);
+            Artist? artist = _artistService.GetById(id);
 
-            if (artistDTO != null)
+            if (artist != null)
             {
-                ArtistDetailVM artistDetailVM = new ArtistDetailVM(artistDTO.ArtistId, artistDTO.Name) { 
-                    Description = artistDTO.Description,
-                    ImageUrl = artistDTO.ImageUrl,
+                ArtistDetailVM artistDetailVM = new ArtistDetailVM(artist.ArtistId, artist.Name)
+                {
+                    Description = artist.Description,
+                    ImageUrl = artist.ImageUrl,
                 };
 
-                List<ReleaseCollectiontemDTO> releases = _releaseRepository.GetByArtist(artistDTO.ArtistId, true);
-                foreach (ReleaseCollectiontemDTO release in releases)
+                List<Release> releases = _releaseService.GetByArtist(artist.ArtistId, true);
+                foreach (Release release in releases)
                 {
                     artistDetailVM.Releases.Add(new ReleaseItemVM(release.ReleaseId, release.Name, release.ReleaseType, release.ImageUrl, release.ReleaseDate));
                 }
 
-                List<ReleaseCollectiontemDTO> appearances = _releaseRepository.GetByArtist(artistDTO.ArtistId, false);
-                foreach (ReleaseCollectiontemDTO appearance in appearances)
+                List<Release> appearances = _releaseService.GetByArtist(artist.ArtistId, false);
+                foreach (Release appearance in appearances)
                 {
                     artistDetailVM.Releases.Add(new ReleaseItemVM(appearance.ReleaseId, appearance.Name, appearance.ReleaseType, appearance.ImageUrl, appearance.ReleaseDate));
                 }
@@ -60,6 +63,7 @@ namespace RecordBox_WebApp.Controllers
 
             return actionResult;
         }
+
         [HttpGet]
         public IActionResult Create()
         {
@@ -71,11 +75,11 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Edit(Guid id)
         {
             IActionResult actionResult = NotFound();
-            ArtistDTO? artistDTO = _artistRepository.GetById(id);
+            Artist? artist = _artistService.GetById(id);
 
-            if (artistDTO != null)
+            if (artist != null)
             {
-                ModifyArtistVM modifyArtistVM = new ModifyArtistVM(artistDTO.ArtistId, artistDTO.Name, artistDTO?.Description, artistDTO?.ImageUrl);
+                ModifyArtistVM modifyArtistVM = new ModifyArtistVM(artist.ArtistId, artist.Name, artist?.Description, artist?.ImageUrl);
                 actionResult = View("Modify", modifyArtistVM);
             }
 
@@ -91,15 +95,15 @@ namespace RecordBox_WebApp.Controllers
             {
                 if (model.ArtistId != null)
                 {
-                    ArtistDTO artistDTO = new ArtistDTO(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
-                    _artistRepository.Update(artistDTO);
+                    Artist artist = new Artist(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
+                    _artistService.Update(artist);
 
-                    actionResult = RedirectToAction("Details", new { id = artistDTO.ArtistId });
+                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
                 else
                 {
-                    ArtistDTO artistDTO = new ArtistDTO(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
-                    _artistRepository.Create(artistDTO);
+                    Artist artist = new Artist(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
+                    _artistService.Create(artist);
 
                     actionResult = RedirectToAction("Index");
                 }
@@ -110,7 +114,7 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Delete(Guid id)
         {
-            _artistRepository.Delete(id);
+            _artistService.Delete(id);
             return RedirectToAction("Index");
         }
     }

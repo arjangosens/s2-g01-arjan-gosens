@@ -8,12 +8,12 @@ using System.Threading.Tasks;
 
 namespace RecordBox_Application.DataTransferObjects.Artist
 {
-    public class ArtistDTO
+    public record ArtistDTO
     {
-        public Guid ArtistId { get; private set; }
-        public string Name { get; set; }
-        public string? Description { get; set; }
-        public string? ImageUrl { get; set; }
+        public Guid ArtistId { get; init; }
+        public string Name { get; init; }
+        public string? Description { get; init; }
+        public string? ImageUrl { get; init; }
 
         public ArtistDTO(Guid artistId, string name, string? description, string? imageUrl)
         {

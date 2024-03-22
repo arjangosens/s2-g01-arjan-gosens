@@ -3,7 +3,7 @@ using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 
 namespace RecordBox_Application.Interfaces
 {
-    public interface IReleaseRepository
+    public interface IReleaseDal
     {
         List<ReleaseCollectiontemDTO> GetAll();
         List<ReleaseCollectiontemDTO> GetByArtist(Guid artistId, bool? isMainArtist);

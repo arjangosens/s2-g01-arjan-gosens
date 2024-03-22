@@ -6,11 +6,43 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace RecordBox_Application.Mappers
 {
     public static class ReleaseMapper
     {
+        public static Release ToDomain(ReleaseCollectiontemDTO releaseDTO)
+        {
+            Release release = new Release(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType)
+            {
+                ImageUrl = releaseDTO.ImageUrl,
+                ReleaseDate = releaseDTO.ReleaseDate
+            };
+            return release;
+        }
 
+        public static Release ToDomain(ReleaseDTO releaseDTO)
+        {
+            Release release = new Release(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType)
+            {
+                ImageUrl = releaseDTO.ImageUrl,
+                Genre = releaseDTO.Genre,
+                ReleaseDate = releaseDTO.ReleaseDate
+            };
+
+            release.Songs.AddRange(releaseDTO.Songs);
+            return release;
+        }
+
+        public static ReleaseCreationDTO ToReleaseCreationDTO(Release release, Guid artistId)
+        {
+            return new ReleaseCreationDTO(release.ReleaseId, artistId, release.Name, release.ReleaseType, release.ReleaseDate, release.ImageUrl, release.Genre, release.Songs);
+        }
+
+        public static ReleaseDTO ToReleaseDTO(Release release)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

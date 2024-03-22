@@ -10,9 +10,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RecordBox_Persistence.DBRepositories
+namespace RecordBox_Persistence
 {
-    public class DBReleaseRepository : DBRepositoryBase, IReleaseRepository
+    public class DbReleaseDal : DbDalBase, IReleaseDal
     {
         public void AddArtist(ReleaseArtistCreationDTO releaseArtist)
         {
@@ -71,8 +71,8 @@ namespace RecordBox_Persistence.DBRepositories
                 while (reader.Read())
                 {
                     ReleaseType releaseType = (ReleaseType)reader.GetInt32("ReleaseType");
-                    string? imageUrl = (reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl"));
-                    DateOnly? releaseDate = (reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate")));
+                    string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
+                    DateOnly? releaseDate = reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
 
                     ReleaseCollectiontemDTO release = new ReleaseCollectiontemDTO(reader.GetGuid("ReleaseId"), reader.GetString("Name"), releaseType)
                     {
@@ -108,9 +108,9 @@ namespace RecordBox_Persistence.DBRepositories
                 reader.Read();
 
                 ReleaseType releaseType = (ReleaseType)reader.GetInt32("ReleaseType");
-                string? imageUrl = (reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl"));
-                string? genre = (reader.IsDBNull("Genre") ? null : reader.GetString("Genre"));
-                DateOnly? releaseDate = (reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate")));
+                string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
+                string? genre = reader.IsDBNull("Genre") ? null : reader.GetString("Genre");
+                DateOnly? releaseDate = reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
 
                 release = new ReleaseDTO(reader.GetGuid("ReleaseId"), reader.GetString("Name"), releaseType)
                 {

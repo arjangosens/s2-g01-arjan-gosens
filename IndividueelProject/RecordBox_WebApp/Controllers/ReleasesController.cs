@@ -2,34 +2,40 @@
 using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.Interfaces;
+using RecordBox_Application.Services;
 using RecordBox_Application.ViewModels.Artist;
 using RecordBox_Application.ViewModels.Release;
+using RecordBox_Domain;
 
 namespace RecordBox_WebApp.Controllers
 {
     public class ReleasesController : Controller
     {
-        private readonly IReleaseRepository _releaseRepository;
-        private readonly IArtistRepository _artistRepository;
+        private readonly ReleaseService _releaseService;
+        private readonly ArtistService _artistService;
 
-        public ReleasesController(IReleaseRepository releaseRepository, IArtistRepository artistRepository)
+        // TODO: Remove these and use services instead
+        private readonly IReleaseDal _releaseRepository;
+        private readonly IArtistDal _artistRepository;
+
+        public ReleasesController(IReleaseDal releaseRepository, IArtistDal artistRepository)
         {
-            _releaseRepository = releaseRepository;
-            _artistRepository = artistRepository;
+            _releaseService = new ReleaseService(releaseRepository);
+            _artistService = new ArtistService(artistRepository);
         }
 
         public IActionResult Details(Guid id)
         {
             IActionResult actionResult = NotFound();
 
-            ReleaseDTO? releaseDTO = _releaseRepository.GetById(id);
+            Release? release = _releaseService.GetById(id);
 
-            if (releaseDTO != null)
+            if (release != null)
             {
-                ReleaseDetailVM releaseDetailVM = new ReleaseDetailVM(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType) { 
-                    ReleaseDate = releaseDTO.ReleaseDate,
-                    Genre = releaseDTO.Genre,
-                    ImageUrl = releaseDTO.ImageUrl
+                ReleaseDetailVM releaseDetailVM = new ReleaseDetailVM(release.ReleaseId, release.Name, release.ReleaseType) { 
+                    ReleaseDate = release.ReleaseDate,
+                    Genre = release.Genre,
+                    ImageUrl = release.ImageUrl
                 };
 
 
@@ -45,7 +51,7 @@ namespace RecordBox_WebApp.Controllers
             IActionResult actionResult = NotFound();
             ModifyReleaseVM modifyReleaseVM = new ModifyReleaseVM();
 
-            ArtistDTO? mainArtist = _artistRepository.GetById(id);
+            Artist? mainArtist = _artistService.GetById(id);
             if (mainArtist != null)
             {
                 modifyReleaseVM.InitialArtistId = mainArtist.ArtistId;
@@ -71,13 +77,14 @@ namespace RecordBox_WebApp.Controllers
                     Guid releaseId = Guid.NewGuid();
                     Guid artistId = (Guid)model.InitialArtistId;
 
-                    ReleaseCreationDTO releaseCreationDTO = new ReleaseCreationDTO(releaseId, artistId, model.Name!, model.ReleaseType)
+                    Release release = new Release(releaseId, model.Name!, model.ReleaseType)
                     {
                         ReleaseDate = model.ReleaseDate,
                         Genre = model.Genre,
                         ImageUrl = model.ImageUrl
                     };
-                    _releaseRepository.Create(releaseCreationDTO);
+
+                    _releaseService.Create(release, artistId);
 
                     //TODO: Navigate to release details instead of artist
                     actionResult = RedirectToAction("Details", "Artists", new { id = artistId });

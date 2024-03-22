@@ -5,14 +5,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RecordBox_Persistence.DBRepositories
+namespace RecordBox_Persistence
 {
-    public abstract class DBRepositoryBase
+    public abstract class DbDalBase
     {
         private readonly string _connectionString;
         protected SqlConnection connection;
 
-        protected DBRepositoryBase()
+        protected DbDalBase()
         {
             string? connectionString = Environment.GetEnvironmentVariable("RECORDBOX_DB");
             if (!string.IsNullOrEmpty(connectionString))

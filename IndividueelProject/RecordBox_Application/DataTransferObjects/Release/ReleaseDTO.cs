@@ -8,17 +8,17 @@ using System.Threading.Tasks;
 
 namespace RecordBox_Application.DataTransferObjects.Release
 {
-    public class ReleaseDTO
+    public record ReleaseDTO
     {
-        public Guid ReleaseId { get; private set; }
-        public string Name { get; set; }
-        public ReleaseType ReleaseType { get; set; }
-        public string? ImageUrl { get; set; }
-        public string? Genre { get; set; }
-        public DateOnly? ReleaseDate { get; set; }
-        public List<string> Songs { get; set; }
-        public List<ArtistDTO> MainArtists { get; set; }
-        public List<ArtistDTO> FeaturedArtists { get; set; }
+        public Guid ReleaseId { get; init; }
+        public string Name { get; init; }
+        public ReleaseType ReleaseType { get; init; }
+        public string? ImageUrl { get; init; }
+        public string? Genre { get; init; }
+        public DateOnly? ReleaseDate { get; init; }
+        public List<string> Songs { get; init; }
+        public List<ArtistDTO> MainArtists { get; init; }
+        public List<ArtistDTO> FeaturedArtists { get; init; }
 
         public ReleaseDTO(Guid releaseId, string name, ReleaseType releaseType)
         {
