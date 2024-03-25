@@ -27,11 +27,10 @@ namespace RecordBox_Application.ViewModels.Release
 
         public string? Genre { get; set; }
 
-        public List<string> Songs { get; set; }
+        public string? Songs { get; set; }
 
         public ModifyReleaseVM()
         {
-            Songs = new List<string>();
         }
 
         public string GetTitle()

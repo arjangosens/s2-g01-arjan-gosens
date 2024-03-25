@@ -17,18 +17,17 @@ namespace RecordBox_Application.DataTransferObjects.Release
         public DateOnly? ReleaseDate { get; init; }
         public string? ImageUrl { get; init; }
         public string? Genre { get; init; }
-        public List<string> Songs { get; init; }
+        public string? Songs { get; init; }
         
         public ReleaseCreationDTO(Guid releaseId, Guid artistId, string name, ReleaseType releaseType)
         {
-            Songs = new List<string>();
             ReleaseId = releaseId;
             ArtistId = artistId;
             Name = name;
             ReleaseType = releaseType;
         }
 
-        public ReleaseCreationDTO(Guid releaseId, Guid artistId, string name, ReleaseType releaseType, DateOnly? releaseDate, string? imageUrl, string? genre, List<string> songs)
+        public ReleaseCreationDTO(Guid releaseId, Guid artistId, string name, ReleaseType releaseType, DateOnly? releaseDate, string? imageUrl, string? genre, string? songs)
         {
             ReleaseId = releaseId;
             ArtistId = artistId;

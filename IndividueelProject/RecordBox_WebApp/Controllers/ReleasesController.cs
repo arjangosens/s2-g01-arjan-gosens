@@ -35,7 +35,8 @@ namespace RecordBox_WebApp.Controllers
                 ReleaseDetailVM releaseDetailVM = new ReleaseDetailVM(release.ReleaseId, release.Name, release.ReleaseType) { 
                     ReleaseDate = release.ReleaseDate,
                     Genre = release.Genre,
-                    ImageUrl = release.ImageUrl
+                    ImageUrl = release.ImageUrl,
+                    Songs = release.Songs
                 };
 
 
@@ -68,6 +69,12 @@ namespace RecordBox_WebApp.Controllers
             IActionResult actionResult = BadRequest();
             if (ModelState.IsValid)
             {
+                List<string> songs = new();
+                if (!string.IsNullOrEmpty(model.Songs))
+                {
+                    songs = model.Songs.Split(',').ToList();
+                }
+
                 if (model.ReleaseId != null)
                 {
 
@@ -83,6 +90,11 @@ namespace RecordBox_WebApp.Controllers
                         Genre = model.Genre,
                         ImageUrl = model.ImageUrl
                     };
+
+                    foreach (string song in songs)
+                    {
+                        release.AddSong(song);
+                    }
 
                     _releaseService.Create(release, artistId);
 

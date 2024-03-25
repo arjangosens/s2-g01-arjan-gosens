@@ -35,6 +35,7 @@ namespace RecordBox_Persistence
             command.Parameters.Add(new SqlParameter("@ImageUrl", release.ImageUrl));
             command.Parameters.Add(new SqlParameter("@Genre", release.Genre));
             command.Parameters.Add(new SqlParameter("@ReleaseDate", release.ReleaseDate));
+            command.Parameters.Add(new SqlParameter("@Songs", release.Songs));
 
             command.ExecuteNonQuery();
 
@@ -111,12 +112,19 @@ namespace RecordBox_Persistence
                 string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
                 string? genre = reader.IsDBNull("Genre") ? null : reader.GetString("Genre");
                 DateOnly? releaseDate = reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
+                List<string> songs = new List<string>();
+
+                if (!reader.IsDBNull("Songs"))
+                {
+                    songs = reader.GetString("Songs").Split('\n').ToList();
+                }
 
                 release = new ReleaseDTO(reader.GetGuid("ReleaseId"), reader.GetString("Name"), releaseType)
                 {
                     ImageUrl = imageUrl,
                     Genre = genre,
-                    ReleaseDate = releaseDate
+                    ReleaseDate = releaseDate,
+                    Songs = songs
                 };
             }
 

@@ -42,9 +42,15 @@
             </div>
 
             <!--Image URL-->
-            <div class="mb-4">
+            <div class="mb-3">
                 <label asp-for="ImageUrl" class="form-label">Image URL</label>
                 <input asp-for="ImageUrl" placeholder="https://www.example.com/image.jpg" type="text" class="form-control" />
+            </div>
+
+            <!--Songs-->
+            <div class="mb-4">
+                <label asp-for="Songs" class="form-label">Songs <small class="text-info">(one per line)</small></label>
+                <textarea asp-for="Songs" placeholder="Songs" type="text" class="form-control" rows="3"></textarea>
             </div>
 
             <input type="submit" value="Submit" class="btn btn-primary" />

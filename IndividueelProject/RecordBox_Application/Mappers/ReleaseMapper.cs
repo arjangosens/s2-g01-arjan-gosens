@@ -28,7 +28,7 @@ namespace RecordBox_Application.Mappers
             {
                 ImageUrl = releaseDTO.ImageUrl,
                 Genre = releaseDTO.Genre,
-                ReleaseDate = releaseDTO.ReleaseDate
+                ReleaseDate = releaseDTO.ReleaseDate,
             };
 
             release.Songs.AddRange(releaseDTO.Songs);
@@ -37,7 +37,14 @@ namespace RecordBox_Application.Mappers
 
         public static ReleaseCreationDTO ToReleaseCreationDTO(Release release, Guid artistId)
         {
-            return new ReleaseCreationDTO(release.ReleaseId, artistId, release.Name, release.ReleaseType, release.ReleaseDate, release.ImageUrl, release.Genre, release.Songs);
+            string? songs = null;
+
+            if (release.Songs != null)
+            {
+                songs = string.Join("\n", release.Songs);
+            }
+
+            return new ReleaseCreationDTO(release.ReleaseId, artistId, release.Name, release.ReleaseType, release.ReleaseDate, release.ImageUrl, release.Genre, songs);
         }
 
         public static ReleaseDTO ToReleaseDTO(Release release)
