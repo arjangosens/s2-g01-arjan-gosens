@@ -70,6 +70,29 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [HttpGet]
+        public IActionResult Edit(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            ModifyReleaseVM modifyReleaseVM = new ModifyReleaseVM();
+
+            Release? release = _releaseService.GetById(id);
+            if (release != null)
+            {
+                modifyReleaseVM.ReleaseId = release.ReleaseId;
+                modifyReleaseVM.Name = release.Name;
+                modifyReleaseVM.ReleaseType = release.ReleaseType;
+                modifyReleaseVM.ReleaseDate = release.ReleaseDate;
+                modifyReleaseVM.Genre = release.Genre;
+                modifyReleaseVM.ImageUrl = release.ImageUrl;
+                modifyReleaseVM.Songs = string.Join("\n", release.Songs);
+
+                actionResult = View("Modify", modifyReleaseVM);
+            }
+
+            return actionResult;
+        }
+
         [HttpPost]
         public IActionResult Save(ModifyReleaseVM model)
         {
@@ -84,7 +107,21 @@ namespace RecordBox_WebApp.Controllers
 
                 if (model.ReleaseId != null)
                 {
+                    Guid releaseId = (Guid)model.ReleaseId;
+                    Release release = new Release(releaseId, model.Name!, model.ReleaseType) {
+                        ReleaseDate = model.ReleaseDate,
+                        Genre = model.Genre,
+                        ImageUrl = model.ImageUrl
+                    };
 
+                    foreach (string song in songs)
+                    {
+                        release.AddSong(song);
+                    }
+
+                    _releaseService.Update(release);
+
+                    actionResult = RedirectToAction("Details", new { id = releaseId });
                 }
                 else if (model.InitialArtistId != null)
                 {
@@ -105,8 +142,7 @@ namespace RecordBox_WebApp.Controllers
 
                     _releaseService.Create(release, artistId);
 
-                    //TODO: Navigate to release details instead of artist
-                    actionResult = RedirectToAction("Details", "Artists", new { id = artistId });
+                    actionResult = RedirectToAction("Details", new { id = releaseId });
                 }
             }
 

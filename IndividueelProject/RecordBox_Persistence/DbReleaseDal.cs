@@ -28,6 +28,12 @@ namespace RecordBox_Persistence
                 CommandType = CommandType.StoredProcedure
             };
 
+            string? songs = null;
+            if (!String.IsNullOrEmpty(release.Songs))
+            {
+                songs = release.Songs;
+            }
+
             command.Parameters.Add(new SqlParameter("@ReleaseId", release.ReleaseId));
             command.Parameters.Add(new SqlParameter("@ArtistId", release.ArtistId));
             command.Parameters.Add(new SqlParameter("@Name", release.Name));
@@ -35,7 +41,7 @@ namespace RecordBox_Persistence
             command.Parameters.Add(new SqlParameter("@ImageUrl", release.ImageUrl));
             command.Parameters.Add(new SqlParameter("@Genre", release.Genre));
             command.Parameters.Add(new SqlParameter("@ReleaseDate", release.ReleaseDate));
-            command.Parameters.Add(new SqlParameter("@Songs", release.Songs));
+            command.Parameters.Add(new SqlParameter("@Songs", songs));
 
             command.ExecuteNonQuery();
 
@@ -140,7 +146,30 @@ namespace RecordBox_Persistence
 
         public void Update(ReleaseDTO release)
         {
-            throw new NotImplementedException();
+            OpenConnection();
+
+            SqlCommand command = new SqlCommand("Release_Update", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            string? songs = null;
+            if (release.Songs.Count > 0)
+            {
+                songs = string.Join("\n", release.Songs);
+            }
+
+            command.Parameters.Add(new SqlParameter("@ReleaseId", release.ReleaseId));
+            command.Parameters.Add(new SqlParameter("@Name", release.Name));
+            command.Parameters.Add(new SqlParameter("@ReleaseType", release.ReleaseType));
+            command.Parameters.Add(new SqlParameter("@ImageUrl", release.ImageUrl));
+            command.Parameters.Add(new SqlParameter("@Genre", release.Genre));
+            command.Parameters.Add(new SqlParameter("@ReleaseDate", release.ReleaseDate));
+            command.Parameters.Add(new SqlParameter("@Songs", songs));
+
+            command.ExecuteNonQuery();
+
+            CloseConnection();
         }
     }
 }

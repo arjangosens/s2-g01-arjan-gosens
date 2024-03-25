@@ -49,7 +49,13 @@ namespace RecordBox_Application.Mappers
 
         public static ReleaseDTO ToReleaseDTO(Release release)
         {
-            throw new NotImplementedException();
+            return new ReleaseDTO(release.ReleaseId, release.Name, release.ReleaseType)
+            {
+                ReleaseDate = release.ReleaseDate,
+                Genre = release.Genre,
+                ImageUrl = release.ImageUrl,
+                Songs = release.Songs
+            };
         }
     }
 }
