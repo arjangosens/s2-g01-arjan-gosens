@@ -14,14 +14,10 @@ namespace RecordBox_WebApp.Controllers
         private readonly ReleaseService _releaseService;
         private readonly ArtistService _artistService;
 
-        // TODO: Remove these and use services instead
-        private readonly IReleaseDal _releaseRepository;
-        private readonly IArtistDal _artistRepository;
-
-        public ReleasesController(IReleaseDal releaseRepository, IArtistDal artistRepository)
+        public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal)
         {
-            _releaseService = new ReleaseService(releaseRepository);
-            _artistService = new ArtistService(artistRepository);
+            _releaseService = new ReleaseService(releaseDal);
+            _artistService = new ArtistService(artistDal);
         }
 
         public IActionResult Details(Guid id)
@@ -39,6 +35,17 @@ namespace RecordBox_WebApp.Controllers
                     Songs = release.Songs
                 };
 
+                List<Artist> mainArtists = _artistService.GetByRelease(release.ReleaseId, true);
+                foreach (Artist artist in mainArtists)
+                {
+                    releaseDetailVM.MainArtists.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                }
+
+                List<Artist> featuredArtists = _artistService.GetByRelease(release.ReleaseId, false);
+                foreach (Artist artist in featuredArtists)
+                {
+                    releaseDetailVM.FeaturedArtists.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                }
 
                 actionResult = View(releaseDetailVM);
             }

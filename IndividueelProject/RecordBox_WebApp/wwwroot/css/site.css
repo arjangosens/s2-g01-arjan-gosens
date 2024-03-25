@@ -28,6 +28,13 @@ body {
     object-position: center;
 }
 
+.artist-list-img {
+    width: 3rem;
+    height: 3rem;
+    object-fit: cover;
+    object-position: center;
+}
+
 .release-card-img {
     width: auto;
     height: 10rem;

@@ -106,6 +106,39 @@ namespace RecordBox_Persistence
             return artistDTO;
         }
 
+        public List<ArtistDTO> GetByRelease(Guid releaseId, bool? isMainArtist)
+        {
+            OpenConnection();
+
+            SqlCommand command = new SqlCommand("Artist_GetByReleaseId", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add(new SqlParameter("@ReleaseId", releaseId));
+            command.Parameters.Add(new SqlParameter("@IsMainArtist", isMainArtist));
+
+            using SqlDataReader reader = command.ExecuteReader();
+            List<ArtistDTO> artists = new List<ArtistDTO>();
+
+            if (reader.HasRows)
+            {
+                while (reader.Read())
+                {
+                    Guid artistId = reader.GetGuid("ArtistId");
+                    string name = reader.GetString("Name");
+                    string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
+                    string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
+                    ArtistDTO artist = new ArtistDTO(reader.GetGuid("ArtistId"), reader.GetString("Name"), description, imageUrl);
+                    artists.Add(artist);
+                }
+            }
+
+            CloseConnection();
+
+            return artists;
+        }
+
         public void Update(ArtistDTO artist)
         {
             OpenConnection();

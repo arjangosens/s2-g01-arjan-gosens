@@ -34,6 +34,20 @@ namespace RecordBox_Application.Services
             return artists;
         }
 
+        public List<Artist> GetByRelease(Guid releaseId, bool? isMainArtist)
+        {
+            List<Artist> artists = new List<Artist>();
+
+            List<ArtistDTO> artistsDTOs = _artistDal.GetByRelease(releaseId, isMainArtist);
+
+            foreach (ArtistDTO artistDTO in artistsDTOs)
+            {
+                artists.Add(ArtistMapper.ToDomain(artistDTO));
+            }
+
+            return artists;
+        }
+
         public Artist? GetById(Guid id)
         {
             ArtistDTO? artistDTO = _artistDal.GetById(id);
