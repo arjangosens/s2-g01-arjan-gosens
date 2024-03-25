@@ -50,7 +50,18 @@ namespace RecordBox_Persistence
 
         public void Delete(Guid id)
         {
-            throw new NotImplementedException();
+            OpenConnection();
+
+            SqlCommand command = new SqlCommand("Release_Delete", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add(new SqlParameter("@ReleaseId", id));
+
+            command.ExecuteNonQuery();
+
+            CloseConnection();
         }
 
         public List<ReleaseCollectiontemDTO> GetAll()

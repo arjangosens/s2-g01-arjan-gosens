@@ -73,5 +73,10 @@ namespace RecordBox_Application.Services
 
             _releaseDal.Update(dto);
         }
+
+        public void Delete(Guid id)
+        {
+            _releaseDal.Delete(id);
+        }
     }
 }

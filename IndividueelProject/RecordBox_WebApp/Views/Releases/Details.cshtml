@@ -16,7 +16,7 @@
     <div class="col-12 col-md-10 col-lg-8">
 
         <a asp-action="Edit" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-pencil"></i></a>
-        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteArtistModal">
+        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReleaseModal">
             <i class="fa-solid fa-trash"></i>
         </button>
 
@@ -85,6 +85,26 @@
                         }
                     </ol>
                 }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete release modal -->
+<div class="modal fade" id="deleteReleaseModal" tabindex="-1" aria-labelledby="deleteReleaseModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="deleteReleaseModalLabel">Delete release?</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure that you want to delete the release <b>"@Model.Name"</b>?</p>
+                <p class="text-danger">This action cannot be undone!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a asp-action="Delete" asp-route-id="@Model.ReleaseId" class="btn btn-danger">Delete release</a>
             </div>
         </div>
     </div>
