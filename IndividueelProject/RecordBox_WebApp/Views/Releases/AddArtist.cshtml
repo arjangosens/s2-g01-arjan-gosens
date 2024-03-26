@@ -1,0 +1,33 @@
+﻿@model ReleaseArtistVM
+@{
+    ViewData["Title"] = $"Add artist to {Model.ReleaseName}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <h1 class="page-header text-center">Add artist to release</h1>
+        <h4 class="text-center">Selected release: @Model.ReleaseName</h4>
+        <hr />
+        <form asp-action="AddArtist" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!--ReleaseId-->
+            <input asp-for="ReleaseId" type="hidden" />
+
+            <!--Artist-->
+            <div class="mb-3">
+                <label asp-for="ArtistId" class="form-label">Artist <small class="text-danger">(required)</small></label>
+                <select class="form-select" asp-for="ArtistId" asp-items="@(new SelectList(Model.AvailableArtists, nameof(ArtistItemVM.ArtistId), nameof(ArtistItemVM.Name)))">
+                </select>
+            </div>
+
+            <!--IsMainArtist-->
+            <div class="mb-4 form-check">
+                <input asp-for="IsMainArtist" class="form-check-input" />
+                <label asp-for="IsMainArtist" class="form-check">Is main artist?</label>
+            </div>
+
+            <input type="submit" value="Submit" class="btn btn-primary" />
+        </form>
+    </div>
+</div>

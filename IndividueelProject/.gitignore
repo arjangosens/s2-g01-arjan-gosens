@@ -23,8 +23,8 @@ mono_crash.*
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
-[Rr]elease/
-[Rr]eleases/
+[Bb]in/[Rr]elease/
+[Bb]in/[Rr]eleases/
 x64/
 x86/
 [Ww][Ii][Nn]32/
@@ -55,7 +55,7 @@ nunit-*.xml
 
 # Build Results of an ATL Project
 [Dd]ebugPS/
-[Rr]eleasePS/
+[Bb]in/[Rr]eleasePS/
 dlldata.c
 
 # Benchmark Results
