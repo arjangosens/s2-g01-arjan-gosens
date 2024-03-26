@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RecordBox_Application\RecordBox_Application.csproj" />
+    <ProjectReference Include="..\RecordBox_Domain\RecordBox_Domain.csproj" />
+    <ProjectReference Include="..\RecordBox_Persistence\RecordBox_Persistence.csproj" />
+  </ItemGroup>
+
+</Project>

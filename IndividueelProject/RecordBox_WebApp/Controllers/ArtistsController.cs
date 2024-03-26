@@ -1,0 +1,121 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using RecordBox_Application.DataTransferObjects.Artist;
+using RecordBox_Application.DataTransferObjects.Release;
+using RecordBox_Application.Interfaces;
+using RecordBox_Application.Services;
+using RecordBox_Application.ViewModels.Artist;
+using RecordBox_Application.ViewModels.Release;
+using RecordBox_Domain;
+
+namespace RecordBox_WebApp.Controllers
+{
+    public class ArtistsController : Controller
+    {
+        private readonly ArtistService _artistService;
+        private readonly ReleaseService _releaseService;
+
+        public ArtistsController(IArtistDal artistDal, IReleaseDal releaseDal)
+        {
+            _artistService = new ArtistService(artistDal);
+            _releaseService = new ReleaseService(releaseDal);
+        }
+
+        public IActionResult Index()
+        {
+            ArtistOverviewVM artistOverviewVM = new ArtistOverviewVM();
+
+            List<Artist> artists = _artistService.GetAll();
+            foreach (Artist artist in artists)
+            {
+                artistOverviewVM.Artists.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+            }
+
+            return View(artistOverviewVM);
+        }
+
+        public IActionResult Details(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            Artist? artist = _artistService.GetById(id);
+
+            if (artist != null)
+            {
+                ArtistDetailVM artistDetailVM = new ArtistDetailVM(artist.ArtistId, artist.Name)
+                {
+                    Description = artist.Description,
+                    ImageUrl = artist.ImageUrl,
+                };
+
+                List<Release> releases = _releaseService.GetByArtist(artist.ArtistId, true);
+                foreach (Release release in releases)
+                {
+                    artistDetailVM.Releases.Add(new ReleaseItemVM(release.ReleaseId, release.Name, release.ReleaseType, release.ImageUrl, release.ReleaseDate));
+                }
+
+                List<Release> appearances = _releaseService.GetByArtist(artist.ArtistId, false);
+                foreach (Release appearance in appearances)
+                {
+                    artistDetailVM.Appearances.Add(new ReleaseItemVM(appearance.ReleaseId, appearance.Name, appearance.ReleaseType, appearance.ImageUrl, appearance.ReleaseDate));
+                }
+
+                actionResult = View(artistDetailVM);
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet]
+        public IActionResult Create()
+        {
+            ModifyArtistVM modifyArtistVM = new ModifyArtistVM();
+            return View("Modify", modifyArtistVM);
+        }
+
+        [HttpGet]
+        public IActionResult Edit(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            Artist? artist = _artistService.GetById(id);
+
+            if (artist != null)
+            {
+                ModifyArtistVM modifyArtistVM = new ModifyArtistVM(artist.ArtistId, artist.Name, artist?.Description, artist?.ImageUrl);
+                actionResult = View("Modify", modifyArtistVM);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost]
+        public IActionResult Save(ModifyArtistVM model)
+        {
+            IActionResult actionResult = BadRequest();
+
+            if (ModelState.IsValid)
+            {
+                if (model.ArtistId != null)
+                {
+                    Artist artist = new Artist(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
+                    _artistService.Update(artist);
+
+                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
+                }
+                else
+                {
+                    Artist artist = new Artist(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
+                    _artistService.Create(artist);
+
+                    actionResult = RedirectToAction("Index");
+                }
+            }
+
+            return actionResult;
+        }
+
+        public IActionResult Delete(Guid id)
+        {
+            _artistService.Delete(id);
+            return RedirectToAction("Index");
+        }
+    }
+}
