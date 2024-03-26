@@ -73,12 +73,20 @@
                 @if (Model.Appearances.Count > 0)
                 {
                     <h4>Appeared on</h4>
-                    <ul class="list-group">
-                        @foreach (ReleaseItemVM appearance in Model.Appearances)
-                        {
-                            <li>@appearance.Name</li>
-                        }
-                    </ul>
+                    @foreach (ReleaseItemVM appearance in Model.Appearances)
+                    {
+                        <div class="card text-start d-flex flex-row mb-2">
+                            <img src="@(appearance.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="...">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h5 class="card-title">@appearance.Name</h5>
+                                    <small>@appearance.ReleaseDate</small>
+                                </div>
+                                <p class="card-text">@appearance.ReleaseType</p>
+                                <a asp-controller="Releases" asp-action="Details" asp-route-id="@appearance.ReleaseId" class="stretched-link"></a>
+                            </div>
+                        </div>
+                    }
                 }
             </div>
         </div>

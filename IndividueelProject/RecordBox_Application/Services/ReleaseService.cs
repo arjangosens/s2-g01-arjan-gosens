@@ -1,4 +1,5 @@
 ﻿using RecordBox_Application.DataTransferObjects.Release;
+using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
 using RecordBox_Domain;
@@ -77,6 +78,17 @@ namespace RecordBox_Application.Services
         public void Delete(Guid id)
         {
             _releaseDal.Delete(id);
+        }
+
+        public void AddArtist(Guid releaseId, Guid artistId, bool isMainArtist)
+        {
+            ReleaseArtistCreationDTO releaseArtistCreationDTO = new ReleaseArtistCreationDTO() { 
+                ReleaseId = releaseId,
+                ArtistId = artistId,
+                IsMainArtist = isMainArtist
+            };
+
+            _releaseDal.AddArtist(releaseArtistCreationDTO);
         }
     }
 }

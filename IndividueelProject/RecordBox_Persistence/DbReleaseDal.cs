@@ -16,7 +16,20 @@ namespace RecordBox_Persistence
     {
         public void AddArtist(ReleaseArtistCreationDTO releaseArtist)
         {
-            throw new NotImplementedException();
+            OpenConnection();
+
+            SqlCommand command = new SqlCommand("ReleaseArtist_Create", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add(new SqlParameter("@ReleaseId", releaseArtist.ReleaseId));
+            command.Parameters.Add(new SqlParameter("@ArtistId", releaseArtist.ArtistId));
+            command.Parameters.Add(new SqlParameter("@IsMainArtist", releaseArtist.IsMainArtist));
+
+            command.ExecuteNonQuery();
+
+            CloseConnection();
         }
 
         public void Create(ReleaseCreationDTO release)

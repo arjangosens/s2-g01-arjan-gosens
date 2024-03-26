@@ -27,8 +27,7 @@
                 <h2>Artists</h2>
                 <div class="d-flex flex-row">
                     <hr class="flex-grow-1 me-2" />
-                    <!--TODO: Trigger add artist modal-->
-                    <a asp-action="Create" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+                    <a asp-action="AddArtist" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
                     <hr class="flex-grow-1 ms-2" />
                 </div>
 
@@ -51,7 +50,7 @@
 
                 @if (Model.FeaturedArtists.Count > 0)
                 {
-                    <h4>Featured</h4>
+                    <h4 class="mt-2">Featuring</h4>
                     <div class="list-group">
                         @foreach (ArtistItemVM artist in Model.FeaturedArtists)
                         {

@@ -55,7 +55,7 @@ namespace RecordBox_WebApp.Controllers
                 List<Release> appearances = _releaseService.GetByArtist(artist.ArtistId, false);
                 foreach (Release appearance in appearances)
                 {
-                    artistDetailVM.Releases.Add(new ReleaseItemVM(appearance.ReleaseId, appearance.Name, appearance.ReleaseType, appearance.ImageUrl, appearance.ReleaseDate));
+                    artistDetailVM.Appearances.Add(new ReleaseItemVM(appearance.ReleaseId, appearance.Name, appearance.ReleaseType, appearance.ImageUrl, appearance.ReleaseDate));
                 }
 
                 actionResult = View(artistDetailVM);

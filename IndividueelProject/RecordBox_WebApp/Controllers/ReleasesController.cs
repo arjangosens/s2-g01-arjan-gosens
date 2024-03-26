@@ -28,7 +28,8 @@ namespace RecordBox_WebApp.Controllers
 
             if (release != null)
             {
-                ReleaseDetailVM releaseDetailVM = new ReleaseDetailVM(release.ReleaseId, release.Name, release.ReleaseType) { 
+                ReleaseDetailVM releaseDetailVM = new ReleaseDetailVM(release.ReleaseId, release.Name, release.ReleaseType)
+                {
                     ReleaseDate = release.ReleaseDate,
                     Genre = release.Genre,
                     ImageUrl = release.ImageUrl,
@@ -108,7 +109,8 @@ namespace RecordBox_WebApp.Controllers
                 if (model.ReleaseId != null)
                 {
                     Guid releaseId = (Guid)model.ReleaseId;
-                    Release release = new Release(releaseId, model.Name!, model.ReleaseType) {
+                    Release release = new Release(releaseId, model.Name!, model.ReleaseType)
+                    {
                         ReleaseDate = model.ReleaseDate,
                         Genre = model.Genre,
                         ImageUrl = model.ImageUrl
@@ -153,6 +155,65 @@ namespace RecordBox_WebApp.Controllers
         {
             _releaseService.Delete(id);
             return RedirectToAction("Index", "Artists");
+        }
+
+        [HttpGet]
+        public IActionResult AddArtist(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+
+            Release? release = _releaseService.GetById(id);
+            if (release != null)
+            {
+                List<Artist> existingArtists = _artistService.GetByRelease(id, null);
+                List<Artist> allArtists = _artistService.GetAll();
+
+                List<ArtistItemVM> existingArtistItemVMs = new List<ArtistItemVM>();
+                List<ArtistItemVM> availableArtistItemVMs = new List<ArtistItemVM>();
+
+                foreach (Artist artist in allArtists)
+                {
+                    if (existingArtists.Exists(a => a.ArtistId == artist.ArtistId))
+                    {
+                        existingArtistItemVMs.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                    }
+                    else
+                    {
+                        availableArtistItemVMs.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                    }
+                }
+
+                ReleaseArtistVM releaseArtistVM = new ReleaseArtistVM()
+                {
+                    ReleaseId = id,
+                    ReleaseName = release.Name,
+                    ExistingArtists = existingArtistItemVMs,
+                    AvailableArtists = availableArtistItemVMs,
+                    IsMainArtist = false
+                };
+
+                actionResult = View(releaseArtistVM);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost]
+        public IActionResult AddArtist(ReleaseArtistVM model)
+        {
+            IActionResult actionResult = BadRequest();
+            if (ModelState.IsValid)
+            {
+                if (model.ArtistId != null)
+                {
+                    Guid artistId = (Guid)model.ArtistId;
+                    _releaseService.AddArtist(model.ReleaseId, artistId, model.IsMainArtist);
+
+                    actionResult = RedirectToAction("Details", new { id = model.ReleaseId });
+                }
+            }
+
+            return actionResult;
         }
     }
 }

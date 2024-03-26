@@ -12,11 +12,6 @@ namespace RecordBox_Application.DataTransferObjects.ReleaseArtist
         public Guid ArtistId { get; init; }
         public bool IsMainArtist { get; init; }
 
-        public ReleaseArtistCreationDTO(Guid artistId, Guid releaseId, bool isMainArtist)
-        {
-            ArtistId = artistId;
-            ReleaseId = releaseId;
-            IsMainArtist = isMainArtist;
-        }
+        public ReleaseArtistCreationDTO() { }
     }
 }
