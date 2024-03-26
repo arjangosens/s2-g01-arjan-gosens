@@ -90,5 +90,10 @@ namespace RecordBox_Application.Services
 
             _releaseDal.AddArtist(releaseArtistCreationDTO);
         }
+
+        public void RemoveArtist(Guid releaseId, Guid artistId)
+        {
+            _releaseDal.RemoveArtist(releaseId, artistId);
+        }
     }
 }

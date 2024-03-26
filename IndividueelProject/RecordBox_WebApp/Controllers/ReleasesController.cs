@@ -215,5 +215,15 @@ namespace RecordBox_WebApp.Controllers
 
             return actionResult;
         }
+
+        public IActionResult RemoveArtist(Guid id, Guid artistId)
+        {
+            IActionResult actionResult = BadRequest();
+
+            _releaseService.RemoveArtist(id, artistId);
+            actionResult = RedirectToAction("Details", new { id = id });
+
+            return actionResult;
+        }
     }
 }

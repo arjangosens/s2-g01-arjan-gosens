@@ -165,7 +165,19 @@ namespace RecordBox_Persistence
 
         public void RemoveArtist(Guid releaseId, Guid artistId)
         {
-            throw new NotImplementedException();
+            OpenConnection();
+
+            SqlCommand command = new SqlCommand("ReleaseArtist_Delete", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add(new SqlParameter("@ReleaseId", releaseId));
+            command.Parameters.Add(new SqlParameter("@ArtistId", artistId));
+
+            command.ExecuteNonQuery();
+
+            CloseConnection();
         }
 
         public void Update(ReleaseDTO release)

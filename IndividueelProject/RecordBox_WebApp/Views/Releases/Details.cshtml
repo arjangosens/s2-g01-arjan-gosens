@@ -33,15 +33,21 @@
 
                 @if (Model.MainArtists.Count > 0)
                 {
-                    <div class="list-group">
+                    <ul class="list-group">
                         @foreach (ArtistItemVM artist in Model.MainArtists)
                         {
-                            <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="list-group-item list-group-item-action d-flex">
+                            <li class="list-group-item d-flex align-items-center">
                                 <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
-                                <span class="align-self-center ms-2">@artist.Name</span>
-                            </a>
+                                <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
+                                <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
+                                @if (Model.MainArtists.Count > 1)
+                                {
+                                    <!--TODO: Confirm deletion using a modal-->
+                                    <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
+                                }
+                            </li>
                         }
-                    </div>
+                    </ul>
                 }
                 else
                 {
@@ -51,15 +57,20 @@
                 @if (Model.FeaturedArtists.Count > 0)
                 {
                     <h4 class="mt-2">Featuring</h4>
-                    <div class="list-group">
+                    <ul class="list-group">
                         @foreach (ArtistItemVM artist in Model.FeaturedArtists)
                         {
-                            <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="list-group-item list-group-item-action d-flex">
+                            <li class="list-group-item d-flex align-items-center">
                                 <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
-                                <span class="align-self-center ms-2">@artist.Name</span>
-                            </a>
+                                <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
+                                <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
+
+                                <!--TODO: Confirm deletion using a modal-->
+                                <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
+                                
+                            </li>
                         }
-                    </div>
+                    </ul>
                 }
 
             </div>
