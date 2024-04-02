@@ -26,5 +26,10 @@ namespace RecordBox_Domain
             _releasesAsMainArtist = new List<Release>();
             _releasesAsFeaturedArtist = new List<Release>();
         }
+
+        public bool CanBeDeleted()
+        {
+            return _releasesAsMainArtist.Count == 0 && _releasesAsFeaturedArtist.Count == 0;
+        }
     }
 }

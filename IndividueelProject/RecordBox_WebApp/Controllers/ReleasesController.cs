@@ -220,8 +220,39 @@ namespace RecordBox_WebApp.Controllers
         {
             IActionResult actionResult = BadRequest();
 
-            _releaseService.RemoveArtist(id, artistId);
-            actionResult = RedirectToAction("Details", new { id = id });
+            Release? release = _releaseService.GetById(id);
+            Artist? artistToRemove = null;
+
+            if (release != null)
+            {
+                List<Artist> mainArtists = _artistService.GetByRelease(release.ReleaseId, true);
+                foreach (Artist artist in mainArtists)
+                {
+                    release.AddMainArtist(artist);
+
+                    if (artist.ArtistId == artistId)
+                    {
+                        artistToRemove = artist;
+                    }
+                }
+
+                List<Artist> featuredArtists = _artistService.GetByRelease(release.ReleaseId, false);
+                foreach (Artist artist in featuredArtists)
+                {
+                    release.AddFeaturedArtist(artist);
+
+                    if (artist.ArtistId == artistId)
+                    {
+                        artistToRemove = artist;
+                    }
+                }
+
+                if (artistToRemove != null)
+                {
+                    _releaseService.RemoveArtist(release, artistToRemove);
+                    actionResult = RedirectToAction("Details", new { id = id });
+                }
+            }
 
             return actionResult;
         }

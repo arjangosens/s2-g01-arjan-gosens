@@ -114,8 +114,30 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Delete(Guid id)
         {
-            _artistService.Delete(id);
-            return RedirectToAction("Index");
+            IActionResult actionResult = NotFound();
+
+            Artist? artist = _artistService.GetById(id);
+
+            if (artist != null)
+            {
+                List<Release> releases = _releaseService.GetByArtist(artist.ArtistId, true);
+                artist.ReleasesAsMainArtist.AddRange(releases);
+
+                List<Release> appearances = _releaseService.GetByArtist(artist.ArtistId, false);
+                artist.ReleasesAsFeaturedArtist.AddRange(appearances);
+
+                try
+                {
+                    _artistService.Delete(artist);
+                    actionResult = RedirectToAction("Index");
+                }
+                catch (Exception e)
+                {
+                    actionResult = BadRequest(e.Message);
+                }
+
+            }
+            return actionResult;
         }
     }
 }

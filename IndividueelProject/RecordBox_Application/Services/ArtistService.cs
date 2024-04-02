@@ -1,4 +1,5 @@
 ﻿using RecordBox_Application.DataTransferObjects.Artist;
+using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
 using RecordBox_Domain;
@@ -73,9 +74,15 @@ namespace RecordBox_Application.Services
             _artistDal.Update(artistDTO);
         }
 
-        public void Delete(Guid id)
+        public void Delete(Artist artist)
         {
-            _artistDal.Delete(id);
+            if (artist.CanBeDeleted())
+            {
+                _artistDal.Delete(artist.ArtistId);
+            } else
+            {
+                throw new Exception("Artist cannot be deleted");
+            }
         }
     }
 }

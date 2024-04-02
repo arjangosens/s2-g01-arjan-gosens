@@ -60,7 +60,8 @@ namespace RecordBox_Domain
             if (!_songs.Contains(song))
             {
                 _songs.Add(song);
-            } else
+            }
+            else
             {
                 throw new Exception("Song already exists in release");
             }
@@ -69,6 +70,47 @@ namespace RecordBox_Domain
         public void RemoveSong(string song)
         {
             _songs.Remove(song);
+        }
+
+        public void AddMainArtist(Artist artist) { 
+            _mainArtists.Add(artist);
+        }
+
+        public void AddFeaturedArtist(Artist artist)
+        {
+            _featuredArtists.Add(artist);
+        }
+
+        public bool RemoveArtist(Artist artist)
+        {
+            bool isRemoved = false;
+
+            if (MainArtists.Contains(artist))
+            {
+                isRemoved = RemoveMainArtist(artist);
+            }
+            else if (FeaturedArtists.Contains(artist))
+            {
+                isRemoved = FeaturedArtists.Remove(artist);
+            }
+            else
+            {
+                throw new Exception("Artist not found in release");
+            }
+
+            return isRemoved;
+        }
+
+        private bool RemoveMainArtist(Artist artist)
+        {
+            if (MainArtists.Count > 1)
+            {
+                return MainArtists.Remove(artist);
+            }
+            else
+            {
+                throw new Exception("Release must have at least one main artist");
+            }
         }
     }
 }
