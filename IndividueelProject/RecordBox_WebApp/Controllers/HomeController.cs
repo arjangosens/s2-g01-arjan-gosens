@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using RecordBox_Application.ViewModels;
-using RecordBox_Application.ViewModels.Artist;
+using RecordBox_WebApp.ViewModels;
+using RecordBox_WebApp.ViewModels.Artist;
 using System.Diagnostics;
 
 namespace RecordBox_WebApp.Controllers

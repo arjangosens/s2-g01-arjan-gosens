@@ -1,10 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using RecordBox_Application.DataTransferObjects.Artist;
-using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Application.ViewModels.Artist;
-using RecordBox_Application.ViewModels.Release;
+using RecordBox_WebApp.ViewModels.Artist;
+using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_Domain;
 
 namespace RecordBox_WebApp.Controllers
