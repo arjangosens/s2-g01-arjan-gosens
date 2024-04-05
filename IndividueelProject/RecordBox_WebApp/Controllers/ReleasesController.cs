@@ -31,7 +31,7 @@ namespace RecordBox_WebApp.Controllers
                     ReleaseDate = release.ReleaseDate,
                     Genre = release.Genre,
                     ImageUrl = release.ImageUrl,
-                    Songs = release.Songs
+                    Songs = release.Songs.ToList()
                 };
 
                 List<Artist> mainArtists = _artistService.GetByRelease(release.ReleaseId, true);

@@ -119,10 +119,16 @@ namespace RecordBox_WebApp.Controllers
             if (artist != null)
             {
                 List<Release> releases = _releaseService.GetByArtist(artist.ArtistId, true);
-                artist.ReleasesAsMainArtist.AddRange(releases);
+                foreach (Release release in releases)
+                {
+                    artist.AddReleaseAsMainArtist(release);
+                }
 
                 List<Release> appearances = _releaseService.GetByArtist(artist.ArtistId, false);
-                artist.ReleasesAsFeaturedArtist.AddRange(appearances);
+                foreach (Release appearance in appearances)
+                {
+                    artist.AddReleaseAsFeaturedArtist(appearance);
+                }
 
                 try
                 {

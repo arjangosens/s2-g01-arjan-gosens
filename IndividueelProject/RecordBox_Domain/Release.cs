@@ -19,15 +19,19 @@ namespace RecordBox_Domain
         private List<Artist> _mainArtists;
         private List<Artist> _featuredArtists;
 
+        private List<ReleaseVariant> _variants;
+
         public Guid ReleaseId { get { return _releaseId; } private set { _releaseId = value;  } }
         public string Name { get { return _name; } set { _name = value; } }
         public ReleaseType ReleaseType { get { return _releaseType; } set { _releaseType = value; } }
         public DateOnly? ReleaseDate { get { return _releaseDate; } set { _releaseDate = value; } }
         public string? ImageUrl { get { return _imageUrl; } set { _imageUrl = value; } }
         public string? Genre { get { return _genre; } set { _genre = value; } }
-        public List<string> Songs { get { return _songs; } }
-        public List<Artist> MainArtists { get { return _mainArtists; } }
-        public List<Artist> FeaturedArtists { get { return _featuredArtists; } }
+        public IReadOnlyList<string> Songs { get { return _songs; } }
+        public IReadOnlyList<Artist> MainArtists { get { return _mainArtists; } }
+        public IReadOnlyList<Artist> FeaturedArtists { get { return _featuredArtists; } }
+
+        public IReadOnlyList<ReleaseVariant> Variants { get { return _variants.AsReadOnly(); } }
 
         public Release(Guid releaseId, string name, ReleaseType releaseType)
         {
@@ -85,13 +89,13 @@ namespace RecordBox_Domain
         {
             bool isRemoved = false;
 
-            if (MainArtists.Contains(artist))
+            if (_mainArtists.Contains(artist))
             {
                 isRemoved = RemoveMainArtist(artist);
             }
-            else if (FeaturedArtists.Contains(artist))
+            else if (_featuredArtists.Contains(artist))
             {
-                isRemoved = FeaturedArtists.Remove(artist);
+                isRemoved = _featuredArtists.Remove(artist);
             }
             else
             {
@@ -103,9 +107,9 @@ namespace RecordBox_Domain
 
         private bool RemoveMainArtist(Artist artist)
         {
-            if (MainArtists.Count > 1)
+            if (_mainArtists.Count > 1)
             {
-                return MainArtists.Remove(artist);
+                return _mainArtists.Remove(artist);
             }
             else
             {

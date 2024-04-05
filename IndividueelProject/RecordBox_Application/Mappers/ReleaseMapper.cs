@@ -31,7 +31,11 @@ namespace RecordBox_Application.Mappers
                 ReleaseDate = releaseDTO.ReleaseDate,
             };
 
-            release.Songs.AddRange(releaseDTO.Songs);
+            foreach (string song in releaseDTO.Songs)
+            {
+                release.AddSong(song);
+            }
+
             return release;
         }
 
@@ -54,7 +58,7 @@ namespace RecordBox_Application.Mappers
                 ReleaseDate = release.ReleaseDate,
                 Genre = release.Genre,
                 ImageUrl = release.ImageUrl,
-                Songs = release.Songs
+                Songs = release.Songs.ToList()
             };
         }
     }
