@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IArtistDal, DbArtistDal>();
 builder.Services.AddScoped<IReleaseDal, DbReleaseDal>();
+builder.Services.AddScoped<IReleaseVariantDal, DbReleaseVariantDal>();
 
 var app = builder.Build();
 

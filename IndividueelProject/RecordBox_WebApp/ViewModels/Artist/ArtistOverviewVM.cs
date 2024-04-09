@@ -6,18 +6,8 @@ using System.Threading.Tasks;
 
 namespace RecordBox_WebApp.ViewModels.Artist
 {
-    public class ArtistOverviewVM
+    public record ArtistOverviewVM
     {
-        public List<ArtistItemVM> Artists { get; set; }
-
-        public ArtistOverviewVM()
-        {
-            Artists = new List<ArtistItemVM>();
-        }
-
-        public ArtistOverviewVM(List<ArtistItemVM> artists)
-        {
-            Artists = artists;
-        }
+        public List<ArtistItemVM> Artists { get; init; } = [];
     }
 }

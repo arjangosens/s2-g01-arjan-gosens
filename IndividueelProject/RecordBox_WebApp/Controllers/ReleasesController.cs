@@ -4,6 +4,7 @@ using RecordBox_Application.Services;
 using RecordBox_WebApp.ViewModels.Artist;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_Domain;
+using RecordBox_WebApp.ViewModels.ReleaseVariant;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -11,11 +12,13 @@ namespace RecordBox_WebApp.Controllers
     {
         private readonly ReleaseService _releaseService;
         private readonly ArtistService _artistService;
+        private readonly ReleaseVariantService _releaseVariantService;
 
-        public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal)
+        public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal, IReleaseVariantDal releaseVariantDal)
         {
             _releaseService = new ReleaseService(releaseDal);
             _artistService = new ArtistService(artistDal);
+            _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal);
         }
 
         public IActionResult Details(Guid id)
@@ -26,8 +29,11 @@ namespace RecordBox_WebApp.Controllers
 
             if (release != null)
             {
-                ReleaseDetailVM releaseDetailVM = new ReleaseDetailVM(release.ReleaseId, release.Name, release.ReleaseType)
+                ReleaseDetailVM releaseDetailVM = new()
                 {
+                    ReleaseId = release.ReleaseId,
+                    Name = release.Name,
+                    ReleaseType = release.ReleaseType,
                     ReleaseDate = release.ReleaseDate,
                     Genre = release.Genre,
                     ImageUrl = release.ImageUrl,
@@ -37,13 +43,35 @@ namespace RecordBox_WebApp.Controllers
                 List<Artist> mainArtists = _artistService.GetByRelease(release.ReleaseId, true);
                 foreach (Artist artist in mainArtists)
                 {
-                    releaseDetailVM.MainArtists.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                    releaseDetailVM.MainArtists.Add(new ArtistItemVM()
+                    {
+                        ArtistId = artist.ArtistId,
+                        Name = artist.Name,
+                        ImageUrl = artist.ImageUrl
+                    });
                 }
 
                 List<Artist> featuredArtists = _artistService.GetByRelease(release.ReleaseId, false);
                 foreach (Artist artist in featuredArtists)
                 {
-                    releaseDetailVM.FeaturedArtists.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                    releaseDetailVM.FeaturedArtists.Add(new ArtistItemVM()
+                    {
+                        ArtistId = artist.ArtistId,
+                        Name = artist.Name,
+                        ImageUrl = artist.ImageUrl
+                    });
+                }
+
+                List<ReleaseVariant> releaseVariants = _releaseVariantService.GetByRelease(release);
+                foreach (ReleaseVariant releaseVariant in releaseVariants)
+                {
+                    releaseDetailVM.Variants.Add(new ReleaseVariantItemVM()
+                    {
+                        ReleaseVariantId = releaseVariant.ReleaseVariantId,
+                        Format = releaseVariant.Format,
+                        ReleaseDate = releaseVariant.ReleaseDate,
+                        Location = releaseVariant.Location
+                    });
                 }
 
                 actionResult = View(releaseDetailVM);
@@ -56,12 +84,15 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Create(Guid id)
         {
             IActionResult actionResult = NotFound();
-            ModifyReleaseVM modifyReleaseVM = new ModifyReleaseVM();
 
             Artist? mainArtist = _artistService.GetById(id);
             if (mainArtist != null)
             {
-                modifyReleaseVM.InitialArtistId = mainArtist.ArtistId;
+                ModifyReleaseVM modifyReleaseVM = new()
+                {
+                    Title = "Create Release",
+                    InitialArtistId = mainArtist.ArtistId
+                };
 
                 actionResult = View("Modify", modifyReleaseVM);
             }
@@ -73,18 +104,21 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Edit(Guid id)
         {
             IActionResult actionResult = NotFound();
-            ModifyReleaseVM modifyReleaseVM = new ModifyReleaseVM();
 
             Release? release = _releaseService.GetById(id);
             if (release != null)
             {
-                modifyReleaseVM.ReleaseId = release.ReleaseId;
-                modifyReleaseVM.Name = release.Name;
-                modifyReleaseVM.ReleaseType = release.ReleaseType;
-                modifyReleaseVM.ReleaseDate = release.ReleaseDate;
-                modifyReleaseVM.Genre = release.Genre;
-                modifyReleaseVM.ImageUrl = release.ImageUrl;
-                modifyReleaseVM.Songs = string.Join("\n", release.Songs);
+                ModifyReleaseVM modifyReleaseVM = new()
+                {
+                    Title = "Modify Release",
+                    ReleaseId = release.ReleaseId,
+                    Name = release.Name,
+                    ReleaseType = release.ReleaseType,
+                    ReleaseDate = release.ReleaseDate,
+                    Genre = release.Genre,
+                    ImageUrl = release.ImageUrl,
+                    Songs = string.Join("\n", release.Songs)
+                };
 
                 actionResult = View("Modify", modifyReleaseVM);
             }
@@ -166,22 +200,33 @@ namespace RecordBox_WebApp.Controllers
                 List<Artist> existingArtists = _artistService.GetByRelease(id, null);
                 List<Artist> allArtists = _artistService.GetAll();
 
-                List<ArtistItemVM> existingArtistItemVMs = new List<ArtistItemVM>();
-                List<ArtistItemVM> availableArtistItemVMs = new List<ArtistItemVM>();
+                List<ArtistItemVM> existingArtistItemVMs = [];
+                List<ArtistItemVM> availableArtistItemVMs = [];
 
                 foreach (Artist artist in allArtists)
                 {
                     if (existingArtists.Exists(a => a.ArtistId == artist.ArtistId))
                     {
-                        existingArtistItemVMs.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                        //existingArtistItemVMs.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                        existingArtistItemVMs.Add(new ArtistItemVM()
+                        {
+                            ArtistId = artist.ArtistId,
+                            Name = artist.Name,
+                            ImageUrl = artist.ImageUrl
+                        });
                     }
                     else
                     {
-                        availableArtistItemVMs.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                        availableArtistItemVMs.Add(new ArtistItemVM()
+                        {
+                            ArtistId = artist.ArtistId,
+                            Name = artist.Name,
+                            ImageUrl = artist.ImageUrl
+                        });
                     }
                 }
 
-                ReleaseArtistVM releaseArtistVM = new ReleaseArtistVM()
+                ReleaseArtistVM releaseArtistVM = new()
                 {
                     ReleaseId = id,
                     ReleaseName = release.Name,

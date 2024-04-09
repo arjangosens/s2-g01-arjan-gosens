@@ -40,7 +40,13 @@ body {
     height: 10rem;
     object-fit: cover;
     object-position: center;
+}
 
+.release-list-img {
+    width: 3rem;
+    height: 3rem;
+    object-fit: cover;
+    object-position: center;
 }
 
 .artist-banner {

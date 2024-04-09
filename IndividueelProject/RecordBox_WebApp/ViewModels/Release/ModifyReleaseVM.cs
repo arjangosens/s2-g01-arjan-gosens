@@ -9,39 +9,25 @@ using System.Threading.Tasks;
 
 namespace RecordBox_WebApp.ViewModels.Release
 {
-    public class ModifyReleaseVM
+    public record ModifyReleaseVM
     {
-        public Guid? ReleaseId { get; set; }
+        public string? Title { get; init; }
+        public Guid? ReleaseId { get; init; }
 
         [Required(ErrorMessage = "Name is required")]
-        public string? Name { get; set; }
+        public string? Name { get; init; }
 
         [Required(ErrorMessage = "Release type is required")]
-        public ReleaseType ReleaseType { get; set; }
+        public ReleaseType ReleaseType { get; init; }
 
-        public DateOnly? ReleaseDate { get; set; }
+        public DateOnly? ReleaseDate { get; init; }
 
-        public Guid? InitialArtistId { get; set; }
+        public Guid? InitialArtistId { get; init; }
 
-        public string? ImageUrl { get; set; }
+        public string? ImageUrl { get; init; }
 
-        public string? Genre { get; set; }
+        public string? Genre { get; init; }
 
-        public string? Songs { get; set; }
-
-        public ModifyReleaseVM()
-        {
-        }
-
-        public string GetTitle()
-        {
-            string title = "Add new release";
-            if (ReleaseId != null)
-            {
-                title = "Modify release";
-            }
-
-            return title;
-        }
+        public string? Songs { get; init; }
     }
 }

@@ -6,12 +6,10 @@ using System.Threading.Tasks;
 
 namespace RecordBox_Application.DataTransferObjects.ReleaseArtist
 {
-    public record ReleaseArtistCreationDTO
+    public record ReleaseArtistCreationDto
     {
-        public Guid ReleaseId { get; init; }
-        public Guid ArtistId { get; init; }
-        public bool IsMainArtist { get; init; }
-
-        public ReleaseArtistCreationDTO() { }
+        public required Guid ReleaseId { get; init; }
+        public required Guid ArtistId { get; init; }
+        public required bool IsMainArtist { get; init; }
     }
 }

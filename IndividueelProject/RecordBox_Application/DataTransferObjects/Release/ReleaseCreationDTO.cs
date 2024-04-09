@@ -8,35 +8,15 @@ using System.Threading.Tasks;
 
 namespace RecordBox_Application.DataTransferObjects.Release
 {
-    public record ReleaseCreationDTO
+    public record ReleaseCreationDto
     {
-        public Guid ReleaseId { get; init; }
-        public Guid ArtistId { get; init; }
-        public string Name { get; init; }
-        public ReleaseType ReleaseType { get; init; }
+        public required Guid ReleaseId { get; init; }
+        public required Guid ArtistId { get; init; }
+        public required string Name { get; init; }
+        public required ReleaseType ReleaseType { get; init; }
         public DateOnly? ReleaseDate { get; init; }
         public string? ImageUrl { get; init; }
         public string? Genre { get; init; }
         public string? Songs { get; init; }
-        
-        public ReleaseCreationDTO(Guid releaseId, Guid artistId, string name, ReleaseType releaseType)
-        {
-            ReleaseId = releaseId;
-            ArtistId = artistId;
-            Name = name;
-            ReleaseType = releaseType;
-        }
-
-        public ReleaseCreationDTO(Guid releaseId, Guid artistId, string name, ReleaseType releaseType, DateOnly? releaseDate, string? imageUrl, string? genre, string? songs)
-        {
-            ReleaseId = releaseId;
-            ArtistId = artistId;
-            Name = name;
-            ReleaseType = releaseType;
-            ReleaseDate = releaseDate;
-            ImageUrl = imageUrl;
-            Genre = genre;
-            Songs = songs;
-        }
     }
 }

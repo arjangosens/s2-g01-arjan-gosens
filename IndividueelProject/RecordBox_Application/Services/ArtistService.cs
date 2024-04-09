@@ -13,7 +13,7 @@ namespace RecordBox_Application.Services
 {
     public class ArtistService
     {
-        private IArtistDal _artistDal;
+        private readonly IArtistDal _artistDal;
 
         public ArtistService(IArtistDal artistDal)
         {
@@ -22,12 +22,10 @@ namespace RecordBox_Application.Services
 
         public List<Artist> GetAll()
         {
-            List<ArtistDTO> artistsDTOs = new List<ArtistDTO>();
-
-            artistsDTOs = _artistDal.GetAll();
+            List<ArtistDto> artistsDTOs = _artistDal.GetAll();
 
             List<Artist> artists = new List<Artist>();
-            foreach (ArtistDTO artistDTO in artistsDTOs)
+            foreach (ArtistDto artistDTO in artistsDTOs)
             {
                 artists.Add(ArtistMapper.ToDomain(artistDTO));
             }
@@ -39,9 +37,9 @@ namespace RecordBox_Application.Services
         {
             List<Artist> artists = new List<Artist>();
 
-            List<ArtistDTO> artistsDTOs = _artistDal.GetByRelease(releaseId, isMainArtist);
+            List<ArtistDto> artistsDTOs = _artistDal.GetByRelease(releaseId, isMainArtist);
 
-            foreach (ArtistDTO artistDTO in artistsDTOs)
+            foreach (ArtistDto artistDTO in artistsDTOs)
             {
                 artists.Add(ArtistMapper.ToDomain(artistDTO));
             }
@@ -51,7 +49,7 @@ namespace RecordBox_Application.Services
 
         public Artist? GetById(Guid id)
         {
-            ArtistDTO? artistDTO = _artistDal.GetById(id);
+            ArtistDto? artistDTO = _artistDal.GetById(id);
             Artist? artist = null;
 
             if (artistDTO != null)
@@ -64,13 +62,13 @@ namespace RecordBox_Application.Services
 
         public void Create(Artist artist)
         {
-            ArtistDTO artistDTO = ArtistMapper.ToArtistDTO(artist);
+            ArtistDto artistDTO = ArtistMapper.ToArtistDTO(artist);
             _artistDal.Create(artistDTO);
         }
 
         public void Update(Artist artist)
         {
-            ArtistDTO artistDTO = ArtistMapper.ToArtistDTO(artist);
+            ArtistDto artistDTO = ArtistMapper.ToArtistDTO(artist);
             _artistDal.Update(artistDTO);
         }
 

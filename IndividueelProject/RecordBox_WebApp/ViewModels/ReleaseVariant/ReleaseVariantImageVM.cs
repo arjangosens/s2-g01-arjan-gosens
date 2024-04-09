@@ -1,0 +1,10 @@
+﻿namespace RecordBox_WebApp.ViewModels.ReleaseVariant
+{
+    public record ReleaseVariantImageVM
+    {
+        public required Guid RvImageId { get; init; }
+        public required string Name { get; init; }
+        public required bool IsThumbnail { get; init; }
+        public required byte[] Data { get; init; }
+    }
+}

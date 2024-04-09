@@ -14,7 +14,7 @@ namespace RecordBox_Persistence
 {
     public class DbArtistDal : DbDalBase, IArtistDal
     {
-        public void Create(ArtistDTO artist)
+        public void Create(ArtistDto artist)
         {
             OpenConnection();
 
@@ -49,7 +49,7 @@ namespace RecordBox_Persistence
             CloseConnection();
         }
 
-        public List<ArtistDTO> GetAll()
+        public List<ArtistDto> GetAll()
         {
             OpenConnection();
 
@@ -59,7 +59,7 @@ namespace RecordBox_Persistence
             };
 
             using SqlDataReader reader = command.ExecuteReader();
-            List<ArtistDTO> artists = new List<ArtistDTO>();
+            List<ArtistDto> artists = new List<ArtistDto>();
 
             if (reader.HasRows)
             {
@@ -69,7 +69,14 @@ namespace RecordBox_Persistence
                     string name = reader.GetString("Name");
                     string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
                     string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
-                    ArtistDTO artist = new ArtistDTO(reader.GetGuid("ArtistId"), reader.GetString("Name"), description, imageUrl);
+                    ArtistDto artist = new()
+                    {
+                        ArtistId = artistId,
+                        Name = name,
+                        Description = description,
+                        ImageUrl = imageUrl
+                    };
+
                     artists.Add(artist);
                 }
             }
@@ -79,7 +86,7 @@ namespace RecordBox_Persistence
             return artists;
         }
 
-        public ArtistDTO? GetById(Guid id)
+        public ArtistDto? GetById(Guid id)
         {
             OpenConnection();
 
@@ -91,14 +98,20 @@ namespace RecordBox_Persistence
             command.Parameters.Add(new SqlParameter("@ArtistId", id));
 
             using SqlDataReader reader = command.ExecuteReader();
-            ArtistDTO artistDTO = null;
+            ArtistDto? artistDTO = null;
 
             if (reader.HasRows)
             {
                 reader.Read();
                 string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
                 string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
-                artistDTO = new ArtistDTO(reader.GetGuid("ArtistId"), reader.GetString("Name"), description, imageUrl);
+                artistDTO = new ArtistDto()
+                {
+                    ArtistId = reader.GetGuid("ArtistId"),
+                    Name = reader.GetString("Name"),
+                    Description = description,
+                    ImageUrl = imageUrl
+                };
             }
 
             CloseConnection();
@@ -106,7 +119,7 @@ namespace RecordBox_Persistence
             return artistDTO;
         }
 
-        public List<ArtistDTO> GetByRelease(Guid releaseId, bool? isMainArtist)
+        public List<ArtistDto> GetByRelease(Guid releaseId, bool? isMainArtist)
         {
             OpenConnection();
 
@@ -119,7 +132,7 @@ namespace RecordBox_Persistence
             command.Parameters.Add(new SqlParameter("@IsMainArtist", isMainArtist));
 
             using SqlDataReader reader = command.ExecuteReader();
-            List<ArtistDTO> artists = new List<ArtistDTO>();
+            List<ArtistDto> artists = new List<ArtistDto>();
 
             if (reader.HasRows)
             {
@@ -129,7 +142,13 @@ namespace RecordBox_Persistence
                     string name = reader.GetString("Name");
                     string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
                     string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
-                    ArtistDTO artist = new ArtistDTO(reader.GetGuid("ArtistId"), reader.GetString("Name"), description, imageUrl);
+                    ArtistDto artist = new()
+                    {
+                        ArtistId = artistId,
+                        Name = name,
+                        Description = description,
+                        ImageUrl = imageUrl
+                    };
                     artists.Add(artist);
                 }
             }
@@ -139,7 +158,7 @@ namespace RecordBox_Persistence
             return artists;
         }
 
-        public void Update(ArtistDTO artist)
+        public void Update(ArtistDto artist)
         {
             OpenConnection();
 

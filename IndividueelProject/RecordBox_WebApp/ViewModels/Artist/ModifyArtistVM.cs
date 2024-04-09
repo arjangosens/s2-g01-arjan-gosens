@@ -7,38 +7,17 @@ using System.Threading.Tasks;
 
 namespace RecordBox_WebApp.ViewModels.Artist
 {
-    public class ModifyArtistVM
+    public record ModifyArtistVM
     {
-        public Guid? ArtistId { get; set; }
+        public string? Title { get; init; }
+
+        public Guid? ArtistId { get; init; }
 
         [Required(ErrorMessage = "Name is required")]
-        public string? Name { get; set; }
+        public string? Name { get; init; }
 
-        public string? Description { get; set; }
+        public string? Description { get; init; }
 
-        public string? ImageUrl { get; set; }
-
-        public ModifyArtistVM()
-        {
- 
-        }
-
-        public ModifyArtistVM(Guid artistId, string name, string? description, string? imageUrl)
-        {
-            ArtistId = artistId;
-            Name = name;
-            Description = description;
-            ImageUrl = imageUrl;
-        }
-
-        public string GetTitle()
-        {
-            string title = "Add new artist";
-            if (ArtistId != null)
-            {
-                title = "Modify artist";
-            }
-            return title;
-        }
+        public string? ImageUrl { get; init; }
     }
 }

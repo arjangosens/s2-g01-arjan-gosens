@@ -1,0 +1,80 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using RecordBox_Application.Interfaces;
+using RecordBox_Application.Services;
+using RecordBox_Domain;
+using RecordBox_WebApp.ViewModels.Release;
+using RecordBox_WebApp.ViewModels.ReleaseVariant;
+
+namespace RecordBox_WebApp.Controllers
+{
+    public class ReleaseVariantsController : Controller
+    {
+        private readonly ReleaseVariantService _releaseVariantService;
+        private readonly ReleaseService _releaseService;
+
+        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal)
+        {
+            _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal);
+            _releaseService = new ReleaseService(releaseDal);
+        }
+
+        public IActionResult Details(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+
+            return actionResult;
+        }
+
+        [HttpGet]
+        public IActionResult Create(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+
+            Release? release = _releaseService.GetById(id);
+
+            if (release != null)
+            {
+                ModifyReleaseVariantVM modifyReleaseVariantVM = new()
+                {
+                    Title = "Create new release variant",
+                    ReleaseId = release.ReleaseId,
+                    ReleaseName = release.Name
+                };
+
+                actionResult = View("Modify", modifyReleaseVariantVM);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost]
+        public IActionResult Save(ModifyReleaseVariantVM model)
+        {
+            IActionResult actionResult = NotFound();
+
+            if (ModelState.IsValid)
+            {
+                Release? release = _releaseService.GetById((Guid)model.ReleaseId!);
+                if (release != null)
+                {
+                    if (model.ReleaseVariantId == null) {
+                        ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
+                        {
+                            Barcode = model.Barcode,
+                            Notes = model.Notes,
+                            Color = model.Color,
+                            Rpm = model.Rpm,
+                            Is180Gram = model.Is180Gram
+                        };
+
+                        _releaseVariantService.Create(releaseVariant);
+
+                        actionResult = RedirectToAction("Details", "Releases", new { id = release.ReleaseId });
+                    }
+                }
+            }
+
+            return actionResult;
+        }
+    }
+}

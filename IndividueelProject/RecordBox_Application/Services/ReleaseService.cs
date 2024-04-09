@@ -24,9 +24,9 @@ namespace RecordBox_Application.Services
         {
             List<Release> releases = new List<Release>();
 
-            List<ReleaseCollectiontemDTO> releasesDTOs = _releaseDal.GetAll();
+            List<ReleaseCollectiontemDto> releasesDTOs = _releaseDal.GetAll();
 
-            foreach (ReleaseCollectiontemDTO releaseDTO in releasesDTOs)
+            foreach (ReleaseCollectiontemDto releaseDTO in releasesDTOs)
             {
                 releases.Add(ReleaseMapper.ToDomain(releaseDTO));
             }
@@ -38,9 +38,9 @@ namespace RecordBox_Application.Services
         {
             List<Release> releases = new List<Release>();
 
-            List<ReleaseCollectiontemDTO> releasesDTOs = _releaseDal.GetByArtist(artistId, isMainArtist);
+            List<ReleaseCollectiontemDto> releasesDTOs = _releaseDal.GetByArtist(artistId, isMainArtist);
 
-            foreach (ReleaseCollectiontemDTO releaseDTO in releasesDTOs)
+            foreach (ReleaseCollectiontemDto releaseDTO in releasesDTOs)
             {
                 releases.Add(ReleaseMapper.ToDomain(releaseDTO));
             }
@@ -51,7 +51,7 @@ namespace RecordBox_Application.Services
         public Release? GetById(Guid id)
         {
             Release? release = null;
-            ReleaseDTO? releaseDTO = _releaseDal.GetById(id);
+            ReleaseDto? releaseDTO = _releaseDal.GetById(id);
 
             if (releaseDTO != null)
             {
@@ -63,14 +63,14 @@ namespace RecordBox_Application.Services
 
         public void Create(Release release, Guid artistId)
         {
-            ReleaseCreationDTO dto = ReleaseMapper.ToReleaseCreationDTO(release, artistId);
+            ReleaseCreationDto dto = ReleaseMapper.ToReleaseCreationDTO(release, artistId);
 
             _releaseDal.Create(dto);
         }
 
         public void Update(Release release)
         {
-            ReleaseDTO dto = ReleaseMapper.ToReleaseDTO(release);
+            ReleaseDto dto = ReleaseMapper.ToReleaseDTO(release);
 
             _releaseDal.Update(dto);
         }
@@ -82,7 +82,7 @@ namespace RecordBox_Application.Services
 
         public void AddArtist(Guid releaseId, Guid artistId, bool isMainArtist)
         {
-            ReleaseArtistCreationDTO releaseArtistCreationDTO = new ReleaseArtistCreationDTO() { 
+            ReleaseArtistCreationDto releaseArtistCreationDTO = new ReleaseArtistCreationDto() { 
                 ReleaseId = releaseId,
                 ArtistId = artistId,
                 IsMainArtist = isMainArtist

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace RecordBox_Persistence
 {
-    public abstract class DbDalBase
+    public abstract class DbDalBase : IDisposable
     {
         private readonly string _connectionString;
         protected SqlConnection connection;
