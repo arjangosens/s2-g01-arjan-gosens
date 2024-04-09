@@ -71,10 +71,10 @@
         <h2 class="text-center">Additional specifications</h2>
         <hr />
         <ul class="list-group text-start">
-            <li class="list-group-item">Barcode: @Model.Barcode</li>
-            <li class="list-group-item">Color: @Model.Color</li>
-            <li class="list-group-item">Rounds per minute (RPM): @Model.Rpm</li>
-            <li class="list-group-item">Is 180 gram?: @Model.Is180Gram</li>
+            <li class="list-group-item d-flex justify-content-between"><b>Barcode:</b> <span>@(Model.Barcode ?? "---")</span></li>
+            <li class="list-group-item d-flex justify-content-between"><b>Color:</b> <span>@(Model.Color ?? "---")</span></li>
+            <li class="list-group-item d-flex justify-content-between"><b>Rounds per minute (RPM):</b> <span>@(Model.Rpm != null ? Model.Rpm.ToString() : "---")</span></li>
+            <li class="list-group-item d-flex justify-content-between"><b>Is 180 gram:</b> <span>@(Model.Is180Gram.ToString() ?? "---")</span></li>
         </ul>
     </div>
 

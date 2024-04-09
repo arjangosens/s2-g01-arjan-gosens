@@ -141,7 +141,6 @@ namespace RecordBox_Persistence
             };
 
             command.Parameters.Add(new SqlParameter("@ReleaseVariantId", releaseVariant.ReleaseVariantId));
-            command.Parameters.Add(new SqlParameter("@ReleaseId", releaseVariant.ReleaseId));
             command.Parameters.Add(new SqlParameter("@Format", releaseVariant.Format));
             command.Parameters.Add(new SqlParameter("@ReleaseDate", releaseVariant.ReleaseDate));
             command.Parameters.Add(new SqlParameter("@Location", releaseVariant.Location));

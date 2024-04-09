@@ -47,7 +47,11 @@ namespace RecordBox_WebApp.Controllers
                         Format = releaseVariant.Format,
                         ReleaseDate = releaseVariant.ReleaseDate,
                         Location = releaseVariant.Location,
-
+                        Barcode = releaseVariant.Barcode,
+                        Notes = releaseVariant.Notes,
+                        Color = releaseVariant.Color,
+                        Rpm = releaseVariant.Rpm,
+                        Is180Gram = releaseVariant.Is180Gram
                     };
 
                     actionResult = View(releaseVariantDetailVM);
@@ -79,6 +83,42 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [HttpGet]
+        public IActionResult Edit(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+
+            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+
+            if (releaseVariant != null)
+            {
+                Release? release = _releaseService.GetById(releaseVariant.Release.ReleaseId);
+
+                if (release != null)
+                {
+                    ModifyReleaseVariantVM modifyReleaseVariantVM = new()
+                    {
+                        Title = "Edit release variant",
+                        ReleaseId = release.ReleaseId,
+                        ReleaseName = release.Name,
+                        ReleaseVariantId = releaseVariant.ReleaseVariantId,
+                        Format = releaseVariant.Format,
+                        ReleaseDate = releaseVariant.ReleaseDate,
+                        Location = releaseVariant.Location,
+                        Barcode = releaseVariant.Barcode,
+                        Notes = releaseVariant.Notes,
+                        Color = releaseVariant.Color,
+                        Rpm = releaseVariant.Rpm,
+                        Is180Gram = releaseVariant.Is180Gram ?? false
+                    };
+
+                    actionResult = View("Modify", modifyReleaseVariantVM);
+                }
+            }
+
+            return actionResult;
+        }
+
         [HttpPost]
         public IActionResult Save(ModifyReleaseVariantVM model)
         {
@@ -101,10 +141,12 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Create(releaseVariant);
+
+                        actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                     else
                     {
-                        ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
+                        ReleaseVariant releaseVariant = new((Guid)model.ReleaseVariantId, release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
                         {
                             Barcode = model.Barcode,
                             Notes = model.Notes,
@@ -114,9 +156,9 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Update(releaseVariant);
-                    }
 
-                    actionResult = RedirectToAction("Details", new { id = release.ReleaseId });
+                        actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
+                    }
                 }
             }
 
