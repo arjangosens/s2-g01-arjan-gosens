@@ -62,5 +62,15 @@ namespace RecordBox_Application.Services
         {
             _releaseVariantDal.Create(ReleaseVariantMapper.ToReleaseVariantDto(releaseVariant));
         }
+
+        public void Update(ReleaseVariant releaseVariant)
+        {
+            _releaseVariantDal.Update(ReleaseVariantMapper.ToReleaseVariantDto(releaseVariant));
+        }
+
+        public void Delete(Guid id)
+        {
+            _releaseVariantDal.Delete(id);
+        }
     }
 }

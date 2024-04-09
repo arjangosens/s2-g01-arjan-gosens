@@ -79,7 +79,7 @@ namespace RecordBox_Application.Services
                 _artistDal.Delete(artist.ArtistId);
             } else
             {
-                throw new Exception("Artist cannot be deleted");
+                throw new InvalidOperationException("Artist cannot be deleted");
             }
         }
     }

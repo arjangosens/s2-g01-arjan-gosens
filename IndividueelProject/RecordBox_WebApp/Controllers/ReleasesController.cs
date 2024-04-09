@@ -207,7 +207,6 @@ namespace RecordBox_WebApp.Controllers
                 {
                     if (existingArtists.Exists(a => a.ArtistId == artist.ArtistId))
                     {
-                        //existingArtistItemVMs.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
                         existingArtistItemVMs.Add(new ArtistItemVM()
                         {
                             ArtistId = artist.ArtistId,

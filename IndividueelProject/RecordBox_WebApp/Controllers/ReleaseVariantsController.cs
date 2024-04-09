@@ -22,6 +22,38 @@ namespace RecordBox_WebApp.Controllers
         {
             IActionResult actionResult = NotFound();
 
+            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+
+            if (releaseVariant != null)
+            {
+                Release? release = _releaseService.GetById(releaseVariant.Release.ReleaseId);
+
+                if (release != null)
+                {
+                    ReleaseItemVM releaseVM = new()
+                    {
+                        ReleaseId = release.ReleaseId,
+                        Name = release.Name,
+                        ReleaseType = release.ReleaseType,
+                        ReleaseDate = release.ReleaseDate,
+                        ImageUrl = release.ImageUrl,
+
+                    };
+
+                    ReleaseVariantDetailVM releaseVariantDetailVM = new()
+                    {
+                        ReleaseVariantId = releaseVariant.ReleaseVariantId,
+                        Release = releaseVM,
+                        Format = releaseVariant.Format,
+                        ReleaseDate = releaseVariant.ReleaseDate,
+                        Location = releaseVariant.Location,
+
+                    };
+
+                    actionResult = View(releaseVariantDetailVM);
+                }
+            }
+
             return actionResult;
         }
 
@@ -57,7 +89,8 @@ namespace RecordBox_WebApp.Controllers
                 Release? release = _releaseService.GetById((Guid)model.ReleaseId!);
                 if (release != null)
                 {
-                    if (model.ReleaseVariantId == null) {
+                    if (model.ReleaseVariantId == null)
+                    {
                         ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
                         {
                             Barcode = model.Barcode,
@@ -68,9 +101,22 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Create(releaseVariant);
-
-                        actionResult = RedirectToAction("Details", "Releases", new { id = release.ReleaseId });
                     }
+                    else
+                    {
+                        ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
+                        {
+                            Barcode = model.Barcode,
+                            Notes = model.Notes,
+                            Color = model.Color,
+                            Rpm = model.Rpm,
+                            Is180Gram = model.Is180Gram
+                        };
+
+                        _releaseVariantService.Update(releaseVariant);
+                    }
+
+                    actionResult = RedirectToAction("Details", new { id = release.ReleaseId });
                 }
             }
 
