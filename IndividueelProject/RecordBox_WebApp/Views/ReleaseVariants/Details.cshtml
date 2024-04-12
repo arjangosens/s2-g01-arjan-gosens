@@ -51,7 +51,7 @@
     <div class="col-12 col-md-6 col-lg-6 text-center">
         <div class="text-start">
             <a asp-action="Edit" asp-route-id="@Model.ReleaseVariantId" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-pencil"></i></a>
-            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReleaseModal">
+            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReleaseVariantModal">
                 <i class="fa-solid fa-trash"></i>
             </button>
         </div>
@@ -82,5 +82,25 @@
         <img src="https://placehold.co/1920x1080?text=Image+1" class="d-block w-100 mb-2" alt="...">
         <img src="https://placehold.co/1920x1080?text=Image+2" class="d-block w-100 mb-2" alt="...">
         <img src="https://placehold.co/1920x1080?text=Image+3" class="d-block w-100 mb-2" alt="...">
+    </div>
+</div>
+
+<!-- Delete release variant modal -->
+<div class="modal fade" id="deleteReleaseVariantModal" tabindex="-1" aria-labelledby="deleteReleaseVariantModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="deleteReleaseVariantModalLabel">Delete release variant?</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure that you want to delete the release variant <b>"@Model.Release.Name"</b>?</p>
+                <p class="text-danger">This action cannot be undone!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a asp-action="Delete" asp-route-id="@Model.ReleaseVariantId" class="btn btn-danger">Delete release variant</a>
+            </div>
+        </div>
     </div>
 </div>

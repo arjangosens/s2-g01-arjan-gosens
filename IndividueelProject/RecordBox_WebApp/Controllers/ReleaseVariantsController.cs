@@ -164,5 +164,19 @@ namespace RecordBox_WebApp.Controllers
 
             return actionResult;
         }
+
+        public IActionResult Delete(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+
+            if (releaseVariant != null)
+            {
+                _releaseVariantService.Delete(releaseVariant.ReleaseVariantId);
+                actionResult = RedirectToAction("Details", "Releases", new { id = releaseVariant.Release.ReleaseId });
+            }
+
+            return actionResult;
+        }
     }
 }

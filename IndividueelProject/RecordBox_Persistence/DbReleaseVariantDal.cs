@@ -94,6 +94,8 @@ namespace RecordBox_Persistence
                 };
             }
 
+            CloseConnection();
+
             return releaseVariant;
         }
 
@@ -127,6 +129,8 @@ namespace RecordBox_Persistence
 
                 releaseVariants.Add(releaseVariant);
             }
+
+            CloseConnection();
 
             return releaseVariants;
         }
