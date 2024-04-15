@@ -58,6 +58,42 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [HttpGet]
+        public IActionResult Edit(Guid id)
+        {
+            ReleaseVariantImage? rvImage = _rvImageService.GetInfo(id);
+            IActionResult actionResult;
+
+            if (rvImage == null)
+            {
+                actionResult = NotFound();
+            }
+            else
+            {
+                byte[]? imgDataBytes = _rvImageService.GetImageData(id);
+                IFormFile? imgData = null;
+
+                if (imgDataBytes != null)
+                {
+                    imgData = new FormFile(new MemoryStream(imgDataBytes), 0, imgDataBytes.Length, "ImageData", "image.jpg");
+                }
+
+                ModifyReleaseVariantImageVM modifyRvImageVM = new()
+                {
+                    Title = "Edit image",
+                    RvImageId = id,
+                    ReleaseVariantId = rvImage.ReleaseVariantId,
+                    Name = rvImage.Name,
+                    IsThumbnail = rvImage.IsThumbnail,
+                    ImageData = imgData
+                };
+
+                actionResult = View("Modify", modifyRvImageVM);
+            }
+
+            return actionResult;
+        }
+
         [HttpPost]
         public IActionResult Save(ModifyReleaseVariantImageVM model)
         {
@@ -75,14 +111,17 @@ namespace RecordBox_WebApp.Controllers
             else
             {
                 ReleaseVariantImage rvImage;
-                byte[] imgDataByteArray;
-                using (var memoryStream = new MemoryStream())
+                byte[]? imgDataByteArray = null;
+                if (model.ImageData != null)
                 {
-                    model.ImageData!.CopyTo(memoryStream);
-                    imgDataByteArray = memoryStream.ToArray();
+                    using (var memoryStream = new MemoryStream())
+                    {
+                        model.ImageData.CopyTo(memoryStream);
+                        imgDataByteArray = memoryStream.ToArray();
+                    }
                 }
 
-                if (model.RvImageId == null)
+                if (model.RvImageId == null && imgDataByteArray != null)
                 {
                     Guid rvImageId = Guid.NewGuid();
                     rvImage = new ReleaseVariantImage(rvImageId, model.ReleaseVariantId, model.Name!, model.IsThumbnail)
@@ -92,8 +131,13 @@ namespace RecordBox_WebApp.Controllers
 
                     _releaseVariantService.AddImage(releaseVariant, rvImage);
                 }
-                else
+                else if (model.RvImageId != null)
                 {
+                    if (imgDataByteArray == null)
+                    {
+                        imgDataByteArray = _rvImageService.GetImageData((Guid)model.RvImageId);
+                    }
+
                     rvImage = new ReleaseVariantImage((Guid)model.RvImageId, model.ReleaseVariantId, model.Name!, model.IsThumbnail)
                     {
                         Data = imgDataByteArray

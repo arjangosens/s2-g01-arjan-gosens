@@ -13,7 +13,6 @@ namespace RecordBox_WebApp.ViewModels.ReleaseVariantImage
 
         public bool IsThumbnail { get; init; } = false;
 
-        [Required(ErrorMessage = "Image data is required")]
         public IFormFile? ImageData { get; init; }
     }
 }

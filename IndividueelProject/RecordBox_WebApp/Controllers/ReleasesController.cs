@@ -65,7 +65,12 @@ namespace RecordBox_WebApp.Controllers
                 List<ReleaseVariant> releaseVariants = _releaseVariantService.GetByRelease(release);
                 foreach (ReleaseVariant releaseVariant in releaseVariants)
                 {
-                    Guid? thumbnailId = releaseVariant.Images.FirstOrDefault()?.RvImageId ?? null;
+                    Guid? thumbnailId = null;
+                    if (releaseVariant.Images.Count > 0)
+                    {
+                        thumbnailId = releaseVariant.Images[0].RvImageId;
+                    }
+
                     releaseDetailVM.Variants.Add(new ReleaseVariantItemVM()
                     {
                         ReleaseVariantId = releaseVariant.ReleaseVariantId,

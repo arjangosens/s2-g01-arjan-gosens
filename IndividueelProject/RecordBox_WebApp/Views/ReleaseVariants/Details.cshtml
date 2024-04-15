@@ -85,9 +85,13 @@
         </div>
         @foreach (ReleaseVariantImageVM rvImage in Model.Images)
         {
-            <div class="mb-2 w-100">
+            <div class="mb-4 w-100">
                 <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = rvImage.RvImageId})" class="d-block w-100 mb-2" alt="@rvImage.Name" />
-                <p>@rvImage.Name</p>
+                <div class="d-flex align-items-center">
+                    <span class="flex-grow-1">@rvImage.Name</span>
+                    <a asp-controller="ReleaseVariantImages" asp-action="Edit" asp-route-id="@rvImage.RvImageId" class="btn btn-sm btn-outline-dark me-1"><i class="fa-solid fa-pencil"></i></a>
+                    <a asp-controller="ReleaseVariantImages" asp-action="Delete" asp-route-id="@rvImage.RvImageId" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></a>
+                </div>
             </div>
         }
     </div>
