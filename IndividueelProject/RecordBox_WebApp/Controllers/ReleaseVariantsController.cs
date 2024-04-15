@@ -42,6 +42,7 @@ namespace RecordBox_WebApp.Controllers
 
                     List<ReleaseVariantImageVM> rvImageVMs = [];
 
+                    Guid? ThumbnailId = null;
                     foreach (ReleaseVariantImage rvImage in releaseVariant.Images)
                     {
                         ReleaseVariantImageVM rvImageVM = new()
@@ -51,6 +52,11 @@ namespace RecordBox_WebApp.Controllers
                             Name = rvImage.Name,
                             IsThumbnail = rvImage.IsThumbnail
                         };
+
+                        if (rvImage.IsThumbnail)
+                        {
+                            ThumbnailId = rvImage.RvImageId;
+                        }
 
                         rvImageVMs.Add(rvImageVM);
                     }
@@ -67,7 +73,8 @@ namespace RecordBox_WebApp.Controllers
                         Color = releaseVariant.Color,
                         Rpm = releaseVariant.Rpm,
                         Is180Gram = releaseVariant.Is180Gram,
-                        Images = rvImageVMs
+                        Images = rvImageVMs,
+                        ThumbnailId = ThumbnailId
                     };
 
                     actionResult = View(releaseVariantDetailVM);

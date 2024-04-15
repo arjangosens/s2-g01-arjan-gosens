@@ -37,7 +37,7 @@
                             @foreach (ReleaseVariantItemVM variant in Model.Variants)
                             {
                                 <div class="card text-start d-flex flex-row mb-2">
-                                    <img src="@(variant.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="Variant thumbnail">
+                                    <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = variant.ThumbnailId})" class="release-card-img rounded-start" alt="Variant thumbnail">
                                     <div class="card-body">
                                         <h5 class="card-title">@variant.Format</h5>
                                         <p>@variant.Location - @variant.ReleaseDate</p>

@@ -25,16 +25,22 @@ namespace RecordBox_Application.Services
             _releaseVariantImageDal = rvImageDal;
         }
 
-        //TODO: Add thumbnail
         public List<ReleaseVariant> GetByRelease(Release release)
         {
             List<ReleaseVariant> releaseVariants = [];
-
             List<ReleaseVariantCollectionItemDto> releaseVariantDTOs = _releaseVariantDal.GetByRelease(release.ReleaseId);
 
             foreach (ReleaseVariantCollectionItemDto dto in releaseVariantDTOs)
             {
-                releaseVariants.Add(ReleaseVariantMapper.ToDomain(dto, release));
+                ReleaseVariantImage? thumbnail = null;
+                ReleaseVariantImageInfoDto? imageDto = _releaseVariantImageDal.GetByReleaseVariantId(dto.ReleaseVariantId, thumbnailOnly: true).FirstOrDefault();
+
+                if (imageDto != null)
+                {
+                    thumbnail = ReleaseVariantImageMapper.ToDomain(imageDto);
+                }
+                
+                releaseVariants.Add(ReleaseVariantMapper.ToDomain(dto, release, thumbnail));
             }
 
             return releaseVariants;

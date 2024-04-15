@@ -20,7 +20,7 @@
             <div class="mb-3">
                 <label asp-for="ImageData" class="form-label">Image</label>
                 <input id="imageDataInput" asp-for="ImageData" class="form-control" type="file">
-                <img id="imagePreview" class="d-block image-preview mt-1" src="@Url.Action("ImageData", "ReleaseVariantImages", new { id = Model.RvImageId })" />
+                <img id="imagePreview" class="d-block image-preview mt-1" src="@Url.Action("ImageData", "ReleaseVariantImages", new { id = Model.RvImageId })" alt="Image preview" />
                 <span asp-validation-for="ImageData" class="text-danger"></span>
             </div>
 

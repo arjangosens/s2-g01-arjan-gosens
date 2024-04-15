@@ -17,7 +17,7 @@ namespace RecordBox_WebApp.ViewModels.ReleaseVariant
         public string? Color { get; init; }
         public int? Rpm { get; init; }
         public bool? Is180Gram { get; init; }
-        public string? ThumbnailImageUrl { get; init; }
+        public Guid? ThumbnailId { get; init; }
         public List<ReleaseVariantImageVM> Images { get; init; } = [];
         
     }

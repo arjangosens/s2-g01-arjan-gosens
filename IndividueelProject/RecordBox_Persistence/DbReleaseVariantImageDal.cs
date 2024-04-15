@@ -40,7 +40,7 @@ namespace RecordBox_Persistence
             CloseConnection();
         }
 
-        public List<ReleaseVariantImageInfoDto> GetByReleaseVariantId(Guid releaseVariantId)
+        public List<ReleaseVariantImageInfoDto> GetByReleaseVariantId(Guid releaseVariantId, bool thumbnailOnly = false)
         {
             OpenConnection();
             SqlCommand command = new("RVImage_GetByReleaseVariantId", connection)
@@ -49,6 +49,7 @@ namespace RecordBox_Persistence
             };
 
             command.Parameters.Add(new SqlParameter("@ReleaseVariantId", releaseVariantId));
+            command.Parameters.Add(new SqlParameter("@ThumbnailOnly", thumbnailOnly));
             command.ExecuteNonQuery();
 
             using SqlDataReader reader = command.ExecuteReader();

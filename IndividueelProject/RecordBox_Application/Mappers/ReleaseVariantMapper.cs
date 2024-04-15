@@ -1,20 +1,20 @@
-﻿using RecordBox_Application.DataTransferObjects.Release;
-using RecordBox_Application.DataTransferObjects.ReleaseVariant;
+﻿using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Domain;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Application.Mappers
 {
     public static class ReleaseVariantMapper
     {
-        //TODO: Add thumbnail image
-        public static ReleaseVariant ToDomain(ReleaseVariantCollectionItemDto dto, Release release)
+        public static ReleaseVariant ToDomain(ReleaseVariantCollectionItemDto dto, Release release, ReleaseVariantImage? thumbnail)
         {
-            return new ReleaseVariant(dto.ReleaseVariantId, release, dto.Format, dto.ReleaseDate, dto.Location);
+            ReleaseVariant releaseVariant = new(dto.ReleaseVariantId, release, dto.Format, dto.ReleaseDate, dto.Location);
+
+            if (thumbnail != null)
+            {
+                releaseVariant.AddImage(thumbnail);
+            }
+
+            return releaseVariant;
         }
 
         public static ReleaseVariant ToDomain(ReleaseVariantDto dto, Release release, List<ReleaseVariantImage>? images = null)

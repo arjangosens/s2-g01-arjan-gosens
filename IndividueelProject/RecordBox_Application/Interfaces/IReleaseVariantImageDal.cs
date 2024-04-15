@@ -11,7 +11,7 @@ namespace RecordBox_Application.Interfaces
     {
         ReleaseVariantImageInfoDto? GetInfoById(Guid id);
         byte[]? GetImageData(Guid id);
-        List<ReleaseVariantImageInfoDto> GetByReleaseVariantId(Guid releaseVariantId);
+        List<ReleaseVariantImageInfoDto> GetByReleaseVariantId(Guid releaseVariantId, bool thumbnailOnly = false);
         void Create(ReleaseVariantImageCreationDto releaseVariantImage);
         void Update(ReleaseVariantImageUpdateDto releaseVariantImage);
         void Delete(Guid id);

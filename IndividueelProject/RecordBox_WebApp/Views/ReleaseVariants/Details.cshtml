@@ -6,7 +6,7 @@
 <div class="row bg-dark pt-4 justify-content-center shadow">
     <div class="col-12 col-md-10 col-lg-8 text-white">
         <div class="d-flex align-items-center mb-2">
-            <img class="release-list-img shadow" src="@(Model.ThumbnailImageUrl ?? "/img/release-placeholder.jpg")" alt="album cover" />
+            <img class="release-list-img shadow" src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = Model.ThumbnailId})" alt="album cover" />
             <div class="flex-grow-1 ms-2">
                 <a asp-controller="Releases" asp-action="Details" asp-route-id="@Model.Release.ReleaseId"><h1 class="fw-bold mb-0">@Model.Release.Name</h1></a>
             </div>

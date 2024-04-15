@@ -9,6 +9,6 @@ namespace RecordBox_WebApp.ViewModels.ReleaseVariant
         public required ReleaseFormat Format { get; init; }
         public required DateOnly ReleaseDate { get; init; }
         public required string Location { get; init; }
-        public string? ImageUrl { get; init; }
+        public Guid? ThumbnailId { get; init; }
     }
 }
