@@ -48,7 +48,7 @@
 </div>
 
 <div class="row justify-content-center pt-2">
-    <div class="col-12 col-md-6 col-lg-6 text-center">
+    <div class="col-12 col-md-6 col-lg-6 mb-4 text-center">
         <div class="text-start">
             <a asp-action="Edit" asp-route-id="@Model.ReleaseVariantId" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-pencil"></i></a>
             <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReleaseVariantModal">
@@ -60,7 +60,7 @@
         <hr />
         @if (Model.Notes != null)
         {
-            <p>@Model.Notes</p>
+            <p class="preserve-whitespace">@Model.Notes</p>
         }
         else
         {
@@ -78,10 +78,17 @@
         </ul>
     </div>
 
-    <div class=" d-none d-md-block col-md-4 col-lg-2">
-        <img src="https://placehold.co/1920x1080?text=Image+1" class="d-block w-100 mb-2" alt="...">
-        <img src="https://placehold.co/1920x1080?text=Image+2" class="d-block w-100 mb-2" alt="...">
-        <img src="https://placehold.co/1920x1080?text=Image+3" class="d-block w-100 mb-2" alt="...">
+    <div class="col-12 col-md-4 col-lg-2">
+        <div class="d-grid mb-2">
+            <a asp-controller="ReleaseVariantImages" asp-action="Create" asp-route-id="@Model.ReleaseVariantId" class="btn btn-primary">Add new image</a>
+        </div>
+        @foreach (ReleaseVariantImageVM rvImage in Model.Images)
+        {
+            <div class="mb-2 w-100">
+                <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = rvImage.RvImageId})" class="d-block w-100 mb-2" alt="@rvImage.Name" />
+                <p>@rvImage.Name</p>
+            </div>
+        }
     </div>
 </div>
 

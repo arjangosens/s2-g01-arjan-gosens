@@ -20,7 +20,7 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Index()
         {
-            ArtistOverviewVM artistOverviewVM = new ArtistOverviewVM();
+            ArtistOverviewVM artistOverviewVM = new();
 
             List<Artist> artists = _artistService.GetAll();
             foreach (Artist artist in artists)
@@ -90,6 +90,7 @@ namespace RecordBox_WebApp.Controllers
             {
                 Title = "Create new Artist"
             };
+
             return View("Modify", modifyArtistVM);
         }
 
@@ -109,6 +110,7 @@ namespace RecordBox_WebApp.Controllers
                     Description = artist.Description,
                     ImageUrl = artist.ImageUrl
                 };
+
                 actionResult = View("Modify", modifyArtistVM);
             }
 
@@ -170,8 +172,8 @@ namespace RecordBox_WebApp.Controllers
                 {
                     actionResult = BadRequest(e.Message);
                 }
-
             }
+
             return actionResult;
         }
     }

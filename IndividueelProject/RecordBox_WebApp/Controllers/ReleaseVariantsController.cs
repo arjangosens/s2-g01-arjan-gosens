@@ -4,6 +4,7 @@ using RecordBox_Application.Services;
 using RecordBox_Domain;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
+using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -12,17 +13,16 @@ namespace RecordBox_WebApp.Controllers
         private readonly ReleaseVariantService _releaseVariantService;
         private readonly ReleaseService _releaseService;
 
-        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal)
+        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal)
         {
-            _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal);
+            _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
             _releaseService = new ReleaseService(releaseDal);
         }
 
         public IActionResult Details(Guid id)
         {
             IActionResult actionResult = NotFound();
-
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id, includeImages: true);
 
             if (releaseVariant != null)
             {
@@ -40,6 +40,21 @@ namespace RecordBox_WebApp.Controllers
 
                     };
 
+                    List<ReleaseVariantImageVM> rvImageVMs = [];
+
+                    foreach (ReleaseVariantImage rvImage in releaseVariant.Images)
+                    {
+                        ReleaseVariantImageVM rvImageVM = new()
+                        {
+                            RvImageId = rvImage.RvImageId,
+                            ReleaseVariantId = releaseVariant.ReleaseVariantId,
+                            Name = rvImage.Name,
+                            IsThumbnail = rvImage.IsThumbnail
+                        };
+
+                        rvImageVMs.Add(rvImageVM);
+                    }
+
                     ReleaseVariantDetailVM releaseVariantDetailVM = new()
                     {
                         ReleaseVariantId = releaseVariant.ReleaseVariantId,
@@ -51,7 +66,8 @@ namespace RecordBox_WebApp.Controllers
                         Notes = releaseVariant.Notes,
                         Color = releaseVariant.Color,
                         Rpm = releaseVariant.Rpm,
-                        Is180Gram = releaseVariant.Is180Gram
+                        Is180Gram = releaseVariant.Is180Gram,
+                        Images = rvImageVMs
                     };
 
                     actionResult = View(releaseVariantDetailVM);
@@ -65,7 +81,6 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Create(Guid id)
         {
             IActionResult actionResult = NotFound();
-
             Release? release = _releaseService.GetById(id);
 
             if (release != null)
@@ -87,7 +102,6 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Edit(Guid id)
         {
             IActionResult actionResult = NotFound();
-
             ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
 
             if (releaseVariant != null)
@@ -141,7 +155,6 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Create(releaseVariant);
-
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                     else
@@ -156,7 +169,6 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Update(releaseVariant);
-
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                 }

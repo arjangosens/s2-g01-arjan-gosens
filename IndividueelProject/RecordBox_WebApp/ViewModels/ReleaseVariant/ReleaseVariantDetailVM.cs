@@ -1,6 +1,7 @@
 ﻿using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Domain;
 using RecordBox_WebApp.ViewModels.Release;
+using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
 
 namespace RecordBox_WebApp.ViewModels.ReleaseVariant
 {

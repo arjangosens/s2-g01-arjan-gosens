@@ -14,11 +14,11 @@ namespace RecordBox_WebApp.Controllers
         private readonly ArtistService _artistService;
         private readonly ReleaseVariantService _releaseVariantService;
 
-        public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal, IReleaseVariantDal releaseVariantDal)
+        public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal)
         {
             _releaseService = new ReleaseService(releaseDal);
             _artistService = new ArtistService(artistDal);
-            _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal);
+            _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
         }
 
         public IActionResult Details(Guid id)
@@ -104,8 +104,8 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Edit(Guid id)
         {
             IActionResult actionResult = NotFound();
-
             Release? release = _releaseService.GetById(id);
+
             if (release != null)
             {
                 ModifyReleaseVM modifyReleaseVM = new()
@@ -130,6 +130,7 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Save(ModifyReleaseVM model)
         {
             IActionResult actionResult = BadRequest();
+
             if (ModelState.IsValid)
             {
                 List<string> songs = new();

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RecordBox_Application.DataTransferObjects.ReleaseVariant
+namespace RecordBox_Application.DataTransferObjects.ReleaseVariantImage
 {
-    public record ReleaseVariantImageDto
+    public record ReleaseVariantImageUpdateDto
     {
         public required Guid RvImageId { get; init; }
         public required string Name { get; init; }

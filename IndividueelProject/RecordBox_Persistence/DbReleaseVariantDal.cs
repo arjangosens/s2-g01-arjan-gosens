@@ -111,14 +111,14 @@ namespace RecordBox_Persistence
             command.Parameters.Add(new SqlParameter("@ReleaseId", releaseId));
 
             SqlDataReader reader = command.ExecuteReader();
-            List<ReleaseVariantCollectionItemDto> releaseVariants = new List<ReleaseVariantCollectionItemDto>();
+            List<ReleaseVariantCollectionItemDto> releaseVariants = [];
 
             while (reader.Read())
             {
                 ReleaseFormat format = (ReleaseFormat)reader.GetInt32("Format");
                 DateOnly releaseDate = DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
 
-                ReleaseVariantCollectionItemDto releaseVariant = new ReleaseVariantCollectionItemDto()
+                ReleaseVariantCollectionItemDto releaseVariant = new()
                 {
                     ReleaseVariantId = reader.GetGuid("ReleaseVariantId"),
                     ReleaseId = reader.GetGuid("ReleaseId"),

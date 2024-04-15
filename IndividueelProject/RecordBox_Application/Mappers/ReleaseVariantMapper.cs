@@ -17,15 +17,14 @@ namespace RecordBox_Application.Mappers
             return new ReleaseVariant(dto.ReleaseVariantId, release, dto.Format, dto.ReleaseDate, dto.Location);
         }
 
-        //TODO: Add images
-        public static ReleaseVariant ToDomain(ReleaseVariantDto dto, Release release)
+        public static ReleaseVariant ToDomain(ReleaseVariantDto dto, Release release, List<ReleaseVariantImage>? images = null)
         {
             if (dto.ReleaseId != release.ReleaseId)
             {
                 throw new ArgumentException("ReleaseId does not match the ReleaseId of the Release object");
             }
 
-            return new ReleaseVariant(dto.ReleaseVariantId, release, dto.Format, dto.ReleaseDate, dto.Location)
+            ReleaseVariant releaseVariant = new(dto.ReleaseVariantId, release, dto.Format, dto.ReleaseDate, dto.Location)
             {
                 Barcode = dto.Barcode,
                 Notes = dto.Notes,
@@ -33,9 +32,18 @@ namespace RecordBox_Application.Mappers
                 Rpm = dto.Rpm,
                 Is180Gram = dto.Is180Gram
             };
+
+            if (images != null)
+            {
+                foreach (ReleaseVariantImage image in images)
+                {
+                    releaseVariant.AddImage(image);
+                }
+            }
+
+            return releaseVariant;
         }
 
-        //TODO: Add images
         public static ReleaseVariantDto ToReleaseVariantDto(ReleaseVariant releaseVariant)
         {
             return new ReleaseVariantDto

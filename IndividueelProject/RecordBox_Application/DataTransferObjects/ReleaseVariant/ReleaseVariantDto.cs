@@ -1,4 +1,5 @@
-﻿using RecordBox_Domain;
+﻿using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
+using RecordBox_Domain;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +20,7 @@ namespace RecordBox_Application.DataTransferObjects.ReleaseVariant
         public string? Color { get; init; }
         public int? Rpm { get; init; }
         public bool? Is180Gram { get; init; }
-        public List<ReleaseVariantImageDto> Images { get; init; } = new List<ReleaseVariantImageDto>();
+        public List<ReleaseVariantImageCreationDto> Images { get; init; } = new List<ReleaseVariantImageCreationDto>();
 
     }
 }

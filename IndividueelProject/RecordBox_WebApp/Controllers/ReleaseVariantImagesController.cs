@@ -1,0 +1,126 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using RecordBox_Application.Interfaces;
+using RecordBox_Application.Services;
+using RecordBox_Domain;
+using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
+
+namespace RecordBox_WebApp.Controllers
+{
+    public class ReleaseVariantImagesController : Controller
+    {
+        private readonly ReleaseVariantImageService _rvImageService;
+        private readonly ReleaseVariantService _releaseVariantService;
+
+        public ReleaseVariantImagesController(IReleaseDal releaseDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal)
+        {
+            _rvImageService = new ReleaseVariantImageService(rvImageDal);
+            _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
+        }
+
+        public IActionResult ImageData(Guid id)
+        {
+            IActionResult actionResult;
+            byte[]? image = _rvImageService.GetImageData(id);
+
+            if (image != null)
+            {
+                actionResult = File(image, "image/jpeg");
+            }
+            else
+            {
+                actionResult = File("~/img/release-placeholder.jpg", "image/jpeg");
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet]
+        public IActionResult Create(Guid id)
+        {
+            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id, false);
+            IActionResult actionResult;
+
+            if (releaseVariant == null)
+            {
+                actionResult = NotFound();
+            }
+            else
+            {
+                ModifyReleaseVariantImageVM modifyRvImageVM = new()
+                {
+                    Title = "Add image to release variant",
+                    ReleaseVariantId = id
+                };
+
+                actionResult = View("Modify", modifyRvImageVM);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost]
+        public IActionResult Save(ModifyReleaseVariantImageVM model)
+        {
+            IActionResult actionResult;
+            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(model.ReleaseVariantId, false);
+
+            if (releaseVariant == null)
+            {
+                actionResult = NotFound();
+            }
+            else if (!ModelState.IsValid)
+            {
+                actionResult = BadRequest();
+            }
+            else
+            {
+                ReleaseVariantImage rvImage;
+                byte[] imgDataByteArray = [];
+                using (var memoryStream = new MemoryStream())
+                {
+                    model.ImageData!.CopyTo(memoryStream);
+                    imgDataByteArray = memoryStream.ToArray();
+                }
+
+                if (model.RvImageId == null)
+                {
+                    Guid rvImageId = Guid.NewGuid();
+                    rvImage = new ReleaseVariantImage(rvImageId, model.ReleaseVariantId, model.Name!, model.IsThumbnail)
+                    {
+                        Data = imgDataByteArray
+                    };
+
+                    _releaseVariantService.AddImage(releaseVariant, rvImage);
+                }
+                else
+                {
+                    rvImage = new ReleaseVariantImage((Guid)model.RvImageId, model.ReleaseVariantId, model.Name!, model.IsThumbnail)
+                    {
+                        Data = imgDataByteArray
+                    };
+
+                    _releaseVariantService.UpdateImage(releaseVariant, rvImage);
+                }
+
+                actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = model.ReleaseVariantId });
+            }
+
+            return actionResult;
+        }
+
+        public IActionResult Delete(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            ReleaseVariantImage? rvImage = _rvImageService.GetInfo(id);
+
+            if (rvImage != null)
+            {
+                ReleaseVariant releaseVariant = _releaseVariantService.GetById(rvImage.ReleaseVariantId, false)!;
+                _releaseVariantService.RemoveImage(releaseVariant, rvImage);
+                actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = rvImage.ReleaseVariantId });
+            }
+
+            return actionResult;
+        }
+    }
+}

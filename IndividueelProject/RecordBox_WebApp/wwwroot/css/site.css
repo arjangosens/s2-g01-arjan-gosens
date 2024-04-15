@@ -49,6 +49,17 @@ body {
     object-position: center;
 }
 
+.image-preview {
+    width: auto;
+    height: 15rem;
+    object-fit: cover;
+    object-position: center;
+}
+
+.preserve-whitespace {
+    white-space: pre-wrap;
+}
+
 .artist-banner {
     height: 15rem;
     background-position: center;

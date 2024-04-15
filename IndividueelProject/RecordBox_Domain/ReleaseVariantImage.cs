@@ -8,17 +8,17 @@ namespace RecordBox_Domain
 {
     public class ReleaseVariantImage
     {
-
         public Guid RvImageId { get; private set; }
+        public Guid ReleaseVariantId { get; private set; }
         public string Name { get; set; }
         public bool IsThumbnail { get; set; }
-        public byte[] Data { get; set; }
+        public byte[]? Data { get; set; }
 
-        public ReleaseVariantImage(Guid rvImageId, string name, bool isThumbnail, byte[] data) {
+        public ReleaseVariantImage(Guid rvImageId, Guid releaseVariantId, string name, bool isThumbnail) {
             RvImageId = rvImageId;
+            ReleaseVariantId = releaseVariantId;
             Name = name;
             IsThumbnail = isThumbnail;
-            Data = data;
         }
     }
 }

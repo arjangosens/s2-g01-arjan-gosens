@@ -59,7 +59,7 @@ namespace RecordBox_Persistence
             };
 
             using SqlDataReader reader = command.ExecuteReader();
-            List<ArtistDto> artists = new List<ArtistDto>();
+            List<ArtistDto> artists = [];
 
             if (reader.HasRows)
             {

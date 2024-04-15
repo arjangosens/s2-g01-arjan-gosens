@@ -1,5 +1,6 @@
 ﻿using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseVariant;
+using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
 using RecordBox_Domain;
@@ -15,13 +16,16 @@ namespace RecordBox_Application.Services
     {
         private readonly IReleaseVariantDal _releaseVariantDal;
         private readonly IReleaseDal _releaseDal;
+        private readonly IReleaseVariantImageDal _releaseVariantImageDal;
 
-        public ReleaseVariantService(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal)
+        public ReleaseVariantService(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal)
         {
             _releaseVariantDal = releaseVariantDal;
             _releaseDal = releaseDal;
+            _releaseVariantImageDal = rvImageDal;
         }
 
+        //TODO: Add thumbnail
         public List<ReleaseVariant> GetByRelease(Release release)
         {
             List<ReleaseVariant> releaseVariants = [];
@@ -36,7 +40,7 @@ namespace RecordBox_Application.Services
             return releaseVariants;
         }
 
-        public ReleaseVariant? GetById(Guid id)
+        public ReleaseVariant? GetById(Guid id, bool includeImages = false)
         {
             ReleaseVariant? releaseVariant = null;
             ReleaseVariantDto? releaseVariantDTO = _releaseVariantDal.GetById(id);
@@ -47,7 +51,20 @@ namespace RecordBox_Application.Services
                 if (releaseDto != null)
                 {
                     Release? release = ReleaseMapper.ToDomain(releaseDto);
-                    releaseVariant = ReleaseVariantMapper.ToDomain(releaseVariantDTO, release);
+                    List<ReleaseVariantImage>? images = null;
+
+                    if (includeImages)
+                    {
+                        images = [];
+                        List<ReleaseVariantImageInfoDto> imageDtos = _releaseVariantImageDal.GetByReleaseVariantId(id);
+
+                        foreach (ReleaseVariantImageInfoDto imageDto in imageDtos)
+                        {
+                            images.Add(ReleaseVariantImageMapper.ToDomain(imageDto));
+                        }
+                    }
+
+                    releaseVariant = ReleaseVariantMapper.ToDomain(releaseVariantDTO, release, images);
                 }
                 else
                 {
@@ -71,6 +88,44 @@ namespace RecordBox_Application.Services
         public void Delete(Guid id)
         {
             _releaseVariantDal.Delete(id);
+        }
+
+        public void AddImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
+        {
+            if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
+            {
+                throw new ArgumentException("Image does not belong to ReleaseVariant");
+            }
+            else if (image.Data == null)
+            {
+                throw new ArgumentException("Image data cannot be null");
+            }
+
+            _releaseVariantImageDal.Create(ReleaseVariantImageMapper.ToCreationDto(image));
+        }
+
+        public void RemoveImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
+        {
+            if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
+            {
+                throw new ArgumentException("Image does not belong to ReleaseVariant");
+            }
+
+            _releaseVariantImageDal.Delete(image.RvImageId);
+        }
+
+        public void UpdateImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
+        {
+            if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
+            {
+                throw new ArgumentException("Image does not belong to ReleaseVariant");
+            }
+            else if (image.Data == null)
+            {
+                throw new ArgumentException("Image data cannot be null");
+            }
+
+            _releaseVariantImageDal.Update(ReleaseVariantImageMapper.ToUpdateDto(image));
         }
     }
 }
