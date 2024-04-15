@@ -25,7 +25,7 @@ namespace RecordBox_Application.Mappers
         {
             if (releaseVariantImage.Data == null)
             {
-                throw new NullReferenceException("Data cannot be null");
+                throw new ArgumentNullException("releaseVariantImage.Data cannot be null");
             }
 
             return new ReleaseVariantImageCreationDto()
@@ -42,7 +42,7 @@ namespace RecordBox_Application.Mappers
         {
             if (releaseVariantImage.Data == null)
             {
-                throw new NullReferenceException("Data cannot be null");
+                throw new ArgumentNullException("releaseVariantImage.Data cannot be null");
             }
 
             return new ReleaseVariantImageUpdateDto()

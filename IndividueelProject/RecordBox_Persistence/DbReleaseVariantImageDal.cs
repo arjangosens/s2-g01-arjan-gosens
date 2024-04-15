@@ -8,7 +8,7 @@ namespace RecordBox_Persistence
 {
     public class DbReleaseVariantImageDal : DbDalBase, IReleaseVariantImageDal
     {
-        public void Create(ReleaseVariantImageCreationDto rvImageDto)
+        public void Create(ReleaseVariantImageCreationDto releaseVariantImage)
         {
             OpenConnection();
             SqlCommand command = new("RVImage_Create", connection)
@@ -16,11 +16,11 @@ namespace RecordBox_Persistence
                 CommandType = CommandType.StoredProcedure
             };
 
-            command.Parameters.Add(new SqlParameter("@RVImageId", rvImageDto.RvImageId));
-            command.Parameters.Add(new SqlParameter("@ReleaseVariantId", rvImageDto.ReleaseVariantId));
-            command.Parameters.Add(new SqlParameter("@Name", rvImageDto.Name));
-            command.Parameters.Add(new SqlParameter("@IsThumbnail", rvImageDto.IsThumbnail));
-            command.Parameters.Add(new SqlParameter("@Data", rvImageDto.Data));
+            command.Parameters.Add(new SqlParameter("@RVImageId", releaseVariantImage.RvImageId));
+            command.Parameters.Add(new SqlParameter("@ReleaseVariantId", releaseVariantImage.ReleaseVariantId));
+            command.Parameters.Add(new SqlParameter("@Name", releaseVariantImage.Name));
+            command.Parameters.Add(new SqlParameter("@IsThumbnail", releaseVariantImage.IsThumbnail));
+            command.Parameters.Add(new SqlParameter("@Data", releaseVariantImage.Data));
 
             command.ExecuteNonQuery();
             CloseConnection();

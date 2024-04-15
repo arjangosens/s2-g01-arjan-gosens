@@ -245,15 +245,13 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult AddArtist(ReleaseArtistVM model)
         {
             IActionResult actionResult = BadRequest();
-            if (ModelState.IsValid)
-            {
-                if (model.ArtistId != null)
-                {
-                    Guid artistId = (Guid)model.ArtistId;
-                    _releaseService.AddArtist(model.ReleaseId, artistId, model.IsMainArtist);
 
-                    actionResult = RedirectToAction("Details", new { id = model.ReleaseId });
-                }
+            if (ModelState.IsValid && model.ArtistId != null)
+            {
+                Guid artistId = (Guid)model.ArtistId;
+                _releaseService.AddArtist(model.ReleaseId, artistId, model.IsMainArtist);
+
+                actionResult = RedirectToAction("Details", new { id = model.ReleaseId });
             }
 
             return actionResult;

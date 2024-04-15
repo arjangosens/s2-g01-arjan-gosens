@@ -75,7 +75,7 @@ namespace RecordBox_WebApp.Controllers
             else
             {
                 ReleaseVariantImage rvImage;
-                byte[] imgDataByteArray = [];
+                byte[] imgDataByteArray;
                 using (var memoryStream = new MemoryStream())
                 {
                     model.ImageData!.CopyTo(memoryStream);
