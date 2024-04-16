@@ -129,12 +129,18 @@ namespace RecordBox_WebApp.Controllers
                     Artist artist = new Artist(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
                     _artistService.Update(artist);
 
+                    TempData["ToastMessage"] = "Artist updated";
+                    TempData["ToastType"] = "success";
+
                     actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
                 else
                 {
                     Artist artist = new Artist(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
                     _artistService.Create(artist);
+
+                    TempData["ToastMessage"] = "Artist created";
+                    TempData["ToastType"] = "success";
 
                     actionResult = RedirectToAction("Index");
                 }
@@ -166,11 +172,18 @@ namespace RecordBox_WebApp.Controllers
                 try
                 {
                     _artistService.Delete(artist);
+
+                    TempData["ToastMessage"] = "Artist deleted";
+                    TempData["ToastType"] = "success";
+
                     actionResult = RedirectToAction("Index");
                 }
                 catch (Exception e)
                 {
-                    actionResult = BadRequest(e.Message);
+                    TempData["ToastMessage"] = $"Unable to delete artist: {e.Message}";
+                    TempData["ToastType"] = "error";
+
+                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
             }
 

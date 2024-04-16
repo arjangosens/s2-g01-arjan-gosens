@@ -162,6 +162,10 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Create(releaseVariant);
+
+                        TempData["ToastMessage"] = "Release variant created";
+                        TempData["ToastType"] = "success";
+
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                     else
@@ -176,6 +180,10 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Update(releaseVariant);
+
+                        TempData["ToastMessage"] = "Release variant updated";
+                        TempData["ToastType"] = "success";
+
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                 }
@@ -192,6 +200,10 @@ namespace RecordBox_WebApp.Controllers
             if (releaseVariant != null)
             {
                 _releaseVariantService.Delete(releaseVariant.ReleaseVariantId);
+
+                TempData["ToastMessage"] = "Release variant deleted";
+                TempData["ToastType"] = "success";
+
                 actionResult = RedirectToAction("Details", "Releases", new { id = releaseVariant.Release.ReleaseId });
             }
 

@@ -163,6 +163,9 @@ namespace RecordBox_WebApp.Controllers
 
                     _releaseService.Update(release);
 
+                    TempData["ToastMessage"] = "Release updated";
+                    TempData["ToastType"] = "success";
+
                     actionResult = RedirectToAction("Details", new { id = releaseId });
                 }
                 else if (model.InitialArtistId != null)
@@ -182,6 +185,9 @@ namespace RecordBox_WebApp.Controllers
                         release.AddSong(song);
                     }
 
+                    TempData["ToastMessage"] = "Release created";
+                    TempData["ToastType"] = "success";
+
                     _releaseService.Create(release, artistId);
 
                     actionResult = RedirectToAction("Details", new { id = releaseId });
@@ -194,6 +200,10 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Delete(Guid id)
         {
             _releaseService.Delete(id);
+
+            TempData["ToastMessage"] = "Release deleted";
+            TempData["ToastType"] = "success";
+
             return RedirectToAction("Index", "Artists");
         }
 
@@ -258,6 +268,9 @@ namespace RecordBox_WebApp.Controllers
                 Guid artistId = (Guid)model.ArtistId;
                 _releaseService.AddArtist(model.ReleaseId, artistId, model.IsMainArtist);
 
+                TempData["ToastMessage"] = "Artist added";
+                TempData["ToastType"] = "success";
+
                 actionResult = RedirectToAction("Details", new { id = model.ReleaseId });
             }
 
@@ -298,6 +311,10 @@ namespace RecordBox_WebApp.Controllers
                 if (artistToRemove != null)
                 {
                     _releaseService.RemoveArtist(release, artistToRemove);
+
+                    TempData["ToastMessage"] = "Artist removed";
+                    TempData["ToastType"] = "success";
+
                     actionResult = RedirectToAction("Details", new { id = id });
                 }
             }

@@ -130,6 +130,10 @@ namespace RecordBox_WebApp.Controllers
                     };
 
                     _releaseVariantService.AddImage(releaseVariant, rvImage);
+
+                    TempData["ToastMessage"] = "Image added";
+                    TempData["ToastType"] = "success";
+
                     actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = model.ReleaseVariantId });
                 }
                 else if (model.RvImageId != null)
@@ -145,6 +149,10 @@ namespace RecordBox_WebApp.Controllers
                     };
 
                     _releaseVariantService.UpdateImage(releaseVariant, rvImage);
+
+                    TempData["ToastMessage"] = "Image updated";
+                    TempData["ToastType"] = "success";
+
                     actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = model.ReleaseVariantId });
                 }
                 else
