@@ -130,6 +130,7 @@ namespace RecordBox_WebApp.Controllers
                     };
 
                     _releaseVariantService.AddImage(releaseVariant, rvImage);
+                    actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = model.ReleaseVariantId });
                 }
                 else if (model.RvImageId != null)
                 {
@@ -144,9 +145,13 @@ namespace RecordBox_WebApp.Controllers
                     };
 
                     _releaseVariantService.UpdateImage(releaseVariant, rvImage);
+                    actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = model.ReleaseVariantId });
                 }
-
-                actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = model.ReleaseVariantId });
+                else
+                {
+                    ModelState.AddModelError("ImageData", "Image is required");
+                    actionResult = View("Modify", model);
+                }
             }
 
             return actionResult;
