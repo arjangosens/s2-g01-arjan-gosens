@@ -174,6 +174,10 @@ namespace RecordBox_WebApp.Controllers
             {
                 ReleaseVariant releaseVariant = _releaseVariantService.GetById(rvImage.ReleaseVariantId, false)!;
                 _releaseVariantService.RemoveImage(releaseVariant, rvImage);
+
+                TempData["ToastMessage"] = "Image removed";
+                TempData["ToastType"] = "success";
+
                 actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = rvImage.ReleaseVariantId });
             }
 

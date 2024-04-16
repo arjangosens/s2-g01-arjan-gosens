@@ -145,6 +145,19 @@ namespace RecordBox_WebApp.Controllers
         {
             IActionResult actionResult = NotFound();
 
+            if (model.Format == ReleaseFormat.LP || model.Format == ReleaseFormat.Single)
+            {
+                if (model.Rpm == null)
+                {
+                    ModelState.AddModelError("Rpm", "RPM is required for this format");
+                }
+
+                if (model.Color == null)
+                {
+                    ModelState.AddModelError("Color", "Color is required for this format");
+                }
+            }
+
             if (ModelState.IsValid)
             {
                 Release? release = _releaseService.GetById((Guid)model.ReleaseId!);
@@ -187,6 +200,9 @@ namespace RecordBox_WebApp.Controllers
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                 }
+            } else
+            {
+                actionResult = View("Modify", model);
             }
 
             return actionResult;
