@@ -1,0 +1,83 @@
+﻿@model ModifyReleaseVariantVM
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <h1 class="page-header text-center">@Model.Title</h1>
+        <hr />
+        <form asp-action="Save" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!--ReleaseVariantId-->
+            <input asp-for="ReleaseVariantId" type="hidden" />
+
+            <!--ReleaseId-->
+            <input asp-for="ReleaseId" type="hidden" />
+
+            <!--Format-->
+            <div class="mb-3">
+                <label asp-for="Format" class="form-label">Format <small class="text-danger">(required)</small></label>
+                <select class="form-select" asp-for="Format" asp-items="Html.GetEnumSelectList<ReleaseFormat>()">
+                </select>
+                <span asp-validation-for="Format" class="text-danger"></span>
+            </div>
+
+            <!--Release date-->
+            <div class="mb-3">
+                <label asp-for="ReleaseDate" class="form-label">Release date <small class="text-danger">(required)</small></label>
+                <input asp-for="ReleaseDate" type="date" class="form-control" />
+                <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+            </div>
+
+            <!--Location-->
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label">Location</label>
+                <input asp-for="Location" placeholder="Location" type="text" class="form-control" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+
+            <!--Barcode-->
+            <div class="mb-3">
+                <label asp-for="Barcode" class="form-label">Barcode</label>
+                <input asp-for="Barcode" placeholder="Barcode" type="text" class="form-control" />
+                <span asp-validation-for="Barcode" class="text-danger"></span>
+            </div>
+
+            <!--Notes-->
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label">Notes</label>
+                <textarea asp-for="Notes" placeholder="Notes" type="text" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <!--Color-->
+            <div class="mb-3">
+                <label asp-for="Color" class="form-label">Color</label>
+                <input asp-for="Color" placeholder="Color" type="text" class="form-control" />
+                <span asp-validation-for="Color" class="text-danger"></span>
+            </div>
+
+            <!--Rounds per minute (RPM)-->
+            <div class="mb-3">
+                <label asp-for="Rpm" class="form-label">Rounds per minute (RPM)</label>
+                <input asp-for="Rpm" placeholder="RPM" type="number" class="form-control" />
+                <span asp-validation-for="Rpm" class="text-danger"></span>
+            </div>
+
+            <!--Is 180 gram?-->
+            <div class="mb-4">
+                <div class="form-check">
+                    <input asp-for="Is180Gram" class="form-check-input" />
+                    <label asp-for="Is180Gram" class="form-check">Is 180 gram?</label>
+                </div>
+                <span asp-validation-for="Is180Gram" class="text-danger"></span>
+            </div>
+
+            <input type="submit" value="Submit" class="btn btn-primary" />
+        </form>
+    </div>
+</div>
+
+

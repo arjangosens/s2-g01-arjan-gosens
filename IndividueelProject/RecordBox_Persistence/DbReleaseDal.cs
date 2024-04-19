@@ -14,7 +14,7 @@ namespace RecordBox_Persistence
 {
     public class DbReleaseDal : DbDalBase, IReleaseDal
     {
-        public void AddArtist(ReleaseArtistCreationDTO releaseArtist)
+        public void AddArtist(ReleaseArtistCreationDto releaseArtist)
         {
             OpenConnection();
 
@@ -32,7 +32,7 @@ namespace RecordBox_Persistence
             CloseConnection();
         }
 
-        public void Create(ReleaseCreationDTO release)
+        public void Create(ReleaseCreationDto release)
         {
             OpenConnection();
 
@@ -77,12 +77,12 @@ namespace RecordBox_Persistence
             CloseConnection();
         }
 
-        public List<ReleaseCollectiontemDTO> GetAll()
+        public List<ReleaseCollectiontemDto> GetAll()
         {
             throw new NotImplementedException();
         }
 
-        public List<ReleaseCollectiontemDTO> GetByArtist(Guid artistId, bool? isMainArtist)
+        public List<ReleaseCollectiontemDto> GetByArtist(Guid artistId, bool? isMainArtist)
         {
             OpenConnection();
 
@@ -95,7 +95,7 @@ namespace RecordBox_Persistence
             command.Parameters.Add(new SqlParameter("@IsMainArtist", isMainArtist));
 
             using SqlDataReader reader = command.ExecuteReader();
-            List<ReleaseCollectiontemDTO> releases = new List<ReleaseCollectiontemDTO>();
+            List<ReleaseCollectiontemDto> releases = [];
 
             if (reader.HasRows)
             {
@@ -105,8 +105,12 @@ namespace RecordBox_Persistence
                     string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
                     DateOnly? releaseDate = reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
 
-                    ReleaseCollectiontemDTO release = new ReleaseCollectiontemDTO(reader.GetGuid("ReleaseId"), reader.GetString("Name"), releaseType)
+                    //ReleaseCollectiontemDto release = new ReleaseCollectiontemDto(reader.GetGuid("ReleaseId"), reader.GetString("Name"), releaseType)
+                    ReleaseCollectiontemDto release = new()
                     {
+                        ReleaseId = reader.GetGuid("ReleaseId"),
+                        Name = reader.GetString("Name"),
+                        ReleaseType = releaseType,
                         ImageUrl = imageUrl,
                         ReleaseDate = releaseDate
                     };
@@ -120,7 +124,7 @@ namespace RecordBox_Persistence
             return releases;
         }
 
-        public ReleaseDTO? GetById(Guid id)
+        public ReleaseDto? GetById(Guid id)
         {
             OpenConnection();
 
@@ -132,7 +136,7 @@ namespace RecordBox_Persistence
             command.Parameters.Add(new SqlParameter("@ReleaseId", id));
 
             using SqlDataReader reader = command.ExecuteReader();
-            ReleaseDTO? release = null;
+            ReleaseDto? release = null;
 
             if (reader.HasRows)
             {
@@ -149,8 +153,11 @@ namespace RecordBox_Persistence
                     songs = reader.GetString("Songs").Split('\n').ToList();
                 }
 
-                release = new ReleaseDTO(reader.GetGuid("ReleaseId"), reader.GetString("Name"), releaseType)
+                release = new()
                 {
+                    ReleaseId = reader.GetGuid("ReleaseId"),
+                    Name = reader.GetString("Name"),
+                    ReleaseType = releaseType,
                     ImageUrl = imageUrl,
                     Genre = genre,
                     ReleaseDate = releaseDate,
@@ -180,7 +187,7 @@ namespace RecordBox_Persistence
             CloseConnection();
         }
 
-        public void Update(ReleaseDTO release)
+        public void Update(ReleaseDto release)
         {
             OpenConnection();
 

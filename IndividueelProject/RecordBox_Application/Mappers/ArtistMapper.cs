@@ -10,14 +10,20 @@ namespace RecordBox_Application.Mappers
 {
     public static class ArtistMapper
     {
-        public static Artist ToDomain(ArtistDTO artistDTO)
+        public static Artist ToDomain(ArtistDto artistDTO)
         {
             return new Artist(artistDTO.ArtistId, artistDTO.Name, artistDTO.Description, artistDTO.ImageUrl);
         }
 
-        public static ArtistDTO ToArtistDTO(Artist artist)
+        public static ArtistDto ToArtistDTO(Artist artist)
         {
-            return new ArtistDTO(artist.ArtistId, artist.Name, artist.Description, artist.ImageUrl);
+            return new ArtistDto()
+            {
+                ArtistId = artist.ArtistId,
+                Name = artist.Name,
+                Description = artist.Description,
+                ImageUrl = artist.ImageUrl
+            };
         }
     }
 }

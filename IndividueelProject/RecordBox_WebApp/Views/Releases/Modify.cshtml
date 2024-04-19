@@ -1,11 +1,11 @@
 ﻿@model ModifyReleaseVM
 @{
-    ViewData["Title"] = Model.GetTitle();
+    ViewData["Title"] = Model.Title;
 }
 
 <div class="row justify-content-center">
     <div class="col-12 col-md-10 col-lg-8">
-        <h1 class="page-header text-center">@Model.GetTitle()</h1>
+        <h1 class="page-header text-center">@Model.Title</h1>
         <hr />
         <form asp-action="Save" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>

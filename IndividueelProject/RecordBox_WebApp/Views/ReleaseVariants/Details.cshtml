@@ -1,0 +1,118 @@
+﻿@model ReleaseVariantDetailVM
+@{
+    ViewData["Title"] = $" {Model.Release.Name} | {Model.Format} • {Model.ReleaseDate} • {Model.Location} ";
+}
+
+<div class="row bg-dark pt-4 justify-content-center shadow">
+    <div class="col-12 col-md-10 col-lg-8 text-white">
+        <div class="d-flex align-items-center mb-2">
+            <img class="release-list-img shadow" src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = Model.ThumbnailId})" alt="album cover" />
+            <div class="flex-grow-1 ms-2">
+                <a asp-controller="Releases" asp-action="Details" asp-route-id="@Model.Release.ReleaseId"><h1 class="fw-bold mb-0">@Model.Release.Name</h1></a>
+            </div>
+        </div>
+        <p>@Model.Format • @Model.ReleaseDate • @Model.Location</p>
+    </div>
+</div>
+
+<!--Carousel-->
+@if (Model.Images.Count > 0)
+{
+    <div class="row justify-content-center d-md-none">
+        <div class="col-12 p-0">
+            <div id="carouselExampleIndicators" class="carousel slide p-0 p-md">
+                <div class="carousel-indicators">
+                    @for (int i = 0; i < Model.Images.Count; i++)
+                    {
+                        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="true" aria-label="Slide @(i + 1)"></button>
+                    }
+                </div>
+                <div class="carousel-inner">
+                    @foreach (ReleaseVariantImageVM rvImage in Model.Images)
+                    {
+                        <div class="carousel-item @(rvImage.IsThumbnail ? "active" : "")">
+                            <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = rvImage.RvImageId})" class="d-block w-100" alt="@rvImage.Name">
+                        </div>
+                    }
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row justify-content-center pt-2">
+    <div class="col-12 col-md-6 col-lg-6 mb-4 text-center">
+        <div class="text-start">
+            <a asp-action="Edit" asp-route-id="@Model.ReleaseVariantId" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-pencil"></i></a>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReleaseVariantModal">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </div>
+
+        <h2 class="text-center">Notes</h2>
+        <hr />
+        @if (Model.Notes != null)
+        {
+            <p class="preserve-whitespace">@Model.Notes</p>
+        }
+        else
+        {
+            <p class="text-secondary">No notes given...</p>
+
+        }
+
+        <h2 class="text-center">Additional specifications</h2>
+        <hr />
+        <ul class="list-group text-start">
+            <li class="list-group-item d-flex justify-content-between"><b>Barcode:</b> <span>@(Model.Barcode ?? "---")</span></li>
+            <li class="list-group-item d-flex justify-content-between"><b>Color:</b> <span>@(Model.Color ?? "---")</span></li>
+            <li class="list-group-item d-flex justify-content-between"><b>Rounds per minute (RPM):</b> <span>@(Model.Rpm != null ? Model.Rpm.ToString() : "---")</span></li>
+            <li class="list-group-item d-flex justify-content-between"><b>Is 180 gram:</b> <span>@(Model.Is180Gram.ToString() ?? "---")</span></li>
+        </ul>
+    </div>
+
+    <div class="col-12 col-md-4 col-lg-2">
+        <div class="d-grid mb-2">
+            <a asp-controller="ReleaseVariantImages" asp-action="Create" asp-route-id="@Model.ReleaseVariantId" class="btn btn-primary">Add new image</a>
+        </div>
+        @foreach (ReleaseVariantImageVM rvImage in Model.Images)
+        {
+            <div class="mb-4 w-100">
+                <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = rvImage.RvImageId})" class="d-block w-100 mb-2" alt="@rvImage.Name" />
+                <div class="d-flex align-items-center">
+                    <span class="flex-grow-1">@rvImage.Name</span>
+                    <a asp-controller="ReleaseVariantImages" asp-action="Edit" asp-route-id="@rvImage.RvImageId" class="btn btn-sm btn-outline-dark me-1"><i class="fa-solid fa-pencil"></i></a>
+                    <a asp-controller="ReleaseVariantImages" asp-action="Delete" asp-route-id="@rvImage.RvImageId" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Delete release variant modal -->
+<div class="modal fade" id="deleteReleaseVariantModal" tabindex="-1" aria-labelledby="deleteReleaseVariantModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="deleteReleaseVariantModalLabel">Delete release variant?</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure that you want to delete the release variant <b>"@Model.Release.Name"</b>?</p>
+                <p class="text-danger">This action cannot be undone!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a asp-action="Delete" asp-route-id="@Model.ReleaseVariantId" class="btn btn-danger">Delete release variant</a>
+            </div>
+        </div>
+    </div>
+</div>

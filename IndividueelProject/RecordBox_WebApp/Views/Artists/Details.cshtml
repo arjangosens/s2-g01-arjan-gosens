@@ -7,7 +7,7 @@
     <div class="col d-flex flex-column justify-content-around bg-body artist-banner" style="background-image:url(@(Model.ImageUrl ?? "/img/artist-placeholder.jpg"));">
         <div class="align-self-start flex-grow-1 mt-2">
             <a asp-action="Edit" asp-route-id="@Model.ArtistId" class="btn btn-sm btn-light"><i class="fa-solid fa-pencil"></i></a>
-            <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteArtistModal">
+            <button disabled="@(Model.Releases.Count > 0 || Model.Appearances.Count > 0)" type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteArtistModal">
                 <i class="fa-solid fa-trash"></i>
             </button>
 
@@ -30,7 +30,7 @@
                 }
                 else
                 {
-                    <p>@Model.Description</p>
+                    <p class="preserve-whitespace">@Model.Description</p>
                 }
             </div>
         </div>
@@ -52,7 +52,7 @@
                     @foreach (ReleaseItemVM release in Model.Releases)
                     {
                         <div class="card text-start d-flex flex-row mb-2">
-                            <img src="@(release.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="...">
+                            <img src="@(release.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="Release album cover">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between">
                                     <h5 class="card-title">@release.Name</h5>
@@ -76,7 +76,7 @@
                     @foreach (ReleaseItemVM appearance in Model.Appearances)
                     {
                         <div class="card text-start d-flex flex-row mb-2">
-                            <img src="@(appearance.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="...">
+                            <img src="@(appearance.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="Release album cover">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between">
                                     <h5 class="card-title">@appearance.Name</h5>

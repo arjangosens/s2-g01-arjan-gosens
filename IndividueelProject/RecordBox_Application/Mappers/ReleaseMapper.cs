@@ -12,7 +12,7 @@ namespace RecordBox_Application.Mappers
 {
     public static class ReleaseMapper
     {
-        public static Release ToDomain(ReleaseCollectiontemDTO releaseDTO)
+        public static Release ToDomain(ReleaseCollectiontemDto releaseDTO)
         {
             Release release = new Release(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType)
             {
@@ -22,7 +22,7 @@ namespace RecordBox_Application.Mappers
             return release;
         }
 
-        public static Release ToDomain(ReleaseDTO releaseDTO)
+        public static Release ToDomain(ReleaseDto releaseDTO)
         {
             Release release = new Release(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType)
             {
@@ -31,11 +31,15 @@ namespace RecordBox_Application.Mappers
                 ReleaseDate = releaseDTO.ReleaseDate,
             };
 
-            release.Songs.AddRange(releaseDTO.Songs);
+            foreach (string song in releaseDTO.Songs)
+            {
+                release.AddSong(song);
+            }
+
             return release;
         }
 
-        public static ReleaseCreationDTO ToReleaseCreationDTO(Release release, Guid artistId)
+        public static ReleaseCreationDto ToReleaseCreationDTO(Release release, Guid artistId)
         {
             string? songs = null;
 
@@ -44,17 +48,30 @@ namespace RecordBox_Application.Mappers
                 songs = string.Join("\n", release.Songs);
             }
 
-            return new ReleaseCreationDTO(release.ReleaseId, artistId, release.Name, release.ReleaseType, release.ReleaseDate, release.ImageUrl, release.Genre, songs);
+            return new ReleaseCreationDto()
+            {
+                ReleaseId = release.ReleaseId,
+                ArtistId = artistId,
+                Name = release.Name,
+                ReleaseType = release.ReleaseType,
+                ReleaseDate = release.ReleaseDate,
+                ImageUrl = release.ImageUrl,
+                Genre = release.Genre,
+                Songs = songs
+            };
         }
 
-        public static ReleaseDTO ToReleaseDTO(Release release)
+        public static ReleaseDto ToReleaseDTO(Release release)
         {
-            return new ReleaseDTO(release.ReleaseId, release.Name, release.ReleaseType)
+            return new ReleaseDto()
             {
+                ReleaseId = release.ReleaseId,
+                Name = release.Name,
+                ReleaseType = release.ReleaseType,
                 ReleaseDate = release.ReleaseDate,
                 Genre = release.Genre,
                 ImageUrl = release.ImageUrl,
-                Songs = release.Songs
+                Songs = release.Songs.ToList()
             };
         }
     }

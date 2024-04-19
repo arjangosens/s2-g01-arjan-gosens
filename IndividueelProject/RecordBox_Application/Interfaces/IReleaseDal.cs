@@ -5,13 +5,13 @@ namespace RecordBox_Application.Interfaces
 {
     public interface IReleaseDal
     {
-        List<ReleaseCollectiontemDTO> GetAll();
-        List<ReleaseCollectiontemDTO> GetByArtist(Guid artistId, bool? isMainArtist);
-        ReleaseDTO? GetById(Guid id);
-        void Create(ReleaseCreationDTO release);
-        void Update(ReleaseDTO release);
+        List<ReleaseCollectiontemDto> GetAll();
+        List<ReleaseCollectiontemDto> GetByArtist(Guid artistId, bool? isMainArtist);
+        ReleaseDto? GetById(Guid id);
+        void Create(ReleaseCreationDto release);
+        void Update(ReleaseDto release);
         void Delete(Guid id);
-        void AddArtist(ReleaseArtistCreationDTO releaseArtist);
+        void AddArtist(ReleaseArtistCreationDto releaseArtist);
         void RemoveArtist(Guid releaseId, Guid artistId);
     }
 }

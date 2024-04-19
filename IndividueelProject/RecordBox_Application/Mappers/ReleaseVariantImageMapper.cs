@@ -1,0 +1,57 @@
+﻿using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
+using RecordBox_Domain;
+
+namespace RecordBox_Application.Mappers
+{
+    public static class ReleaseVariantImageMapper
+    {
+        public static ReleaseVariantImage ToDomain(ReleaseVariantImageInfoDto dto)
+        {
+            return new ReleaseVariantImage(dto.RvImageId, dto.ReleaseVariantId, dto.Name, dto.IsThumbnail);
+        }
+
+        public static ReleaseVariantImageInfoDto ToInfoDto(ReleaseVariantImage releaseVariantImage)
+        {
+            return new ReleaseVariantImageInfoDto()
+            {
+                RvImageId = releaseVariantImage.RvImageId,
+                ReleaseVariantId = releaseVariantImage.ReleaseVariantId,
+                Name = releaseVariantImage.Name,
+                IsThumbnail = releaseVariantImage.IsThumbnail
+            };
+        }
+
+        public static ReleaseVariantImageCreationDto ToCreationDto(ReleaseVariantImage releaseVariantImage)
+        {
+            if (releaseVariantImage.Data == null)
+            {
+                throw new ArgumentNullException("releaseVariantImage.Data cannot be null");
+            }
+
+            return new ReleaseVariantImageCreationDto()
+            {
+                RvImageId = releaseVariantImage.RvImageId,
+                ReleaseVariantId = releaseVariantImage.ReleaseVariantId,
+                Name = releaseVariantImage.Name,
+                IsThumbnail = releaseVariantImage.IsThumbnail,
+                Data = releaseVariantImage.Data
+            };
+        }
+
+        public static ReleaseVariantImageUpdateDto ToUpdateDto(ReleaseVariantImage releaseVariantImage)
+        {
+            if (releaseVariantImage.Data == null)
+            {
+                throw new ArgumentNullException("releaseVariantImage.Data cannot be null");
+            }
+
+            return new ReleaseVariantImageUpdateDto()
+            {
+                RvImageId = releaseVariantImage.RvImageId,
+                Name = releaseVariantImage.Name,
+                IsThumbnail = releaseVariantImage.IsThumbnail,
+                Data = releaseVariantImage.Data
+            };
+        }
+    }
+}

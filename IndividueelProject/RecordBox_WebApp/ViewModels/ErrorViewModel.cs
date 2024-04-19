@@ -1,4 +1,4 @@
-namespace RecordBox_Application.ViewModels
+namespace RecordBox_WebApp.ViewModels
 {
     public class ErrorViewModel
     {

@@ -40,7 +40,24 @@ body {
     height: 10rem;
     object-fit: cover;
     object-position: center;
+}
 
+.release-list-img {
+    width: 3rem;
+    height: 3rem;
+    object-fit: cover;
+    object-position: center;
+}
+
+.image-preview {
+    width: auto;
+    height: 15rem;
+    object-fit: cover;
+    object-position: center;
+}
+
+.preserve-whitespace {
+    white-space: pre-wrap;
 }
 
 .artist-banner {

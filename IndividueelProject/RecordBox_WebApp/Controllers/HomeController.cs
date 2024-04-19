@@ -1,17 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
-using RecordBox_Application.ViewModels;
-using RecordBox_Application.ViewModels.Artist;
+using RecordBox_WebApp.ViewModels;
+using RecordBox_WebApp.ViewModels.Artist;
 using System.Diagnostics;
 
 namespace RecordBox_WebApp.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
-
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController()
         {
-            _logger = logger;
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
