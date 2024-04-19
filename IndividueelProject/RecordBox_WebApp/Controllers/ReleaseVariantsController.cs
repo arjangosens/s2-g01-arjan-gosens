@@ -1,0 +1,229 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using RecordBox_Application.Interfaces;
+using RecordBox_Application.Services;
+using RecordBox_Domain;
+using RecordBox_WebApp.ViewModels.Release;
+using RecordBox_WebApp.ViewModels.ReleaseVariant;
+using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
+
+namespace RecordBox_WebApp.Controllers
+{
+    public class ReleaseVariantsController : Controller
+    {
+        private readonly ReleaseVariantService _releaseVariantService;
+        private readonly ReleaseService _releaseService;
+
+        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal)
+        {
+            _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
+            _releaseService = new ReleaseService(releaseDal);
+        }
+
+        public IActionResult Details(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id, includeImages: true);
+
+            if (releaseVariant != null)
+            {
+                Release? release = _releaseService.GetById(releaseVariant.Release.ReleaseId);
+
+                if (release != null)
+                {
+                    ReleaseItemVM releaseVM = new()
+                    {
+                        ReleaseId = release.ReleaseId,
+                        Name = release.Name,
+                        ReleaseType = release.ReleaseType,
+                        ReleaseDate = release.ReleaseDate,
+                        ImageUrl = release.ImageUrl,
+
+                    };
+
+                    List<ReleaseVariantImageVM> rvImageVMs = [];
+
+                    Guid? ThumbnailId = null;
+                    foreach (ReleaseVariantImage rvImage in releaseVariant.Images)
+                    {
+                        ReleaseVariantImageVM rvImageVM = new()
+                        {
+                            RvImageId = rvImage.RvImageId,
+                            ReleaseVariantId = releaseVariant.ReleaseVariantId,
+                            Name = rvImage.Name,
+                            IsThumbnail = rvImage.IsThumbnail
+                        };
+
+                        if (rvImage.IsThumbnail)
+                        {
+                            ThumbnailId = rvImage.RvImageId;
+                        }
+
+                        rvImageVMs.Add(rvImageVM);
+                    }
+
+                    ReleaseVariantDetailVM releaseVariantDetailVM = new()
+                    {
+                        ReleaseVariantId = releaseVariant.ReleaseVariantId,
+                        Release = releaseVM,
+                        Format = releaseVariant.Format,
+                        ReleaseDate = releaseVariant.ReleaseDate,
+                        Location = releaseVariant.Location,
+                        Barcode = releaseVariant.Barcode,
+                        Notes = releaseVariant.Notes,
+                        Color = releaseVariant.Color,
+                        Rpm = releaseVariant.Rpm,
+                        Is180Gram = releaseVariant.Is180Gram,
+                        Images = rvImageVMs,
+                        ThumbnailId = ThumbnailId
+                    };
+
+                    actionResult = View(releaseVariantDetailVM);
+                }
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet]
+        public IActionResult Create(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            Release? release = _releaseService.GetById(id);
+
+            if (release != null)
+            {
+                ModifyReleaseVariantVM modifyReleaseVariantVM = new()
+                {
+                    Title = "Create new release variant",
+                    ReleaseId = release.ReleaseId,
+                    ReleaseName = release.Name
+                };
+
+                actionResult = View("Modify", modifyReleaseVariantVM);
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet]
+        public IActionResult Edit(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+
+            if (releaseVariant != null)
+            {
+                Release? release = _releaseService.GetById(releaseVariant.Release.ReleaseId);
+
+                if (release != null)
+                {
+                    ModifyReleaseVariantVM modifyReleaseVariantVM = new()
+                    {
+                        Title = "Edit release variant",
+                        ReleaseId = release.ReleaseId,
+                        ReleaseName = release.Name,
+                        ReleaseVariantId = releaseVariant.ReleaseVariantId,
+                        Format = releaseVariant.Format,
+                        ReleaseDate = releaseVariant.ReleaseDate,
+                        Location = releaseVariant.Location,
+                        Barcode = releaseVariant.Barcode,
+                        Notes = releaseVariant.Notes,
+                        Color = releaseVariant.Color,
+                        Rpm = releaseVariant.Rpm,
+                        Is180Gram = releaseVariant.Is180Gram ?? false
+                    };
+
+                    actionResult = View("Modify", modifyReleaseVariantVM);
+                }
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost]
+        public IActionResult Save(ModifyReleaseVariantVM model)
+        {
+            IActionResult actionResult = NotFound();
+
+            if (model.Format == ReleaseFormat.LP || model.Format == ReleaseFormat.Single)
+            {
+                if (model.Rpm == null)
+                {
+                    ModelState.AddModelError("Rpm", "RPM is required for this format");
+                }
+
+                if (model.Color == null)
+                {
+                    ModelState.AddModelError("Color", "Color is required for this format");
+                }
+            }
+
+            if (ModelState.IsValid)
+            {
+                Release? release = _releaseService.GetById((Guid)model.ReleaseId!);
+                if (release != null)
+                {
+                    if (model.ReleaseVariantId == null)
+                    {
+                        ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
+                        {
+                            Barcode = model.Barcode,
+                            Notes = model.Notes,
+                            Color = model.Color,
+                            Rpm = model.Rpm,
+                            Is180Gram = model.Is180Gram
+                        };
+
+                        _releaseVariantService.Create(releaseVariant);
+
+                        TempData["ToastMessage"] = "Release variant created";
+                        TempData["ToastType"] = "success";
+
+                        actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
+                    }
+                    else
+                    {
+                        ReleaseVariant releaseVariant = new((Guid)model.ReleaseVariantId, release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
+                        {
+                            Barcode = model.Barcode,
+                            Notes = model.Notes,
+                            Color = model.Color,
+                            Rpm = model.Rpm,
+                            Is180Gram = model.Is180Gram
+                        };
+
+                        _releaseVariantService.Update(releaseVariant);
+
+                        TempData["ToastMessage"] = "Release variant updated";
+                        TempData["ToastType"] = "success";
+
+                        actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
+                    }
+                }
+            } else
+            {
+                actionResult = View("Modify", model);
+            }
+
+            return actionResult;
+        }
+
+        public IActionResult Delete(Guid id)
+        {
+            IActionResult actionResult = NotFound();
+            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+
+            if (releaseVariant != null)
+            {
+                _releaseVariantService.Delete(releaseVariant.ReleaseVariantId);
+
+                TempData["ToastMessage"] = "Release variant deleted";
+                TempData["ToastType"] = "success";
+
+                actionResult = RedirectToAction("Details", "Releases", new { id = releaseVariant.Release.ReleaseId });
+            }
+
+            return actionResult;
+        }
+    }
+}

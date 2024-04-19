@@ -1,10 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using RecordBox_Application.DataTransferObjects.Artist;
-using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Application.ViewModels.Artist;
-using RecordBox_Application.ViewModels.Release;
+using RecordBox_WebApp.ViewModels.Artist;
+using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_Domain;
 
 namespace RecordBox_WebApp.Controllers
@@ -22,12 +20,17 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Index()
         {
-            ArtistOverviewVM artistOverviewVM = new ArtistOverviewVM();
+            ArtistOverviewVM artistOverviewVM = new();
 
             List<Artist> artists = _artistService.GetAll();
             foreach (Artist artist in artists)
             {
-                artistOverviewVM.Artists.Add(new ArtistItemVM(artist.ArtistId, artist.Name, artist.ImageUrl));
+                artistOverviewVM.Artists.Add(new ArtistItemVM()
+                {
+                    ArtistId = artist.ArtistId,
+                    Name = artist.Name,
+                    ImageUrl = artist.ImageUrl
+                });
             }
 
             return View(artistOverviewVM);
@@ -40,8 +43,10 @@ namespace RecordBox_WebApp.Controllers
 
             if (artist != null)
             {
-                ArtistDetailVM artistDetailVM = new ArtistDetailVM(artist.ArtistId, artist.Name)
+                ArtistDetailVM artistDetailVM = new()
                 {
+                    ArtistId = artist.ArtistId,
+                    Name = artist.Name,
                     Description = artist.Description,
                     ImageUrl = artist.ImageUrl,
                 };
@@ -49,13 +54,27 @@ namespace RecordBox_WebApp.Controllers
                 List<Release> releases = _releaseService.GetByArtist(artist.ArtistId, true);
                 foreach (Release release in releases)
                 {
-                    artistDetailVM.Releases.Add(new ReleaseItemVM(release.ReleaseId, release.Name, release.ReleaseType, release.ImageUrl, release.ReleaseDate));
+                    artistDetailVM.Releases.Add(new ReleaseItemVM()
+                    {
+                        ReleaseId = release.ReleaseId,
+                        Name = release.Name,
+                        ReleaseType = release.ReleaseType,
+                        ImageUrl = release.ImageUrl,
+                        ReleaseDate = release.ReleaseDate
+                    });
                 }
 
                 List<Release> appearances = _releaseService.GetByArtist(artist.ArtistId, false);
                 foreach (Release appearance in appearances)
                 {
-                    artistDetailVM.Appearances.Add(new ReleaseItemVM(appearance.ReleaseId, appearance.Name, appearance.ReleaseType, appearance.ImageUrl, appearance.ReleaseDate));
+                    artistDetailVM.Appearances.Add(new ReleaseItemVM()
+                    {
+                        ReleaseId = appearance.ReleaseId,
+                        Name = appearance.Name,
+                        ReleaseType = appearance.ReleaseType,
+                        ImageUrl = appearance.ImageUrl,
+                        ReleaseDate = appearance.ReleaseDate
+                    });
                 }
 
                 actionResult = View(artistDetailVM);
@@ -67,7 +86,11 @@ namespace RecordBox_WebApp.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            ModifyArtistVM modifyArtistVM = new ModifyArtistVM();
+            ModifyArtistVM modifyArtistVM = new()
+            {
+                Title = "Create new Artist"
+            };
+
             return View("Modify", modifyArtistVM);
         }
 
@@ -79,7 +102,15 @@ namespace RecordBox_WebApp.Controllers
 
             if (artist != null)
             {
-                ModifyArtistVM modifyArtistVM = new ModifyArtistVM(artist.ArtistId, artist.Name, artist?.Description, artist?.ImageUrl);
+                ModifyArtistVM modifyArtistVM = new()
+                {
+                    Title = "Modify Artist",
+                    ArtistId = artist.ArtistId,
+                    Name = artist.Name,
+                    Description = artist.Description,
+                    ImageUrl = artist.ImageUrl
+                };
+
                 actionResult = View("Modify", modifyArtistVM);
             }
 
@@ -98,12 +129,18 @@ namespace RecordBox_WebApp.Controllers
                     Artist artist = new Artist(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
                     _artistService.Update(artist);
 
+                    TempData["ToastMessage"] = "Artist updated";
+                    TempData["ToastType"] = "success";
+
                     actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
                 else
                 {
                     Artist artist = new Artist(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
                     _artistService.Create(artist);
+
+                    TempData["ToastMessage"] = "Artist created";
+                    TempData["ToastType"] = "success";
 
                     actionResult = RedirectToAction("Index");
                 }
@@ -114,8 +151,43 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Delete(Guid id)
         {
-            _artistService.Delete(id);
-            return RedirectToAction("Index");
+            IActionResult actionResult = NotFound();
+
+            Artist? artist = _artistService.GetById(id);
+
+            if (artist != null)
+            {
+                List<Release> releases = _releaseService.GetByArtist(artist.ArtistId, true);
+                foreach (Release release in releases)
+                {
+                    artist.AddReleaseAsMainArtist(release);
+                }
+
+                List<Release> appearances = _releaseService.GetByArtist(artist.ArtistId, false);
+                foreach (Release appearance in appearances)
+                {
+                    artist.AddReleaseAsFeaturedArtist(appearance);
+                }
+
+                try
+                {
+                    _artistService.Delete(artist);
+
+                    TempData["ToastMessage"] = "Artist deleted";
+                    TempData["ToastType"] = "success";
+
+                    actionResult = RedirectToAction("Index");
+                }
+                catch (Exception e)
+                {
+                    TempData["ToastMessage"] = $"Unable to delete artist: {e.Message}";
+                    TempData["ToastType"] = "error";
+
+                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
+                }
+            }
+
+            return actionResult;
         }
     }
 }

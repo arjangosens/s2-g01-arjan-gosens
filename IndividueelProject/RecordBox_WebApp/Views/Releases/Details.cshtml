@@ -3,8 +3,8 @@
     ViewData["Title"] = Model.Name;
 }
 
-<div class="row bg-body mb-2 p-md-4 justify-content-center shadow">
-    <div class="col-4 col-md-3 col-lg-2 ps-0"><img class="img-fluid shadow" src="@(Model.ImageUrl ?? "/img/release-placeholder.jpg")" /></div>
+<div class="row bg-dark mb-2 p-md-4 justify-content-center shadow">
+    <div class="col-4 col-md-3 col-lg-2 ps-0"><img class="img-fluid shadow" src="@(Model.ImageUrl ?? "/img/release-placeholder.jpg")" alt="album cover" /></div>
     <div class="col-8 col-md-7 col-lg-6 text-white p-2">
         <h1 class="fw-bold">@Model.Name</h1>
         <h4>@Model.ReleaseType</h4>
@@ -20,81 +20,116 @@
             <i class="fa-solid fa-trash"></i>
         </button>
 
+        <div class="row">
+            <div class="col-12 col-md-6 col-lg-8">
+                <!--Variants-->
+                <div class="row mb-2">
+                    <div class="col text-center">
+                        <h2>Variants</h2>
+                        <div class="d-flex flex-row">
+                            <hr class="flex-grow-1 me-2" />
+                            <a asp-controller="ReleaseVariants" asp-action="Create" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+                            <hr class="flex-grow-1 ms-2" />
+                        </div>
 
-        <!--Artists-->
-        <div class="row mb-2">
-            <div class="col text-center">
-                <h2>Artists</h2>
-                <div class="d-flex flex-row">
-                    <hr class="flex-grow-1 me-2" />
-                    <a asp-action="AddArtist" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
-                    <hr class="flex-grow-1 ms-2" />
+                        @if (Model.Variants.Count > 0)
+                        {
+                            @foreach (ReleaseVariantItemVM variant in Model.Variants)
+                            {
+                                <div class="card text-start d-flex flex-row mb-2">
+                                    <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = variant.ThumbnailId})" class="release-card-img rounded-start" alt="Variant thumbnail">
+                                    <div class="card-body">
+                                        <h5 class="card-title">@variant.Format</h5>
+                                        <p>@variant.Location - @variant.ReleaseDate</p>
+                                        <a asp-controller="ReleaseVariants" asp-action="Details" asp-route-id="@variant.ReleaseVariantId" class="stretched-link"></a>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-secondary">No variants given...</p>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+                <!--Artists-->
+                <div class="row mb-2">
+                    <div class="col text-center">
+                        <h2>Artists</h2>
+                        <div class="d-flex flex-row">
+                            <hr class="flex-grow-1 me-2" />
+                            <a asp-action="AddArtist" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+                            <hr class="flex-grow-1 ms-2" />
+                        </div>
+
+                        @if (Model.MainArtists.Count > 0)
+                        {
+                            <ul class="list-group">
+                                @foreach (ArtistItemVM artist in Model.MainArtists)
+                                {
+                                    <li class="list-group-item d-flex align-items-center">
+                                        <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
+                                        <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
+                                        <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
+                                        @if (Model.MainArtists.Count > 1)
+                                        {
+                                            <!--TODO: Confirm deletion using a modal-->
+                                            <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-secondary">No artists given...</p>
+                        }
+
+                        @if (Model.FeaturedArtists.Count > 0)
+                        {
+                            <h4 class="mt-2">Featuring</h4>
+                            <ul class="list-group">
+                                @foreach (ArtistItemVM artist in Model.FeaturedArtists)
+                                {
+                                    <li class="list-group-item d-flex align-items-center">
+                                        <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
+                                        <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
+                                        <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
+
+                                        <!--TODO: Confirm deletion using a modal-->
+                                        <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
+
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                    </div>
                 </div>
 
-                @if (Model.MainArtists.Count > 0)
-                {
-                    <ul class="list-group">
-                        @foreach (ArtistItemVM artist in Model.MainArtists)
+
+                <!--Songs-->
+                <div class="row mb-2">
+                    <div class="col text-center">
+                        <h2>Tracks</h2>
+                        <hr />
+                        @if (Model.Songs.Count == 0)
                         {
-                            <li class="list-group-item d-flex align-items-center">
-                                <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
-                                <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
-                                <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
-                                @if (Model.MainArtists.Count > 1)
+                            <p class="text-secondary">No tracks given...</p>
+                        }
+                        else
+                        {
+                            <ol class="list-group list-group-numbered text-start">
+                                @foreach (string song in Model.Songs)
                                 {
-                                    <!--TODO: Confirm deletion using a modal-->
-                                    <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
+                                    <li class="list-group-item">@song</li>
                                 }
-                            </li>
+                            </ol>
                         }
-                    </ul>
-                }
-                else
-                {
-                    <p class="text-secondary">No artists given...</p>
-                }
-
-                @if (Model.FeaturedArtists.Count > 0)
-                {
-                    <h4 class="mt-2">Featuring</h4>
-                    <ul class="list-group">
-                        @foreach (ArtistItemVM artist in Model.FeaturedArtists)
-                        {
-                            <li class="list-group-item d-flex align-items-center">
-                                <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
-                                <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
-                                <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
-
-                                <!--TODO: Confirm deletion using a modal-->
-                                <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
-                                
-                            </li>
-                        }
-                    </ul>
-                }
-
-            </div>
-        </div>
-
-
-        <!--Songs-->
-        <div class="row mb-2">
-            <div class="col text-center">
-                <h2>Tracks</h2>
-                <hr />
-                @if (Model.Songs.Count == 0)
-                {
-                    <p class="text-secondary">No tracks given...</p>
-                }
-                else
-                {
-                    <ol class="list-group list-group-numbered text-start">
-                        @foreach (string song in Model.Songs)
-                        {
-                            <li class="list-group-item">@song</li>
-                        }
-                    </ol>
-                }
+                    </div>
+                </div>
             </div>
         </div>
     </div>

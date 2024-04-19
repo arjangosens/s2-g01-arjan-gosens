@@ -4,11 +4,11 @@ namespace RecordBox_Application.Interfaces
 {
     public interface IArtistDal
     {
-        List<ArtistDTO> GetAll();
-        List<ArtistDTO> GetByRelease(Guid releaseId, bool? isMainArtist);
-        ArtistDTO? GetById(Guid id);
-        void Create(ArtistDTO artist);
-        void Update(ArtistDTO artist);
+        List<ArtistDto> GetAll();
+        List<ArtistDto> GetByRelease(Guid releaseId, bool? isMainArtist);
+        ArtistDto? GetById(Guid id);
+        void Create(ArtistDto artist);
+        void Update(ArtistDto artist);
         void Delete(Guid id);
     }
 }

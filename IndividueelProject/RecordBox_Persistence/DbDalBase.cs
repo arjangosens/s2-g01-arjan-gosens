@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace RecordBox_Persistence
 {
-    public abstract class DbDalBase
+    public abstract class DbDalBase : IDisposable
     {
         private readonly string _connectionString;
         protected SqlConnection connection;
@@ -48,6 +48,12 @@ namespace RecordBox_Persistence
         }
 
         public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
         {
             CloseConnection();
             connection.Dispose();

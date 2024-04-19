@@ -1,0 +1,62 @@
+﻿@model ModifyReleaseVariantImageVM
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <h1 class="page-header text-center">@Model.Title</h1>
+        <hr />
+        <form asp-action="Save" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!--ReleaseVariantId-->
+            <input asp-for="ReleaseVariantId" type="hidden" />
+
+            <!--RvImageId-->
+            <input asp-for="RvImageId" type="hidden" />
+
+            <!--Image-->
+            <div class="mb-3">
+                <label asp-for="ImageData" class="form-label">Image</label>
+                <input id="imageDataInput" asp-for="ImageData" class="form-control" type="file" value="@Model.ImageData">
+                <img id="imagePreview" class="d-block image-preview mt-1" src="@Url.Action("ImageData", "ReleaseVariantImages", new { id = Model.RvImageId })" alt="Image preview" />
+                <span asp-validation-for="ImageData" class="text-danger"></span>
+            </div>
+
+            <!--Name-->
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Name</label>
+                <input asp-for="Name" placeholder="Name" type="text" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <!--IsThumbnail-->
+            <div class="mb-4">
+                <div class="form-check">
+                    <input asp-for="IsThumbnail" class="form-check-input" />
+                    <label asp-for="IsThumbnail" class="form-check">Use as thumbnail?</label>
+                </div>
+                <span asp-validation-for="IsThumbnail" class="text-danger"></span>
+            </div>
+
+            <input type="submit" value="Submit" class="btn btn-primary" />
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Image preview
+        document.getElementById("imageDataInput").addEventListener("change", function () {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById("imagePreview").src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+}
