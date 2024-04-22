@@ -35,7 +35,7 @@ namespace RecordBox_Application.Services
 
         public List<Artist> GetByRelease(Guid releaseId, bool? isMainArtist)
         {
-            List<Artist> artists = new List<Artist>();
+            List<Artist> artists = [];
 
             List<ArtistDto> artistsDTOs = _artistDal.GetByRelease(releaseId, isMainArtist);
 
