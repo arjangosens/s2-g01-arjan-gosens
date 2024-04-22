@@ -49,16 +49,39 @@ namespace RecordBox_Domain
 
         public void RemoveSong(string song)
         {
-            _songs.Remove(song);
+            if (_songs.Contains(song))
+            {
+                _songs.Remove(song);
+            }
+            else
+            {
+                throw new KeyNotFoundException("Song not found in release");
+            }
+
         }
 
-        public void AddMainArtist(Artist artist) { 
-            _mainArtists.Add(artist);
+        public void AddMainArtist(Artist artist)
+        {
+            if (!_mainArtists.Contains(artist) && !_featuredArtists.Contains(artist))
+            {
+                _mainArtists.Add(artist);
+            }
+            else
+            {
+                throw new InvalidOperationException("Artist already exists in release");
+            }
         }
 
         public void AddFeaturedArtist(Artist artist)
         {
-            _featuredArtists.Add(artist);
+            if (!_mainArtists.Contains(artist) && !_featuredArtists.Contains(artist))
+            {
+                _featuredArtists.Add(artist);
+            }
+            else
+            {
+                throw new InvalidOperationException("Artist already exists in release");
+            }
         }
 
         public bool RemoveArtist(Artist artist)
@@ -91,6 +114,17 @@ namespace RecordBox_Domain
             {
                 throw new InvalidOperationException("Release must have at least one main artist");
             }
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is Release release &&
+                   ReleaseId.Equals(release.ReleaseId);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(ReleaseId);
         }
     }
 }

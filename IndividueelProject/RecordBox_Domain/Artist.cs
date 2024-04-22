@@ -37,5 +37,16 @@ namespace RecordBox_Domain
         {
             _releasesAsFeaturedArtist.Add(release);
         }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is Artist artist &&
+                   ArtistId.Equals(artist.ArtistId);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(ArtistId);
+        }
     }
 }

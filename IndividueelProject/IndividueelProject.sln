@@ -5,11 +5,13 @@ VisualStudioVersion = 17.9.34616.47
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RecordBox_Domain", "RecordBox_Domain\RecordBox_Domain.csproj", "{C91D0AE9-86CB-45A9-9634-37AE100D2E66}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecordBox_Application", "RecordBox_Application\RecordBox_Application.csproj", "{D92A7224-81B2-4362-B51D-98F62B3D37B4}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RecordBox_Application", "RecordBox_Application\RecordBox_Application.csproj", "{D92A7224-81B2-4362-B51D-98F62B3D37B4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecordBox_Persistence", "RecordBox_Persistence\RecordBox_Persistence.csproj", "{499D9713-7DF5-45D5-AC7F-F938F96FB93A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RecordBox_Persistence", "RecordBox_Persistence\RecordBox_Persistence.csproj", "{499D9713-7DF5-45D5-AC7F-F938F96FB93A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecordBox_WebApp", "RecordBox_WebApp\RecordBox_WebApp.csproj", "{44E39BF1-3FFB-4F32-BF43-3BF7611E3A4D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RecordBox_WebApp", "RecordBox_WebApp\RecordBox_WebApp.csproj", "{44E39BF1-3FFB-4F32-BF43-3BF7611E3A4D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecordBox_Tests", "RecordBox_Tests\RecordBox_Tests.csproj", "{692E703A-8A21-469C-B991-3F2A5D33314E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +35,10 @@ Global
 		{44E39BF1-3FFB-4F32-BF43-3BF7611E3A4D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{44E39BF1-3FFB-4F32-BF43-3BF7611E3A4D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{44E39BF1-3FFB-4F32-BF43-3BF7611E3A4D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{692E703A-8A21-469C-B991-3F2A5D33314E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{692E703A-8A21-469C-B991-3F2A5D33314E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{692E703A-8A21-469C-B991-3F2A5D33314E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{692E703A-8A21-469C-B991-3F2A5D33314E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
