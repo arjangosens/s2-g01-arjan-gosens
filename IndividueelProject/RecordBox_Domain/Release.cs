@@ -49,15 +49,10 @@ namespace RecordBox_Domain
 
         public void RemoveSong(string song)
         {
-            if (_songs.Contains(song))
-            {
-                _songs.Remove(song);
-            }
-            else
+            if (!_songs.Remove(song))
             {
                 throw new KeyNotFoundException("Song not found in release");
             }
-
         }
 
         public void AddMainArtist(Artist artist)

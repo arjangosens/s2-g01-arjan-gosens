@@ -46,11 +46,7 @@ namespace RecordBox_Domain
 
         public void RemoveImage(ReleaseVariantImage image)
         {
-            if (_images.Contains(image))
-            {
-                _images.Remove(image);
-            }
-            else
+            if (!_images.Remove(image))
             {
                 throw new KeyNotFoundException("Image not found in release variant");
             }

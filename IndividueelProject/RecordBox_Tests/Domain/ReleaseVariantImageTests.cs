@@ -10,7 +10,7 @@ namespace RecordBox_Tests.Domain
     public class ReleaseVariantImageTests
     {
         [Test]
-        public void Equals_WithSameRId_ReturnsTrue()
+        public void Equals_WithSameId_ReturnsTrue()
         {
             // Arrange
             ReleaseVariantImage image1 = new(Guid.NewGuid(), Guid.NewGuid(), "Test image A", false);
