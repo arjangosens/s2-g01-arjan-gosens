@@ -141,6 +141,71 @@ namespace RecordBox_Tests.Application.Services
             });
         }
 
-        //TODO: Add tests for Create, Update and Delete methods
+        [Test]
+        public void Create_CallsDal()
+        {
+            // Arrange
+            Artist artist = new(Guid.NewGuid(), "Artist 1", null, null);
+
+            // Act
+            _artistService.Create(artist);
+
+            // Assert
+            _artistDal.Received().Create(Arg.Is<ArtistDto>(a => a.ArtistId == artist.ArtistId && a.Name == artist.Name));
+        }
+
+        [Test]
+        public void Update_CallsDal()
+        {
+            // Arrange
+            Artist artist = new(Guid.NewGuid(), "Artist 1", null, null);
+
+            // Act
+            _artistService.Update(artist);
+
+            // Assert
+            _artistDal.Received().Update(Arg.Is<ArtistDto>(a => a.ArtistId == artist.ArtistId && a.Name == artist.Name));
+        }
+
+        [Test]
+        public void Delete_ArtistWithoutReleases_DeletesArtist()
+        {
+            // Arrange
+            Artist artist = new(Guid.NewGuid(), "Artist 1", null, null);
+
+            // Act
+            _artistService.Delete(artist);
+
+            // Assert
+            _artistDal.Received().Delete(artist.ArtistId);
+        }
+
+        [Test]
+        public void Delete_ArtistWithReleaseAsMainArtist_ThrowsException()
+        {
+            // Arrange
+            Artist artist = new(Guid.NewGuid(), "Artist 1", null, null);
+            artist.AddReleaseAsMainArtist(new(Guid.NewGuid(), "Release 1", ReleaseType.Single));
+
+            // Act
+            TestDelegate act = () => _artistService.Delete(artist);
+
+            // Assert
+            Assert.That(act, Throws.InvalidOperationException);
+        }
+
+        [Test]
+        public void Delete_ArtistWithReleaseAsFeaturedArtist_ThrowsException()
+        {
+            // Arrange
+            Artist artist = new(Guid.NewGuid(), "Artist 1", null, null);
+            artist.AddReleaseAsFeaturedArtist(new(Guid.NewGuid(), "Release 1", ReleaseType.Single));
+
+            // Act
+            TestDelegate act = () => _artistService.Delete(artist);
+
+            // Assert
+            Assert.That(act, Throws.InvalidOperationException);
+        }
     }
 }
