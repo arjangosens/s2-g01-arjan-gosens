@@ -1,4 +1,4 @@
-﻿using RecordBox_Domain;
+﻿using RecordBox_Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;

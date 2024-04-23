@@ -2,6 +2,7 @@
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain;
+using RecordBox_Domain.Entities;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
 using RecordBox_WebApp.ViewModels.ReleaseVariantImage;

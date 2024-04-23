@@ -3,6 +3,7 @@ using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain;
+using RecordBox_Domain.Entities;
 
 namespace RecordBox_Tests.Application.Services
 {

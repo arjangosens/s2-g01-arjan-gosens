@@ -3,8 +3,8 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_WebApp.ViewModels.Artist;
 using RecordBox_WebApp.ViewModels.Release;
-using RecordBox_Domain;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
+using RecordBox_Domain.Entities;
 
 namespace RecordBox_WebApp.Controllers
 {

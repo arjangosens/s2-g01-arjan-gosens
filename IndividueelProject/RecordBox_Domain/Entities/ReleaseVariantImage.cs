@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RecordBox_Domain
+namespace RecordBox_Domain.Entities
 {
     public class ReleaseVariantImage
     {
