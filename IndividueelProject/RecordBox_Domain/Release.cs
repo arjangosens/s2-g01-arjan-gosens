@@ -81,7 +81,7 @@ namespace RecordBox_Domain
 
         public bool RemoveArtist(Artist artist)
         {
-            bool isRemoved = false;
+            bool isRemoved;
 
             if (_mainArtists.Contains(artist))
             {

@@ -13,10 +13,10 @@ namespace RecordBox_WebApp.Controllers
         private readonly ReleaseVariantService _releaseVariantService;
         private readonly ReleaseService _releaseService;
 
-        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal)
+        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal, IArtistDal artistDal)
         {
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
-            _releaseService = new ReleaseService(releaseDal);
+            _releaseService = new ReleaseService(releaseDal, artistDal);
         }
 
         public IActionResult Details(Guid id)

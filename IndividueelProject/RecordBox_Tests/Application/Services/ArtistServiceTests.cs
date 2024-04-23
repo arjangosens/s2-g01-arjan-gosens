@@ -3,11 +3,6 @@ using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Tests.Application.Services
 {

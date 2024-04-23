@@ -16,7 +16,7 @@ namespace RecordBox_WebApp.Controllers
 
         public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal)
         {
-            _releaseService = new ReleaseService(releaseDal);
+            _releaseService = new ReleaseService(releaseDal, artistDal);
             _artistService = new ArtistService(artistDal);
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
         }

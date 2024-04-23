@@ -15,7 +15,7 @@ namespace RecordBox_WebApp.Controllers
         public ArtistsController(IArtistDal artistDal, IReleaseDal releaseDal)
         {
             _artistService = new ArtistService(artistDal);
-            _releaseService = new ReleaseService(releaseDal);
+            _releaseService = new ReleaseService(releaseDal, artistDal);
         }
 
         public IActionResult Index()
