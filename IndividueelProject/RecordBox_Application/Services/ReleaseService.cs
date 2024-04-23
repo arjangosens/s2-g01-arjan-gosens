@@ -84,7 +84,7 @@ namespace RecordBox_Application.Services
         {
             List<ArtistDto> artists = _artistDal.GetByRelease(releaseId, null);
 
-            if (artists.Any(a => a.ArtistId == artistId))
+            if (artists.Exists(a => a.ArtistId == artistId))
             {
                 throw new InvalidOperationException("Artist is already added to release");
             }
