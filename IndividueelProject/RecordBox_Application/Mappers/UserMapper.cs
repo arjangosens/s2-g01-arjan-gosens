@@ -25,5 +25,21 @@ namespace RecordBox_Application.Mappers
                 Email = user.Email
             };
         }
+
+        public static UserCreationDto ToUserCreationDto(User user)
+        {
+            if (user.Password == null)
+            {
+                throw new ArgumentNullException("Password cannot be null");
+            }
+
+            return new UserCreationDto()
+            {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                Password = user.Password
+            };
+        }
     }
 }

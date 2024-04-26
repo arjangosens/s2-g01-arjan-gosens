@@ -9,6 +9,7 @@ builder.Services.AddScoped<IArtistDal, DbArtistDal>();
 builder.Services.AddScoped<IReleaseDal, DbReleaseDal>();
 builder.Services.AddScoped<IReleaseVariantDal, DbReleaseVariantDal>();
 builder.Services.AddScoped<IReleaseVariantImageDal, DbReleaseVariantImageDal>();
+builder.Services.AddScoped<IUserDal, DbUserDal>();
 
 var app = builder.Build();
 

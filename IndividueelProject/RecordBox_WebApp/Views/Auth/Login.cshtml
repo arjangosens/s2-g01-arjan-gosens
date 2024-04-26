@@ -1,0 +1,30 @@
+﻿@model LoginUserVM
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <h1 class="page-header text-center">Log in</h1>
+        <hr />
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!--Email-->
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email <small class="text-danger">(required)</small></label>
+                <input asp-for="Email" placeholder="Email" type="email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <!--Password-->
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Password <small class="text-danger">(required)</small></label>
+                <input asp-for="Password" placeholder="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <input type="submit" value="Log in" class="btn btn-primary" />
+        </form>
+    </div>
+</div>

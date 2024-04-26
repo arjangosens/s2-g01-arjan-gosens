@@ -9,8 +9,8 @@ namespace RecordBox_Application.Interfaces
 {
     public interface IUserDal
     {
-        UserDto? GetById(Guid id);
+        UserDto? GetById(Guid id, bool includePassword = false);
+        UserDto? GetByEmail(string email, bool includePassword = false);
         void Create(UserCreationDto user);
-        UserDto? GetByLogin(LoginDto loginDto);
     }
 }

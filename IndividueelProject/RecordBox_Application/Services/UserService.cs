@@ -1,11 +1,8 @@
 ﻿using RecordBox_Application.DataTransferObjects.User;
 using RecordBox_Application.Interfaces;
+using RecordBox_Application.Mappers;
+using RecordBox_Application.Utilities;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Application.Services
 {
@@ -20,7 +17,57 @@ namespace RecordBox_Application.Services
 
         public void Register(User user)
         {
-            _userDal.Create(user);
+            UserDto? existingUser = _userDal.GetByEmail(user.Email);
+            if (existingUser != null)
+            {
+                throw new ArgumentException("User with that email already exists");
+            }
+            else if (user.Password == null)
+            {
+                throw new ArgumentNullException("Password cannot be null");
+            }
+
+            user.Password = PasswordHandler.HashPassword(user.Password);
+            UserCreationDto dto = UserMapper.ToUserCreationDto(user);
+            _userDal.Create(dto);
+        }
+
+        public User? GetByEmail(string email)
+        {
+            UserDto? dto = _userDal.GetByEmail(email);
+
+            if (dto == null)
+            {
+                return null;
+            }
+
+            return UserMapper.ToDomain(dto);
+        }
+
+        public User? GetById(Guid id)
+        {
+            User? user = null;
+            UserDto? dto = _userDal.GetById(id);
+
+            if (dto != null)
+            {
+                user = UserMapper.ToDomain(dto);
+            }
+
+            return user;
+        }
+
+        public User? Login(string email, string password)
+        {
+            UserDto? dto = _userDal.GetByEmail(email, true);
+            User? user = null;
+
+            if (dto != null && PasswordHandler.VerifyPassword(password, dto.Password!))
+            {
+                user = UserMapper.ToDomain(dto);
+            }
+
+            return user;
         }
     }
 }
