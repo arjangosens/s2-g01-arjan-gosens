@@ -5,6 +5,7 @@ using RecordBox_WebApp.ViewModels.Artist;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
 using RecordBox_Domain.Entities;
+using RecordBox_WebApp.Utilities;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -162,10 +163,7 @@ namespace RecordBox_WebApp.Controllers
                     }
 
                     _releaseService.Update(release);
-
-                    TempData["ToastMessage"] = "Release updated";
-                    TempData["ToastType"] = "success";
-
+                    NotificationHandler.ShowSuccessToast(this, "Release updated");
                     actionResult = RedirectToAction("Details", new { id = releaseId });
                 }
                 else if (model.InitialArtistId != null)
@@ -185,11 +183,8 @@ namespace RecordBox_WebApp.Controllers
                         release.AddSong(song);
                     }
 
-                    TempData["ToastMessage"] = "Release created";
-                    TempData["ToastType"] = "success";
-
                     _releaseService.Create(release, artistId);
-
+                    NotificationHandler.ShowSuccessToast(this, "Release created");
                     actionResult = RedirectToAction("Details", new { id = releaseId });
                 }
             }
@@ -200,10 +195,7 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Delete(Guid id)
         {
             _releaseService.Delete(id);
-
-            TempData["ToastMessage"] = "Release deleted";
-            TempData["ToastType"] = "success";
-
+            NotificationHandler.ShowSuccessToast(this, "Release deleted");
             return RedirectToAction("Index", "Artists");
         }
 
@@ -267,10 +259,7 @@ namespace RecordBox_WebApp.Controllers
             {
                 Guid artistId = (Guid)model.ArtistId;
                 _releaseService.AddArtist(model.ReleaseId, artistId, model.IsMainArtist);
-
-                TempData["ToastMessage"] = "Artist added";
-                TempData["ToastType"] = "success";
-
+                NotificationHandler.ShowSuccessToast(this, "Artist added");
                 actionResult = RedirectToAction("Details", new { id = model.ReleaseId });
             }
 
@@ -311,10 +300,7 @@ namespace RecordBox_WebApp.Controllers
                 if (artistToRemove != null)
                 {
                     _releaseService.RemoveArtist(release, artistToRemove);
-
-                    TempData["ToastMessage"] = "Artist removed";
-                    TempData["ToastType"] = "success";
-
+                    NotificationHandler.ShowSuccessToast(this, "Artist removed");
                     actionResult = RedirectToAction("Details", new { id = id });
                 }
             }

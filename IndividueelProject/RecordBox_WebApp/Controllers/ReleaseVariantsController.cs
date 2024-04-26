@@ -3,6 +3,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain;
 using RecordBox_Domain.Entities;
+using RecordBox_WebApp.Utilities;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
 using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
@@ -176,10 +177,7 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Create(releaseVariant);
-
-                        TempData["ToastMessage"] = "Release variant created";
-                        TempData["ToastType"] = "success";
-
+                        NotificationHandler.ShowSuccessToast(this, "Release variant created");
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                     else
@@ -194,10 +192,7 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Update(releaseVariant);
-
-                        TempData["ToastMessage"] = "Release variant updated";
-                        TempData["ToastType"] = "success";
-
+                        NotificationHandler.ShowSuccessToast(this, "Release variant updated");
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                 }
@@ -217,10 +212,7 @@ namespace RecordBox_WebApp.Controllers
             if (releaseVariant != null)
             {
                 _releaseVariantService.Delete(releaseVariant.ReleaseVariantId);
-
-                TempData["ToastMessage"] = "Release variant deleted";
-                TempData["ToastType"] = "success";
-
+                NotificationHandler.ShowSuccessToast(this, "Release variant deleted");
                 actionResult = RedirectToAction("Details", "Releases", new { id = releaseVariant.Release.ReleaseId });
             }
 

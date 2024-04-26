@@ -4,6 +4,7 @@ using RecordBox_Application.Services;
 using RecordBox_WebApp.ViewModels.Artist;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_Domain.Entities;
+using RecordBox_WebApp.Utilities;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -128,20 +129,14 @@ namespace RecordBox_WebApp.Controllers
                 {
                     Artist artist = new Artist(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
                     _artistService.Update(artist);
-
-                    TempData["ToastMessage"] = "Artist updated";
-                    TempData["ToastType"] = "success";
-
+                    NotificationHandler.ShowSuccessToast(this, "Artist updated");
                     actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
                 else
                 {
                     Artist artist = new Artist(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
                     _artistService.Create(artist);
-
-                    TempData["ToastMessage"] = "Artist created";
-                    TempData["ToastType"] = "success";
-
+                    NotificationHandler.ShowSuccessToast(this, "Artist created");
                     actionResult = RedirectToAction("Index");
                 }
             }
@@ -172,17 +167,12 @@ namespace RecordBox_WebApp.Controllers
                 try
                 {
                     _artistService.Delete(artist);
-
-                    TempData["ToastMessage"] = "Artist deleted";
-                    TempData["ToastType"] = "success";
-
+                    NotificationHandler.ShowSuccessToast(this, "Artist deleted");
                     actionResult = RedirectToAction("Index");
                 }
                 catch (Exception e)
                 {
-                    TempData["ToastMessage"] = $"Unable to delete artist: {e.Message}";
-                    TempData["ToastType"] = "error";
-
+                    NotificationHandler.ShowErrorToast(this, $"Unable to delete artist: {e.Message}");
                     actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
             }
