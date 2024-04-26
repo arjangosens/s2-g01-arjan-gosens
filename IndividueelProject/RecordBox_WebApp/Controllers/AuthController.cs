@@ -1,9 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_WebApp.Utilities;
 using RecordBox_WebApp.ViewModels.User;
+using System.Security.Claims;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -27,7 +30,7 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Register(RegisterUserVM model)
         {
             IActionResult actionResult = View(model);
-            
+
             if (ModelState.IsValid)
             {
                 if (_userService.GetByEmail(model.Email!) == null)
@@ -53,7 +56,7 @@ namespace RecordBox_WebApp.Controllers
         }
 
         [HttpPost]
-        public IActionResult Login(LoginUserVM model)
+        public async Task<IActionResult> Login(LoginUserVM model)
         {
             IActionResult actionResult = View(model);
             User? loggedInUser = null;
@@ -65,6 +68,16 @@ namespace RecordBox_WebApp.Controllers
 
             if (loggedInUser != null)
             {
+                List<Claim> claims =
+                    [
+                    new Claim(ClaimTypes.Name, loggedInUser.UserId.ToString()),
+                    new Claim("FirstName", loggedInUser.FirstName),
+                    new Claim("LastName", loggedInUser.LastName)
+                    ];
+
+                ClaimsIdentity claimsIdentity = new(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
+
                 NotificationHandler.ShowSuccessToast(this, $"Logged in as {loggedInUser.FirstName} {loggedInUser.LastName}");
                 actionResult = RedirectToAction("Index", "Artists");
             }
@@ -75,6 +88,13 @@ namespace RecordBox_WebApp.Controllers
             }
 
             return actionResult;
+        }
+
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            NotificationHandler.ShowSuccessToast(this, "Logged out");
+            return RedirectToAction("Index", "Artists");
         }
     }
 }

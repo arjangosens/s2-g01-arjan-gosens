@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using RecordBox_Application.Interfaces;
 using RecordBox_Persistence;
 
@@ -11,6 +12,14 @@ builder.Services.AddScoped<IReleaseVariantDal, DbReleaseVariantDal>();
 builder.Services.AddScoped<IReleaseVariantImageDal, DbReleaseVariantImageDal>();
 builder.Services.AddScoped<IUserDal, DbUserDal>();
 
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Auth/Login";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -23,6 +32,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseRouting();
 
