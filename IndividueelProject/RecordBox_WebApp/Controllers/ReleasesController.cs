@@ -6,6 +6,7 @@ using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
 using RecordBox_Domain.Entities;
 using RecordBox_WebApp.Utilities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -88,6 +89,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Create(Guid id)
         {
@@ -108,6 +110,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
@@ -134,6 +137,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult Save(ModifyReleaseVM model)
         {
@@ -192,6 +196,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         public IActionResult Delete(Guid id)
         {
             _releaseService.Delete(id);
@@ -199,6 +204,7 @@ namespace RecordBox_WebApp.Controllers
             return RedirectToAction("Index", "Artists");
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult AddArtist(Guid id)
         {
@@ -250,6 +256,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult AddArtist(ReleaseArtistVM model)
         {
@@ -266,6 +273,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         public IActionResult RemoveArtist(Guid id, Guid artistId)
         {
             IActionResult actionResult = BadRequest();

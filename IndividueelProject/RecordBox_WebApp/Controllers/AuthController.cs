@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
@@ -50,9 +51,19 @@ namespace RecordBox_WebApp.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl = null)
         {
-            return View(new LoginUserVM());
+            LoginUserVM loginUserVM = new()
+            {
+                ReturnUrl = returnUrl
+            };
+
+            if (returnUrl != null)
+            {
+                NotificationHandler.ShowInfoToast(this, "You must be logged in to access this page");
+            }
+
+            return View(loginUserVM);
         }
 
         [HttpPost]
@@ -79,7 +90,15 @@ namespace RecordBox_WebApp.Controllers
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
 
                 NotificationHandler.ShowSuccessToast(this, $"Logged in as {loggedInUser.FirstName} {loggedInUser.LastName}");
-                actionResult = RedirectToAction("Index", "Artists");
+
+                if (!string.IsNullOrEmpty(model.ReturnUrl))
+                {
+                    actionResult = Redirect(model.ReturnUrl);
+                }
+                else
+                {
+                    actionResult = RedirectToAction("Index", "Artists");
+                }
             }
             else
             {
@@ -90,6 +109,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

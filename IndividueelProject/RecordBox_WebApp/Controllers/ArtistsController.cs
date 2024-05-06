@@ -5,6 +5,7 @@ using RecordBox_WebApp.ViewModels.Artist;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_Domain.Entities;
 using RecordBox_WebApp.Utilities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -84,6 +85,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Create()
         {
@@ -95,6 +97,7 @@ namespace RecordBox_WebApp.Controllers
             return View("Modify", modifyArtistVM);
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
@@ -118,6 +121,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult Save(ModifyArtistVM model)
         {
@@ -144,6 +148,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = NotFound();

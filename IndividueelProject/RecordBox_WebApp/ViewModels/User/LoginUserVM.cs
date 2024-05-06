@@ -9,5 +9,6 @@ namespace RecordBox_WebApp.ViewModels.User
 
         [Required(ErrorMessage = "Password is required")]
         public string Password { get; init; } = string.Empty;
+        public string? ReturnUrl { get; init; }
     }
 }
