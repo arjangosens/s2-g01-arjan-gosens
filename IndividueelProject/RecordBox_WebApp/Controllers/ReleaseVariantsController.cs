@@ -4,7 +4,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain;
 using RecordBox_Domain.Entities;
-using RecordBox_WebApp.Utilities;
+using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
 using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
@@ -15,11 +15,13 @@ namespace RecordBox_WebApp.Controllers
     {
         private readonly ReleaseVariantService _releaseVariantService;
         private readonly ReleaseService _releaseService;
+        private readonly NotificationHandler _notificationHandler;
 
         public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal, IArtistDal artistDal)
         {
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
             _releaseService = new ReleaseService(releaseDal, artistDal);
+            _notificationHandler = new NotificationHandler(this);
         }
 
         public IActionResult Details(Guid id)
@@ -181,7 +183,7 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Create(releaseVariant);
-                        NotificationHandler.ShowSuccessToast(this, "Release variant created");
+                        _notificationHandler.ShowSuccessToast("Release variant created");
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                     else
@@ -196,7 +198,7 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Update(releaseVariant);
-                        NotificationHandler.ShowSuccessToast(this, "Release variant updated");
+                        _notificationHandler.ShowSuccessToast("Release variant updated");
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                 }
@@ -217,7 +219,7 @@ namespace RecordBox_WebApp.Controllers
             if (releaseVariant != null)
             {
                 _releaseVariantService.Delete(releaseVariant.ReleaseVariantId);
-                NotificationHandler.ShowSuccessToast(this, "Release variant deleted");
+                _notificationHandler.ShowSuccessToast("Release variant deleted");
                 actionResult = RedirectToAction("Details", "Releases", new { id = releaseVariant.Release.ReleaseId });
             }
 

@@ -4,8 +4,8 @@ using RecordBox_Application.Services;
 using RecordBox_WebApp.ViewModels.Artist;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_Domain.Entities;
-using RecordBox_WebApp.Utilities;
 using Microsoft.AspNetCore.Authorization;
+using RecordBox_WebApp.Handlers;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -13,11 +13,13 @@ namespace RecordBox_WebApp.Controllers
     {
         private readonly ArtistService _artistService;
         private readonly ReleaseService _releaseService;
+        private readonly NotificationHandler _notificationHandler;
 
         public ArtistsController(IArtistDal artistDal, IReleaseDal releaseDal)
         {
             _artistService = new ArtistService(artistDal);
             _releaseService = new ReleaseService(releaseDal, artistDal);
+            _notificationHandler = new NotificationHandler(this);
         }
 
         public IActionResult Index()
@@ -133,14 +135,14 @@ namespace RecordBox_WebApp.Controllers
                 {
                     Artist artist = new Artist(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
                     _artistService.Update(artist);
-                    NotificationHandler.ShowSuccessToast(this, "Artist updated");
+                    _notificationHandler.ShowSuccessToast("Artist updated");
                     actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
                 else
                 {
                     Artist artist = new Artist(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
                     _artistService.Create(artist);
-                    NotificationHandler.ShowSuccessToast(this, "Artist created");
+                    _notificationHandler.ShowSuccessToast("Artist created");
                     actionResult = RedirectToAction("Index");
                 }
             }
@@ -172,12 +174,12 @@ namespace RecordBox_WebApp.Controllers
                 try
                 {
                     _artistService.Delete(artist);
-                    NotificationHandler.ShowSuccessToast(this, "Artist deleted");
+                    _notificationHandler.ShowSuccessToast("Artist deleted");
                     actionResult = RedirectToAction("Index");
                 }
                 catch (Exception e)
                 {
-                    NotificationHandler.ShowErrorToast(this, $"Unable to delete artist: {e.Message}");
+                    _notificationHandler.ShowErrorToast($"Unable to delete artist: {e.Message}");
                     actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
             }

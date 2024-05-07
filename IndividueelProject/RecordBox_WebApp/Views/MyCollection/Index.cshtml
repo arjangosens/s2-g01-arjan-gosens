@@ -1,0 +1,23 @@
+﻿@model CollectionVM
+@{
+    ViewData["Title"] = "My collection";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <h1 class="page-header text-center">My collection</h1>
+        <hr />
+
+        @if (Model.CollectionItems.Count == 0)
+        {
+            <p class="text-center text-secondary">Your collection is still empty</p>
+        }
+        else
+        {
+            @foreach (CollectionItemVM item in Model.CollectionItems)
+            {
+                <p>@item.ReleaseVariantId</p>
+            }
+        }
+    </div>
+</div>

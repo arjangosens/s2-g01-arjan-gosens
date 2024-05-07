@@ -1,4 +1,7 @@
-﻿using RecordBox_Application.DataTransferObjects.User;
+﻿using RecordBox_Application.DataTransferObjects.Release;
+using RecordBox_Application.DataTransferObjects.ReleaseVariant;
+using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
+using RecordBox_Application.DataTransferObjects.User;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
 using RecordBox_Application.Utilities;
@@ -24,7 +27,7 @@ namespace RecordBox_Application.Services
             }
             else if (user.Password == null)
             {
-                throw new ArgumentNullException("Password cannot be null");
+                throw new ArgumentNullException("User", "User.Password cannot be null");
             }
 
             user.Password = PasswordHandler.HashPassword(user.Password);

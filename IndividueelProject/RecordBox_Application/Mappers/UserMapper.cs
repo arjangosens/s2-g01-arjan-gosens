@@ -30,7 +30,7 @@ namespace RecordBox_Application.Mappers
         {
             if (user.Password == null)
             {
-                throw new ArgumentNullException("Password cannot be null");
+                throw new ArgumentNullException("User", "User.Password cannot be null");
             }
 
             return new UserCreationDto()

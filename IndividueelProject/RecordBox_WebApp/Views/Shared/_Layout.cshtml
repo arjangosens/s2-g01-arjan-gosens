@@ -1,6 +1,5 @@
 ﻿@{
-    string? firstName = Context.User.Claims.SingleOrDefault(c => c.Type == "FirstName")?.Value;
-    string? lastName = Context.User.Claims.SingleOrDefault(c => c.Type == "LastName")?.Value;
+    string? userFullName = Context.User.Identity?.Name;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -32,6 +31,12 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Artists" asp-action="Index">Artists</a>
                         </li>
+                        @if (Context.User.Identity?.Name != null)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="MyCollection" asp-action="Index">My collection</a>
+                            </li>
+                        }
                     </ul>
                     <ul class="navbar-nav">
                         @*If user is logged in*@
@@ -39,13 +44,14 @@
                         {
                             <li class="nav-item dropdown" data-bs-theme="light">
                                 <div class="btn btn-danger dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fa-solid fa-user"></i> @firstName @lastName
+                                    <i class="fa-solid fa-user"></i> @userFullName
                                 </div>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Auth" asp-action="Logout">Log out</a></li>
                                 </ul>
                             </li>
-                        } else
+                        }
+                        else
                         {
                             <li class="nav-item dropdown" data-bs-theme="light">
                                 <div class="btn btn-danger dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">

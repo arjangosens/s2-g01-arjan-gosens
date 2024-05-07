@@ -135,6 +135,41 @@ namespace RecordBox_Persistence
             return releaseVariants;
         }
 
+        public List<ReleaseVariantCollectionItemDto> GetByUser(Guid userId)
+        {
+            OpenConnection();
+            SqlCommand command = new SqlCommand("ReleaseVariant_GetByUserId", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add(new SqlParameter("@UserId", userId));
+
+            SqlDataReader reader = command.ExecuteReader();
+            List<ReleaseVariantCollectionItemDto> releaseVariants = [];
+
+            while (reader.Read())
+            {
+                ReleaseFormat format = (ReleaseFormat)reader.GetInt32("Format");
+                DateOnly releaseDate = DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
+
+                ReleaseVariantCollectionItemDto releaseVariant = new()
+                {
+                    ReleaseVariantId = reader.GetGuid("ReleaseVariantId"),
+                    ReleaseId = reader.GetGuid("ReleaseId"),
+                    Format = format,
+                    ReleaseDate = releaseDate,
+                    Location = reader.GetString("Location")
+                };
+
+                releaseVariants.Add(releaseVariant);
+            }
+
+            CloseConnection();
+
+            return releaseVariants;
+        }
+
         public void Update(ReleaseVariantDto releaseVariant)
         {
             OpenConnection();

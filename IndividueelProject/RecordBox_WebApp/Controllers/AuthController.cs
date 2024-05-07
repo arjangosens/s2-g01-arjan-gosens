@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
-using RecordBox_WebApp.Utilities;
+using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.User;
 using System.Security.Claims;
 
@@ -14,10 +14,12 @@ namespace RecordBox_WebApp.Controllers
     public class AuthController : Controller
     {
         private readonly UserService _userService;
+        private readonly NotificationHandler _notificationHandler;
 
         public AuthController(IUserDal userDal)
         {
             _userService = new UserService(userDal);
+            _notificationHandler = new NotificationHandler(this);
         }
 
         [HttpGet]
@@ -38,7 +40,7 @@ namespace RecordBox_WebApp.Controllers
                 {
                     User user = new(Guid.NewGuid(), model.FirstName!, model.LastName!, model.Email!, model.Password!);
                     _userService.Register(user);
-                    NotificationHandler.ShowSuccessToast(this, "User registered");
+                    _notificationHandler.ShowSuccessToast("User registered");
                     actionResult = RedirectToAction("Login", "Auth");
                 }
                 else
@@ -60,7 +62,7 @@ namespace RecordBox_WebApp.Controllers
 
             if (returnUrl != null)
             {
-                NotificationHandler.ShowInfoToast(this, "You must be logged in to access this page");
+                _notificationHandler.ShowInfoToast("You must be logged in to access this page");
             }
 
             return View(loginUserVM);
@@ -81,15 +83,14 @@ namespace RecordBox_WebApp.Controllers
             {
                 List<Claim> claims =
                     [
-                    new Claim(ClaimTypes.Name, loggedInUser.UserId.ToString()),
-                    new Claim("FirstName", loggedInUser.FirstName),
-                    new Claim("LastName", loggedInUser.LastName)
+                    new Claim(ClaimTypes.NameIdentifier, loggedInUser.UserId.ToString()),
+                    new Claim(ClaimTypes.Name, $"{loggedInUser.FirstName} {loggedInUser.LastName}")
                     ];
 
                 ClaimsIdentity claimsIdentity = new(claims, CookieAuthenticationDefaults.AuthenticationScheme);
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
 
-                NotificationHandler.ShowSuccessToast(this, $"Logged in as {loggedInUser.FirstName} {loggedInUser.LastName}");
+                _notificationHandler.ShowSuccessToast($"Logged in as {loggedInUser.FirstName} {loggedInUser.LastName}");
 
                 if (!string.IsNullOrEmpty(model.ReturnUrl))
                 {
@@ -113,7 +114,7 @@ namespace RecordBox_WebApp.Controllers
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            NotificationHandler.ShowSuccessToast(this, "Logged out");
+            _notificationHandler.ShowSuccessToast("Logged out");
             return RedirectToAction("Index", "Artists");
         }
     }

@@ -5,8 +5,8 @@ using RecordBox_WebApp.ViewModels.Artist;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
 using RecordBox_Domain.Entities;
-using RecordBox_WebApp.Utilities;
 using Microsoft.AspNetCore.Authorization;
+using RecordBox_WebApp.Handlers;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -15,12 +15,15 @@ namespace RecordBox_WebApp.Controllers
         private readonly ReleaseService _releaseService;
         private readonly ArtistService _artistService;
         private readonly ReleaseVariantService _releaseVariantService;
+        private readonly NotificationHandler _notificationHandler;
+        
 
         public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal)
         {
             _releaseService = new ReleaseService(releaseDal, artistDal);
             _artistService = new ArtistService(artistDal);
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
+            _notificationHandler = new NotificationHandler(this);
         }
 
         public IActionResult Details(Guid id)
@@ -167,7 +170,7 @@ namespace RecordBox_WebApp.Controllers
                     }
 
                     _releaseService.Update(release);
-                    NotificationHandler.ShowSuccessToast(this, "Release updated");
+                    _notificationHandler.ShowSuccessToast("Release updated");
                     actionResult = RedirectToAction("Details", new { id = releaseId });
                 }
                 else if (model.InitialArtistId != null)
@@ -188,7 +191,7 @@ namespace RecordBox_WebApp.Controllers
                     }
 
                     _releaseService.Create(release, artistId);
-                    NotificationHandler.ShowSuccessToast(this, "Release created");
+                    _notificationHandler.ShowSuccessToast("Release created");
                     actionResult = RedirectToAction("Details", new { id = releaseId });
                 }
             }
@@ -200,7 +203,7 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Delete(Guid id)
         {
             _releaseService.Delete(id);
-            NotificationHandler.ShowSuccessToast(this, "Release deleted");
+            _notificationHandler.ShowSuccessToast("Release deleted");
             return RedirectToAction("Index", "Artists");
         }
 
@@ -266,7 +269,7 @@ namespace RecordBox_WebApp.Controllers
             {
                 Guid artistId = (Guid)model.ArtistId;
                 _releaseService.AddArtist(model.ReleaseId, artistId, model.IsMainArtist);
-                NotificationHandler.ShowSuccessToast(this, "Artist added");
+                _notificationHandler.ShowSuccessToast("Artist added");
                 actionResult = RedirectToAction("Details", new { id = model.ReleaseId });
             }
 
@@ -308,7 +311,7 @@ namespace RecordBox_WebApp.Controllers
                 if (artistToRemove != null)
                 {
                     _releaseService.RemoveArtist(release, artistToRemove);
-                    NotificationHandler.ShowSuccessToast(this, "Artist removed");
+                    _notificationHandler.ShowSuccessToast("Artist removed");
                     actionResult = RedirectToAction("Details", new { id = id });
                 }
             }
