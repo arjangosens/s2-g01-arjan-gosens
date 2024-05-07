@@ -15,5 +15,8 @@ namespace RecordBox_Application.Interfaces
         void Create(ReleaseVariantDto releaseVariant);
         void Update(ReleaseVariantDto releaseVariant);
         void Delete(Guid id);
+        void AddToCollection(Guid userId, Guid releaseVariantId);
+        void RemoveFromCollection(Guid userId, Guid releaseVariantId);
+        bool CheckIfInCollection(Guid userId, Guid releaseVariantId);
     }
 }

@@ -151,6 +151,23 @@ namespace RecordBox_Application.Services
             _releaseVariantImageDal.Update(ReleaseVariantImageMapper.ToUpdateDto(image));
         }
 
+        public void AddToCollection(User user, ReleaseVariant releaseVariant)
+        {
+            user.AddToCollection(releaseVariant);
+            _releaseVariantDal.AddToCollection(user.UserId, releaseVariant.ReleaseVariantId);
+        }
+
+        public void RemoveFromCollection(User user, ReleaseVariant releaseVariant)
+        {
+            user.RemoveFromCollection(releaseVariant);
+            _releaseVariantDal.RemoveFromCollection(user.UserId, releaseVariant.ReleaseVariantId);
+        }
+
+        public bool CheckIfInCollection(User user, ReleaseVariant releaseVariant)
+        {
+            return _releaseVariantDal.CheckIfInCollection(user.UserId, releaseVariant.ReleaseVariantId);
+        }
+
         private ReleaseVariantImage? GetThumbnail(Guid releaseVariantId)
         {
             ReleaseVariantImage? thumbnail = null;

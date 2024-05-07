@@ -16,16 +16,19 @@ namespace RecordBox_WebApp.Controllers
         private readonly ReleaseVariantService _releaseVariantService;
         private readonly ReleaseService _releaseService;
         private readonly NotificationHandler _notificationHandler;
+        private readonly AuthHandler _authHandler;
 
-        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal, IArtistDal artistDal)
+        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal, IArtistDal artistDal, IUserDal userDal)
         {
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
             _releaseService = new ReleaseService(releaseDal, artistDal);
             _notificationHandler = new NotificationHandler(this);
+            _authHandler = new AuthHandler(new UserService(userDal), this);
         }
 
         public IActionResult Details(Guid id)
         {
+            User? loggedInUser = _authHandler.GetLoggedInUser();
             IActionResult actionResult = NotFound();
             ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id, includeImages: true);
 
@@ -66,6 +69,11 @@ namespace RecordBox_WebApp.Controllers
                         rvImageVMs.Add(rvImageVM);
                     }
 
+                    bool? isInUserCollection = null;
+                    if (loggedInUser != null) {
+                        isInUserCollection = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
+                    }
+
                     ReleaseVariantDetailVM releaseVariantDetailVM = new()
                     {
                         ReleaseVariantId = releaseVariant.ReleaseVariantId,
@@ -79,7 +87,8 @@ namespace RecordBox_WebApp.Controllers
                         Rpm = releaseVariant.Rpm,
                         Is180Gram = releaseVariant.Is180Gram,
                         Images = rvImageVMs,
-                        ThumbnailId = ThumbnailId
+                        ThumbnailId = ThumbnailId,
+                        IsInUserCollection = isInUserCollection
                     };
 
                     actionResult = View(releaseVariantDetailVM);
@@ -202,7 +211,8 @@ namespace RecordBox_WebApp.Controllers
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                 }
-            } else
+            }
+            else
             {
                 actionResult = View("Modify", model);
             }

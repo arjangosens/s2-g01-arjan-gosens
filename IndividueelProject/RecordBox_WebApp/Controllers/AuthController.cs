@@ -62,7 +62,7 @@ namespace RecordBox_WebApp.Controllers
 
             if (returnUrl != null)
             {
-                _notificationHandler.ShowInfoToast("You must be logged in to access this page");
+                _notificationHandler.ShowInfoToast("You must be logged in to do this");
             }
 
             return View(loginUserVM);

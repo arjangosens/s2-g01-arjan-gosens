@@ -146,7 +146,7 @@ namespace RecordBox_Persistence
             CloseConnection();
         }
 
-        private ArtistDto ExtractArtistDto(SqlDataReader reader)
+        private static ArtistDto ExtractArtistDto(SqlDataReader reader)
         {
             Guid artistId = reader.GetGuid("ArtistId");
             string name = reader.GetString("Name");

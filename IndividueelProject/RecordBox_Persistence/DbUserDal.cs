@@ -82,7 +82,7 @@ namespace RecordBox_Persistence
             return userDto;
         }
 
-        private UserDto ExtractUserDto(SqlDataReader reader, bool includePassword)
+        private static UserDto ExtractUserDto(SqlDataReader reader, bool includePassword)
         {
             string? password = null;
 

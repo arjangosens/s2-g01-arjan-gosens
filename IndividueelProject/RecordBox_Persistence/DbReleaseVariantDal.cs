@@ -170,7 +170,7 @@ namespace RecordBox_Persistence
             CloseConnection();
         }
 
-        private ReleaseVariantCollectionItemDto ExtractCollectionItemDto(SqlDataReader reader)
+        private static ReleaseVariantCollectionItemDto ExtractCollectionItemDto(SqlDataReader reader)
         {
             ReleaseFormat format = (ReleaseFormat)reader.GetInt32("Format");
             DateOnly releaseDate = DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
@@ -183,6 +183,54 @@ namespace RecordBox_Persistence
                 ReleaseDate = releaseDate,
                 Location = reader.GetString("Location")
             };
+        }
+
+        public void AddToCollection(Guid userId, Guid releaseVariantId)
+        {
+            OpenConnection();
+            SqlCommand command = new SqlCommand("MusicCollection_Create", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            command.Parameters.Add(new SqlParameter("@UserId", userId));
+            command.Parameters.Add(new SqlParameter("@ReleaseVariantId", releaseVariantId));
+            command.ExecuteNonQuery();
+
+            CloseConnection();
+        }
+
+        public void RemoveFromCollection(Guid userId, Guid releaseVariantId)
+        {
+            OpenConnection();
+            SqlCommand command = new SqlCommand("MusicCollection_Delete", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            command.Parameters.Add(new SqlParameter("@UserId", userId));
+            command.Parameters.Add(new SqlParameter("@ReleaseVariantId", releaseVariantId));
+            command.ExecuteNonQuery();
+
+            CloseConnection();
+        }
+
+        public bool CheckIfInCollection(Guid userId, Guid releaseVariantId)
+        {
+            OpenConnection();
+            SqlCommand command = new SqlCommand("MusicCollection_Count", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            command.Parameters.Add(new SqlParameter("@UserId", userId));
+            command.Parameters.Add(new SqlParameter("@ReleaseVariantId", releaseVariantId));
+            command.ExecuteNonQuery();
+
+            SqlDataReader reader = command.ExecuteReader();
+            reader.Read();
+            int count = reader.GetInt32("Amount");
+
+            CloseConnection();
+
+            return count > 0;
         }
     }
 }
