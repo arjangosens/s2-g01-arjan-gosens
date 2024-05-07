@@ -65,19 +65,7 @@ namespace RecordBox_Persistence
             {
                 while (reader.Read())
                 {
-                    Guid artistId = reader.GetGuid("ArtistId");
-                    string name = reader.GetString("Name");
-                    string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
-                    string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
-                    ArtistDto artist = new()
-                    {
-                        ArtistId = artistId,
-                        Name = name,
-                        Description = description,
-                        ImageUrl = imageUrl
-                    };
-
-                    artists.Add(artist);
+                    artists.Add(ExtractArtistDto(reader));
                 }
             }
 
@@ -103,15 +91,7 @@ namespace RecordBox_Persistence
             if (reader.HasRows)
             {
                 reader.Read();
-                string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
-                string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
-                artistDTO = new ArtistDto()
-                {
-                    ArtistId = reader.GetGuid("ArtistId"),
-                    Name = reader.GetString("Name"),
-                    Description = description,
-                    ImageUrl = imageUrl
-                };
+                artistDTO = ExtractArtistDto(reader);
             }
 
             CloseConnection();
@@ -138,18 +118,7 @@ namespace RecordBox_Persistence
             {
                 while (reader.Read())
                 {
-                    Guid artistId = reader.GetGuid("ArtistId");
-                    string name = reader.GetString("Name");
-                    string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
-                    string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
-                    ArtistDto artist = new()
-                    {
-                        ArtistId = artistId,
-                        Name = name,
-                        Description = description,
-                        ImageUrl = imageUrl
-                    };
-                    artists.Add(artist);
+                    artists.Add(ExtractArtistDto(reader));
                 }
             }
 
@@ -175,6 +144,23 @@ namespace RecordBox_Persistence
             command.ExecuteNonQuery();
 
             CloseConnection();
+        }
+
+        private ArtistDto ExtractArtistDto(SqlDataReader reader)
+        {
+            Guid artistId = reader.GetGuid("ArtistId");
+            string name = reader.GetString("Name");
+            string? description = reader.IsDBNull("Description") ? null : reader.GetString("Description");
+            string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
+            ArtistDto artist = new()
+            {
+                ArtistId = artistId,
+                Name = name,
+                Description = description,
+                ImageUrl = imageUrl
+            };
+
+            return artist;
         }
     }
 }

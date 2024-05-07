@@ -115,19 +115,7 @@ namespace RecordBox_Persistence
 
             while (reader.Read())
             {
-                ReleaseFormat format = (ReleaseFormat)reader.GetInt32("Format");
-                DateOnly releaseDate = DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
-
-                ReleaseVariantCollectionItemDto releaseVariant = new()
-                {
-                    ReleaseVariantId = reader.GetGuid("ReleaseVariantId"),
-                    ReleaseId = reader.GetGuid("ReleaseId"),
-                    Format = format,
-                    ReleaseDate = releaseDate,
-                    Location = reader.GetString("Location")
-                };
-
-                releaseVariants.Add(releaseVariant);
+                releaseVariants.Add(ExtractCollectionItemDto(reader));
             }
 
             CloseConnection();
@@ -150,19 +138,7 @@ namespace RecordBox_Persistence
 
             while (reader.Read())
             {
-                ReleaseFormat format = (ReleaseFormat)reader.GetInt32("Format");
-                DateOnly releaseDate = DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
-
-                ReleaseVariantCollectionItemDto releaseVariant = new()
-                {
-                    ReleaseVariantId = reader.GetGuid("ReleaseVariantId"),
-                    ReleaseId = reader.GetGuid("ReleaseId"),
-                    Format = format,
-                    ReleaseDate = releaseDate,
-                    Location = reader.GetString("Location")
-                };
-
-                releaseVariants.Add(releaseVariant);
+                releaseVariants.Add(ExtractCollectionItemDto(reader));
             }
 
             CloseConnection();
@@ -192,6 +168,21 @@ namespace RecordBox_Persistence
             command.ExecuteNonQuery();
 
             CloseConnection();
+        }
+
+        private ReleaseVariantCollectionItemDto ExtractCollectionItemDto(SqlDataReader reader)
+        {
+            ReleaseFormat format = (ReleaseFormat)reader.GetInt32("Format");
+            DateOnly releaseDate = DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
+
+            return new ReleaseVariantCollectionItemDto
+            {
+                ReleaseVariantId = reader.GetGuid("ReleaseVariantId"),
+                ReleaseId = reader.GetGuid("ReleaseId"),
+                Format = format,
+                ReleaseDate = releaseDate,
+                Location = reader.GetString("Location")
+            };
         }
     }
 }

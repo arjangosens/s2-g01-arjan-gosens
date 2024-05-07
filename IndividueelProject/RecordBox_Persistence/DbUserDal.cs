@@ -50,21 +50,7 @@ namespace RecordBox_Persistence
             if (reader.HasRows)
             {
                 reader.Read();
-                string? password = null;
-
-                if (includePassword)
-                {
-                    password = reader.GetString("Password");
-                }
-
-                userDto = new UserDto()
-                {
-                    UserId = reader.GetGuid("UserId"),
-                    FirstName = reader.GetString("FirstName"),
-                    LastName = reader.GetString("LastName"),
-                    Email = reader.GetString("Email"),
-                    Password = password
-                };
+                userDto = ExtractUserDto(reader, includePassword);
             }
 
             CloseConnection();
@@ -89,25 +75,30 @@ namespace RecordBox_Persistence
             if (reader.HasRows)
             {
                 reader.Read();
-                string? password = null;
-
-                if (includePassword)
-                {
-                    password = reader.GetString("Password");
-                }
-
-                userDto = new UserDto()
-                {
-                    UserId = reader.GetGuid("UserId"),
-                    FirstName = reader.GetString("FirstName"),
-                    LastName = reader.GetString("LastName"),
-                    Email = reader.GetString("Email"),
-                    Password = password
-                };
+                userDto = ExtractUserDto(reader, includePassword);
             }
 
             CloseConnection();
             return userDto;
+        }
+
+        private UserDto ExtractUserDto(SqlDataReader reader, bool includePassword)
+        {
+            string? password = null;
+
+            if (includePassword)
+            {
+                password = reader.GetString("Password");
+            }
+
+            return new UserDto()
+            {
+                UserId = reader.GetGuid("UserId"),
+                FirstName = reader.GetString("FirstName"),
+                LastName = reader.GetString("LastName"),
+                Email = reader.GetString("Email"),
+                Password = password
+            };
         }
     }
 }

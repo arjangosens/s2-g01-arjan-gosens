@@ -27,7 +27,7 @@ namespace RecordBox_Application.Services
             }
             else if (user.Password == null)
             {
-                throw new ArgumentNullException("User", "User.Password cannot be null");
+                throw new ArgumentNullException(nameof(user), "User.Password cannot be null");
             }
 
             user.Password = PasswordHandler.HashPassword(user.Password);

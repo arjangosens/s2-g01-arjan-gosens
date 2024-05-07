@@ -8,7 +8,7 @@ namespace RecordBox_Domain.Entities
 {
     public class User
     {
-        private List<ReleaseVariant> _collectedVariants;
+        private readonly List<ReleaseVariant> _collectedVariants;
 
         public Guid UserId { get; private set; }
         public string FirstName { get; set; }
