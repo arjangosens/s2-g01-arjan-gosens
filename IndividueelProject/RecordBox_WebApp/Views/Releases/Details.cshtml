@@ -39,7 +39,14 @@
                                 <div class="card text-start d-flex flex-row mb-2">
                                     <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = variant.ThumbnailId})" class="release-card-img rounded-start" alt="Variant thumbnail">
                                     <div class="card-body">
-                                        <h5 class="card-title">@variant.Format</h5>
+                                        <div class="d-flex align-items-start">
+                                            <h5 class="card-title flex-grow-1">@variant.Format</h5>
+                                            @if (variant.IsInUserCollection == true)
+                                            {
+                                                <span class="badge bg-success ms-2">In collection</span>
+                                            }
+                                        </div>
+                                        
                                         <p>@variant.Location - @variant.ReleaseDate</p>
                                         <a asp-controller="ReleaseVariants" asp-action="Details" asp-route-id="@variant.ReleaseVariantId" class="stretched-link"></a>
                                     </div>

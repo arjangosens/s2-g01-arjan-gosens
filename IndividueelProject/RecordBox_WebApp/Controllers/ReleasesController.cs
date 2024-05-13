@@ -16,20 +16,22 @@ namespace RecordBox_WebApp.Controllers
         private readonly ArtistService _artistService;
         private readonly ReleaseVariantService _releaseVariantService;
         private readonly NotificationHandler _notificationHandler;
+        private readonly AuthHandler _authHandler;
         
 
-        public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal)
+        public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal, IUserDal userDal)
         {
             _releaseService = new ReleaseService(releaseDal, artistDal);
             _artistService = new ArtistService(artistDal);
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
             _notificationHandler = new NotificationHandler(this);
+            _authHandler = new AuthHandler(new UserService(userDal), this);
         }
 
         public IActionResult Details(Guid id)
         {
             IActionResult actionResult = NotFound();
-
+            User? loggedInUser = _authHandler.GetLoggedInUser();
             Release? release = _releaseService.GetById(id);
 
             if (release != null)
@@ -71,9 +73,15 @@ namespace RecordBox_WebApp.Controllers
                 foreach (ReleaseVariant releaseVariant in releaseVariants)
                 {
                     Guid? thumbnailId = null;
+                    bool isInUserCollection = false;
                     if (releaseVariant.Images.Count > 0)
                     {
                         thumbnailId = releaseVariant.Images[0].RvImageId;
+                    }
+
+                    if (loggedInUser != null)
+                    {
+                        isInUserCollection = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
                     }
 
                     releaseDetailVM.Variants.Add(new ReleaseVariantItemVM()
@@ -82,7 +90,8 @@ namespace RecordBox_WebApp.Controllers
                         Format = releaseVariant.Format,
                         ReleaseDate = releaseVariant.ReleaseDate,
                         Location = releaseVariant.Location,
-                        ThumbnailId = thumbnailId
+                        ThumbnailId = thumbnailId,
+                        IsInUserCollection = isInUserCollection
                     });
                 }
 

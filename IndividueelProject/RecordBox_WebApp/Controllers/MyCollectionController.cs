@@ -11,16 +11,14 @@ namespace RecordBox_WebApp.Controllers
 {
     public class MyCollectionController : Controller
     {
-        private readonly UserService _userService;
         private readonly ReleaseVariantService _releaseVariantService;
         private readonly AuthHandler _authHandler;
         private readonly NotificationHandler _notificationHandler;
 
         public MyCollectionController(IUserDal userDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal, IReleaseDal releaseDal)
         {
-            _userService = new UserService(userDal);
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
-            _authHandler = new AuthHandler(_userService, this);
+            _authHandler = new AuthHandler(new UserService(userDal), this);
             _notificationHandler = new NotificationHandler(this);
         }
 
@@ -36,13 +34,20 @@ namespace RecordBox_WebApp.Controllers
                 List<ReleaseVariant> releaseVariants = _releaseVariantService.GetByUser(loggedInUser.UserId);
                 foreach (ReleaseVariant releaseVariant in releaseVariants)
                 {
+                    Guid? thumbnailId = null;
+                    if (releaseVariant.Images.Count > 0)
+                    {
+                        thumbnailId = releaseVariant.Images[0].RvImageId;
+                    }
+
                     CollectionItemVM collectionItemVM = new()
                     {
                         ReleaseVariantId = releaseVariant.ReleaseVariantId,
                         ReleaseName = releaseVariant.Release.Name,
                         Format = releaseVariant.Format,
                         Location = releaseVariant.Location,
-                        ReleaseDate = releaseVariant.ReleaseDate
+                        ReleaseDate = releaseVariant.ReleaseDate,
+                        ThumbnailId = thumbnailId
                     };
 
                     collectionItemVMs.Add(collectionItemVM);
