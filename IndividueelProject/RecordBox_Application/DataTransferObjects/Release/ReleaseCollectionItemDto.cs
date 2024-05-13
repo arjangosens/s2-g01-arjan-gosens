@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace RecordBox_Application.DataTransferObjects.Release
 {
-    public record ReleaseCollectiontemDto
+    public record ReleaseCollectionItemDto
     {
         public required Guid ReleaseId { get; init; }
         public required string Name { get; init; }

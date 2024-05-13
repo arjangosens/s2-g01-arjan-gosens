@@ -27,7 +27,7 @@ namespace RecordBox_Tests.Application.Services
         public void GetAll_NoReleases_ReturnsEmptyList()
         {
             // Arrange
-            _releaseDal.GetAll().Returns(new List<ReleaseCollectiontemDto>());
+            _releaseDal.GetAll().Returns(new List<ReleaseCollectionItemDto>());
 
             // Act
             List<Release> releases = _releaseService.GetAll();
@@ -40,10 +40,10 @@ namespace RecordBox_Tests.Application.Services
         public void GetAll_Releases_ReturnsReleases()
         {
             // Arrange
-            List<ReleaseCollectiontemDto> releaseDtos =
+            List<ReleaseCollectionItemDto> releaseDtos =
             [
-                new ReleaseCollectiontemDto { ReleaseId = Guid.NewGuid(), Name = "Release 1", ReleaseType = ReleaseType.Single },
-                new ReleaseCollectiontemDto { ReleaseId = Guid.NewGuid(), Name = "Release 2", ReleaseType = ReleaseType.Album }
+                new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 1", ReleaseType = ReleaseType.Single },
+                new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 2", ReleaseType = ReleaseType.Album }
             ];
 
             _releaseDal.GetAll().Returns(releaseDtos);
@@ -71,7 +71,7 @@ namespace RecordBox_Tests.Application.Services
         {
             // Arrange
             Guid artistId = Guid.NewGuid();
-            _releaseDal.GetByArtist(artistId, isMainArtist).Returns(new List<ReleaseCollectiontemDto>());
+            _releaseDal.GetByArtist(artistId, isMainArtist).Returns(new List<ReleaseCollectionItemDto>());
 
             // Act
             List<Release> releases = _releaseService.GetByArtist(artistId, isMainArtist);
@@ -87,10 +87,10 @@ namespace RecordBox_Tests.Application.Services
         {
             // Arrange
             Guid artistId = Guid.NewGuid();
-            List<ReleaseCollectiontemDto> releaseDtos =
+            List<ReleaseCollectionItemDto> releaseDtos =
             [
-                new ReleaseCollectiontemDto { ReleaseId = Guid.NewGuid(), Name = "Release 1", ReleaseType = ReleaseType.Single },
-                new ReleaseCollectiontemDto { ReleaseId = Guid.NewGuid(), Name = "Release 2", ReleaseType = ReleaseType.Album }
+                new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 1", ReleaseType = ReleaseType.Single },
+                new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 2", ReleaseType = ReleaseType.Album }
             ];
 
             _releaseDal.GetByArtist(artistId, isMainArtist).Returns(releaseDtos);

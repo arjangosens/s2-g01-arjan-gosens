@@ -5,8 +5,8 @@ namespace RecordBox_Application.Interfaces
 {
     public interface IReleaseDal
     {
-        List<ReleaseCollectiontemDto> GetAll();
-        List<ReleaseCollectiontemDto> GetByArtist(Guid artistId, bool? isMainArtist);
+        List<ReleaseCollectionItemDto> GetAll();
+        List<ReleaseCollectionItemDto> GetByArtist(Guid artistId, bool? isMainArtist);
         ReleaseDto? GetById(Guid id);
         void Create(ReleaseCreationDto release);
         void Update(ReleaseDto release);

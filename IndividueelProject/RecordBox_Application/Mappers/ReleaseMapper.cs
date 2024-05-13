@@ -12,7 +12,7 @@ namespace RecordBox_Application.Mappers
 {
     public static class ReleaseMapper
     {
-        public static Release ToDomain(ReleaseCollectiontemDto releaseDTO)
+        public static Release ToDomain(ReleaseCollectionItemDto releaseDTO)
         {
             Release release = new Release(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType)
             {

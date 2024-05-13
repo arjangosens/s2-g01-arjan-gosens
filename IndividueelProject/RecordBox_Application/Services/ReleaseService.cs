@@ -26,9 +26,9 @@ namespace RecordBox_Application.Services
         public List<Release> GetAll()
         {
             List<Release> releases = [];
-            List<ReleaseCollectiontemDto> releasesDTOs = _releaseDal.GetAll();
+            List<ReleaseCollectionItemDto> releasesDTOs = _releaseDal.GetAll();
 
-            foreach (ReleaseCollectiontemDto releaseDTO in releasesDTOs)
+            foreach (ReleaseCollectionItemDto releaseDTO in releasesDTOs)
             {
                 releases.Add(ReleaseMapper.ToDomain(releaseDTO));
             }
@@ -39,9 +39,9 @@ namespace RecordBox_Application.Services
         public List<Release> GetByArtist(Guid artistId, bool? isMainArtist)
         {
             List<Release> releases = [];
-            List<ReleaseCollectiontemDto> releasesDTOs = _releaseDal.GetByArtist(artistId, isMainArtist);
+            List<ReleaseCollectionItemDto> releasesDTOs = _releaseDal.GetByArtist(artistId, isMainArtist);
 
-            foreach (ReleaseCollectiontemDto releaseDTO in releasesDTOs)
+            foreach (ReleaseCollectionItemDto releaseDTO in releasesDTOs)
             {
                 releases.Add(ReleaseMapper.ToDomain(releaseDTO));
             }
