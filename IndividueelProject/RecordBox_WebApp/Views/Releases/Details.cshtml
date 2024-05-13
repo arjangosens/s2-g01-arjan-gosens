@@ -82,7 +82,6 @@
                                         <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
                                         @if (Model.MainArtists.Count > 1)
                                         {
-                                            <!--TODO: Confirm deletion using a modal-->
                                             <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
                                         }
                                     </li>
@@ -104,10 +103,7 @@
                                         <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
                                         <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
                                         <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
-
-                                        <!--TODO: Confirm deletion using a modal-->
                                         <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
-
                                     </li>
                                 }
                             </ul>

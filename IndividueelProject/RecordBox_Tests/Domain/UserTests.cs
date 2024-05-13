@@ -86,6 +86,7 @@ namespace RecordBox_Tests.Domain
             Assert.That(result, Is.True);
         }
 
+        [Test]
         public void Equals_WithSameEmail_ReturnsTrue()
         {
             // Arrange

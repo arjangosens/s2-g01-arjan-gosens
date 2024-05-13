@@ -1,7 +1,4 @@
-﻿using RecordBox_Application.DataTransferObjects.Release;
-using RecordBox_Application.DataTransferObjects.ReleaseVariant;
-using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
-using RecordBox_Application.DataTransferObjects.User;
+﻿using RecordBox_Application.DataTransferObjects.User;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
 using RecordBox_Application.Utilities;
