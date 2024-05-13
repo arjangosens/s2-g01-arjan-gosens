@@ -133,17 +133,17 @@ namespace RecordBox_WebApp.Controllers
             {
                 if (model.ArtistId != null)
                 {
-                    Artist artist = new Artist(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
+                    Artist artist = new(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
                     _artistService.Update(artist);
                     _notificationHandler.ShowSuccessToast("Artist updated");
                     actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
                 else
                 {
-                    Artist artist = new Artist(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
+                    Artist artist = new(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
                     _artistService.Create(artist);
                     _notificationHandler.ShowSuccessToast("Artist created");
-                    actionResult = RedirectToAction("Index");
+                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
             }
 
