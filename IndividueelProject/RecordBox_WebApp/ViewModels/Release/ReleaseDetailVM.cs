@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_WebApp.ViewModels.Release
 {

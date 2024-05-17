@@ -2,7 +2,7 @@
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
-using RecordBox_Domain;
+using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Data;

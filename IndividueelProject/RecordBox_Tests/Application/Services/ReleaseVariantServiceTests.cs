@@ -5,7 +5,7 @@ using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Domain;
+using RecordBox_Domain.Enums;
 using RecordBox_Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -57,7 +57,7 @@ namespace RecordBox_Tests.Application.Services
             ];
 
             _releaseVariantDal.GetByRelease(release.ReleaseId).Returns(releaseVariantDtos);
-            _releaseVariantImageDal.GetByReleaseVariantId(default, true).ReturnsForAnyArgs([]);
+            _releaseVariantImageDal.GetByReleaseVariantId(Guid.Empty, true).ReturnsForAnyArgs([]);
 
             // Act
             List<ReleaseVariant> releaseVariants = _releaseVariantService.GetByRelease(release);
@@ -168,7 +168,7 @@ namespace RecordBox_Tests.Application.Services
         public void GetById_WithNonExistingReleaseVariant_ReturnsNull()
         {
             // Arrange
-            _releaseVariantDal.GetById(default).ReturnsForAnyArgs((ReleaseVariantDto?)null);
+            _releaseVariantDal.GetById(Guid.Empty).ReturnsForAnyArgs((ReleaseVariantDto?)null);
 
             // Act
             ReleaseVariant? releaseVariant = _releaseVariantService.GetById(Guid.NewGuid());
@@ -274,7 +274,7 @@ namespace RecordBox_Tests.Application.Services
             _releaseVariantService.AddImage(releaseVariant, image);
 
             // Assert
-            _releaseVariantImageDal.Received().Create(Arg.Is<ReleaseVariantImageCreationDto>(i => i.ReleaseVariantId == releaseVariant.ReleaseVariantId && i.Name == "Image 1" && i.IsThumbnail == true && i.Data == image.Data));
+            _releaseVariantImageDal.Received().Create(Arg.Is<ReleaseVariantImageCreationDto>(i => i.ReleaseVariantId == releaseVariant.ReleaseVariantId && i.Name == "Image 1" && i.IsThumbnail && i.Data == image.Data));
         }
 
         [Test]
@@ -349,7 +349,7 @@ namespace RecordBox_Tests.Application.Services
             _releaseVariantService.UpdateImage(releaseVariant, image);
 
             // Assert
-            _releaseVariantImageDal.Received().Update(Arg.Is<ReleaseVariantImageUpdateDto>(i => i.RvImageId == image.RvImageId && i.Name == "Image 1" && i.IsThumbnail == true && i.Data == image.Data));
+            _releaseVariantImageDal.Received().Update(Arg.Is<ReleaseVariantImageUpdateDto>(i => i.RvImageId == image.RvImageId && i.Name == "Image 1" && i.IsThumbnail && i.Data == image.Data));
         }
     }
 }

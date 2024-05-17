@@ -1,4 +1,5 @@
 ﻿using RecordBox_Domain;
+using RecordBox_Domain.Enums;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
 using System.ComponentModel.DataAnnotations;
