@@ -19,6 +19,6 @@ namespace RecordBox_WebApp.ViewModels.ReleaseVariant
         public bool? Is180Gram { get; init; }
         public Guid? ThumbnailId { get; init; }
         public List<ReleaseVariantImageVM> Images { get; init; } = [];
-        
+        public bool? IsInUserCollection { get; init; }
     }
 }

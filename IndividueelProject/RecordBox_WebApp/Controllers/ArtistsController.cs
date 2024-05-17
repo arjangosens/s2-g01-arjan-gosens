@@ -3,7 +3,9 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_WebApp.ViewModels.Artist;
 using RecordBox_WebApp.ViewModels.Release;
-using RecordBox_Domain;
+using RecordBox_Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
+using RecordBox_WebApp.Handlers;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -11,11 +13,13 @@ namespace RecordBox_WebApp.Controllers
     {
         private readonly ArtistService _artistService;
         private readonly ReleaseService _releaseService;
+        private readonly NotificationHandler _notificationHandler;
 
         public ArtistsController(IArtistDal artistDal, IReleaseDal releaseDal)
         {
             _artistService = new ArtistService(artistDal);
-            _releaseService = new ReleaseService(releaseDal);
+            _releaseService = new ReleaseService(releaseDal, artistDal);
+            _notificationHandler = new NotificationHandler(this);
         }
 
         public IActionResult Index()
@@ -83,6 +87,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Create()
         {
@@ -94,6 +99,7 @@ namespace RecordBox_WebApp.Controllers
             return View("Modify", modifyArtistVM);
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
@@ -117,6 +123,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult Save(ModifyArtistVM model)
         {
@@ -126,29 +133,24 @@ namespace RecordBox_WebApp.Controllers
             {
                 if (model.ArtistId != null)
                 {
-                    Artist artist = new Artist(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
+                    Artist artist = new(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
                     _artistService.Update(artist);
-
-                    TempData["ToastMessage"] = "Artist updated";
-                    TempData["ToastType"] = "success";
-
+                    _notificationHandler.ShowSuccessToast("Artist updated");
                     actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
                 else
                 {
-                    Artist artist = new Artist(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
+                    Artist artist = new(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
                     _artistService.Create(artist);
-
-                    TempData["ToastMessage"] = "Artist created";
-                    TempData["ToastType"] = "success";
-
-                    actionResult = RedirectToAction("Index");
+                    _notificationHandler.ShowSuccessToast("Artist created");
+                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
             }
 
             return actionResult;
         }
 
+        [Authorize]
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = NotFound();
@@ -172,17 +174,12 @@ namespace RecordBox_WebApp.Controllers
                 try
                 {
                     _artistService.Delete(artist);
-
-                    TempData["ToastMessage"] = "Artist deleted";
-                    TempData["ToastType"] = "success";
-
+                    _notificationHandler.ShowSuccessToast("Artist deleted");
                     actionResult = RedirectToAction("Index");
                 }
                 catch (Exception e)
                 {
-                    TempData["ToastMessage"] = $"Unable to delete artist: {e.Message}";
-                    TempData["ToastType"] = "error";
-
+                    _notificationHandler.ShowErrorToast($"Unable to delete artist: {e.Message}");
                     actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
             }

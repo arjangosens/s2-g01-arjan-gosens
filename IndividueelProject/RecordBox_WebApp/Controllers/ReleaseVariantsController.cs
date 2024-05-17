@@ -1,7 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain;
+using RecordBox_Domain.Entities;
+using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
 using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
@@ -12,15 +15,20 @@ namespace RecordBox_WebApp.Controllers
     {
         private readonly ReleaseVariantService _releaseVariantService;
         private readonly ReleaseService _releaseService;
+        private readonly NotificationHandler _notificationHandler;
+        private readonly AuthHandler _authHandler;
 
-        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal)
+        public ReleaseVariantsController(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal, IArtistDal artistDal, IUserDal userDal)
         {
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
-            _releaseService = new ReleaseService(releaseDal);
+            _releaseService = new ReleaseService(releaseDal, artistDal);
+            _notificationHandler = new NotificationHandler(this);
+            _authHandler = new AuthHandler(new UserService(userDal), this);
         }
 
         public IActionResult Details(Guid id)
         {
+            User? loggedInUser = _authHandler.GetLoggedInUser();
             IActionResult actionResult = NotFound();
             ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id, includeImages: true);
 
@@ -61,6 +69,11 @@ namespace RecordBox_WebApp.Controllers
                         rvImageVMs.Add(rvImageVM);
                     }
 
+                    bool? isInUserCollection = null;
+                    if (loggedInUser != null) {
+                        isInUserCollection = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
+                    }
+
                     ReleaseVariantDetailVM releaseVariantDetailVM = new()
                     {
                         ReleaseVariantId = releaseVariant.ReleaseVariantId,
@@ -74,7 +87,8 @@ namespace RecordBox_WebApp.Controllers
                         Rpm = releaseVariant.Rpm,
                         Is180Gram = releaseVariant.Is180Gram,
                         Images = rvImageVMs,
-                        ThumbnailId = ThumbnailId
+                        ThumbnailId = ThumbnailId,
+                        IsInUserCollection = isInUserCollection
                     };
 
                     actionResult = View(releaseVariantDetailVM);
@@ -84,6 +98,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Create(Guid id)
         {
@@ -105,6 +120,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
@@ -140,6 +156,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult Save(ModifyReleaseVariantVM model)
         {
@@ -175,10 +192,7 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Create(releaseVariant);
-
-                        TempData["ToastMessage"] = "Release variant created";
-                        TempData["ToastType"] = "success";
-
+                        _notificationHandler.ShowSuccessToast("Release variant created");
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                     else
@@ -193,14 +207,12 @@ namespace RecordBox_WebApp.Controllers
                         };
 
                         _releaseVariantService.Update(releaseVariant);
-
-                        TempData["ToastMessage"] = "Release variant updated";
-                        TempData["ToastType"] = "success";
-
+                        _notificationHandler.ShowSuccessToast("Release variant updated");
                         actionResult = RedirectToAction("Details", new { id = releaseVariant.ReleaseVariantId });
                     }
                 }
-            } else
+            }
+            else
             {
                 actionResult = View("Modify", model);
             }
@@ -208,6 +220,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = NotFound();
@@ -216,10 +229,7 @@ namespace RecordBox_WebApp.Controllers
             if (releaseVariant != null)
             {
                 _releaseVariantService.Delete(releaseVariant.ReleaseVariantId);
-
-                TempData["ToastMessage"] = "Release variant deleted";
-                TempData["ToastType"] = "success";
-
+                _notificationHandler.ShowSuccessToast("Release variant deleted");
                 actionResult = RedirectToAction("Details", "Releases", new { id = releaseVariant.Release.ReleaseId });
             }
 

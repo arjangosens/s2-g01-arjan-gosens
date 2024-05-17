@@ -1,6 +1,6 @@
 ﻿using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.DataTransferObjects.Release;
-using RecordBox_Domain;
+using RecordBox_Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +12,7 @@ namespace RecordBox_Application.Mappers
 {
     public static class ReleaseMapper
     {
-        public static Release ToDomain(ReleaseCollectiontemDto releaseDTO)
+        public static Release ToDomain(ReleaseCollectionItemDto releaseDTO)
         {
             Release release = new Release(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType)
             {

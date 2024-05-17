@@ -1,0 +1,71 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace RecordBox_Domain.Entities
+{
+    public class User
+    {
+        private readonly List<ReleaseVariant> _collectedVariants;
+
+        public Guid UserId { get; private set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Email { get; set; }
+        public string? Password { get; set; }
+        public IReadOnlyList<ReleaseVariant> CollectedVariants => _collectedVariants.AsReadOnly();
+
+        public User(Guid userId, string firstName, string lastName, string email, string password)
+        {
+            UserId = userId;
+            FirstName = firstName;
+            LastName = lastName;
+            Email = email;
+            Password = password;
+            _collectedVariants = [];
+        }
+
+        public User(Guid userId, string firstName, string lastName, string email)
+        {
+            UserId = userId;
+            FirstName = firstName;
+            LastName = lastName;
+            Email = email;
+            _collectedVariants = [];
+        }
+
+        public void AddToCollection(ReleaseVariant releaseVariant)
+        {
+            if (!_collectedVariants.Contains(releaseVariant))
+            {
+                _collectedVariants.Add(releaseVariant);
+            }
+            else
+            {
+                throw new InvalidOperationException("Release variant already exists in collected variants");
+            }
+        }
+
+        public void RemoveFromCollection(ReleaseVariant releaseVariant)
+        {
+            if (!_collectedVariants.Remove(releaseVariant))
+            {
+                throw new KeyNotFoundException("Release variant not found in collected variants");
+            }
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is User user && (
+                   UserId.Equals(user.UserId) ||
+                   Email == user.Email);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(UserId, Email);
+        }
+    }
+}

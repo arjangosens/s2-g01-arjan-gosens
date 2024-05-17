@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RecordBox_Domain
+namespace RecordBox_Domain.Entities
 {
     public class ReleaseVariant
     {
@@ -34,12 +34,47 @@ namespace RecordBox_Domain
 
         public void AddImage(ReleaseVariantImage image)
         {
-            _images.Add(image);
+            if (!_images.Contains(image))
+            {
+                _images.Add(image);
+            }
+            else
+            {
+                throw new InvalidOperationException("Image already exists in release variant");
+            }
         }
 
         public void RemoveImage(ReleaseVariantImage image)
         {
-            _images.Remove(image);
+            if (!_images.Remove(image))
+            {
+                throw new KeyNotFoundException("Image not found in release variant");
+            }
+        }
+
+        public override bool Equals(object? obj)
+        {
+            bool isEqual = false;
+            if (obj is ReleaseVariant variant)
+            {
+                if (ReleaseVariantId.Equals(variant.ReleaseVariantId))
+                {
+                    isEqual = true;
+                }
+                else if (Release != null && variant.Release != null && Release.ReleaseId == variant.Release.ReleaseId &&
+                    Format == variant.Format && ReleaseDate.Equals(variant.ReleaseDate) &&
+                    Location == variant.Location)
+                {
+                    isEqual = true;
+                }
+            }
+
+            return isEqual;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(ReleaseVariantId, Release, Format, ReleaseDate, Location);
         }
     }
 }

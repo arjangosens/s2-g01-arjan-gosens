@@ -1,0 +1,52 @@
+﻿@model RegisterUserVM
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <h1 class="page-header text-center">Register</h1>
+        <hr />
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="row">
+                <!--First name-->
+                <div class="col-12 col-md-6 mb-3">
+                    <label asp-for="FirstName" class="form-label">First name <small class="text-danger">(required)</small></label>
+                    <input asp-for="FirstName" placeholder="First name" type="text" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+
+                <!--Last name-->
+                <div class="col-12 col-md-6 mb-3">
+                    <label asp-for="LastName" class="form-label">Last name <small class="text-danger">(required)</small></label>
+                    <input asp-for="LastName" placeholder="Last name" type="text" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!--Email-->
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email <small class="text-danger">(required)</small></label>
+                <input asp-for="Email" placeholder="Email" type="email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <!--Password-->
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Password <small class="text-danger">(required)</small></label>
+                <input asp-for="Password" placeholder="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <!--Confirm Password-->
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label">Confirm Password <small class="text-danger">(required)</small></label>
+                <input asp-for="ConfirmPassword" placeholder="Confirm Password" type="password" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <input type="submit" value="Register" class="btn btn-primary" />
+        </form>
+    </div>

@@ -77,12 +77,12 @@ namespace RecordBox_Persistence
             CloseConnection();
         }
 
-        public List<ReleaseCollectiontemDto> GetAll()
+        public List<ReleaseCollectionItemDto> GetAll()
         {
             throw new NotImplementedException();
         }
 
-        public List<ReleaseCollectiontemDto> GetByArtist(Guid artistId, bool? isMainArtist)
+        public List<ReleaseCollectionItemDto> GetByArtist(Guid artistId, bool? isMainArtist)
         {
             OpenConnection();
 
@@ -95,7 +95,7 @@ namespace RecordBox_Persistence
             command.Parameters.Add(new SqlParameter("@IsMainArtist", isMainArtist));
 
             using SqlDataReader reader = command.ExecuteReader();
-            List<ReleaseCollectiontemDto> releases = [];
+            List<ReleaseCollectionItemDto> releases = [];
 
             if (reader.HasRows)
             {
@@ -106,7 +106,7 @@ namespace RecordBox_Persistence
                     DateOnly? releaseDate = reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
 
                     //ReleaseCollectiontemDto release = new ReleaseCollectiontemDto(reader.GetGuid("ReleaseId"), reader.GetString("Name"), releaseType)
-                    ReleaseCollectiontemDto release = new()
+                    ReleaseCollectionItemDto release = new()
                     {
                         ReleaseId = reader.GetGuid("ReleaseId"),
                         Name = reader.GetString("Name"),
