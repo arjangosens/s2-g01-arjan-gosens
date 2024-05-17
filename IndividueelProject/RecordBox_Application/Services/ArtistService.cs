@@ -2,7 +2,7 @@
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
-using RecordBox_Domain;
+using RecordBox_Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,7 +35,7 @@ namespace RecordBox_Application.Services
 
         public List<Artist> GetByRelease(Guid releaseId, bool? isMainArtist)
         {
-            List<Artist> artists = new List<Artist>();
+            List<Artist> artists = [];
 
             List<ArtistDto> artistsDTOs = _artistDal.GetByRelease(releaseId, isMainArtist);
 

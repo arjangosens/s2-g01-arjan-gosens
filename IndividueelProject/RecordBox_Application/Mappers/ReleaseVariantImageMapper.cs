@@ -1,5 +1,5 @@
 ﻿using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
-using RecordBox_Domain;
+using RecordBox_Domain.Entities;
 
 namespace RecordBox_Application.Mappers
 {

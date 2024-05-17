@@ -11,8 +11,12 @@ namespace RecordBox_Application.Interfaces
     {
         List<ReleaseVariantCollectionItemDto> GetByRelease(Guid releaseId);
         ReleaseVariantDto? GetById(Guid id);
+        List<ReleaseVariantCollectionItemDto> GetByUser(Guid userId);
         void Create(ReleaseVariantDto releaseVariant);
         void Update(ReleaseVariantDto releaseVariant);
         void Delete(Guid id);
+        void AddToCollection(Guid userId, Guid releaseVariantId);
+        void RemoveFromCollection(Guid userId, Guid releaseVariantId);
+        bool CheckIfInCollection(Guid userId, Guid releaseVariantId);
     }
 }

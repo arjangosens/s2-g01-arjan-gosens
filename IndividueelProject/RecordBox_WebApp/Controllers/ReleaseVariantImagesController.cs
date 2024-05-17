@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Domain;
+using RecordBox_Domain.Entities;
+using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
 
 namespace RecordBox_WebApp.Controllers
@@ -10,11 +12,13 @@ namespace RecordBox_WebApp.Controllers
     {
         private readonly ReleaseVariantImageService _rvImageService;
         private readonly ReleaseVariantService _releaseVariantService;
+        private readonly NotificationHandler _notificationHandler;
 
         public ReleaseVariantImagesController(IReleaseDal releaseDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal)
         {
             _rvImageService = new ReleaseVariantImageService(rvImageDal);
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
+            _notificationHandler = new NotificationHandler(this);
         }
 
         public IActionResult ImageData(Guid id)
@@ -34,6 +38,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Create(Guid id)
         {
@@ -58,6 +63,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
@@ -94,6 +100,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult Save(ModifyReleaseVariantImageVM model)
         {
@@ -130,10 +137,7 @@ namespace RecordBox_WebApp.Controllers
                     };
 
                     _releaseVariantService.AddImage(releaseVariant, rvImage);
-
-                    TempData["ToastMessage"] = "Image added";
-                    TempData["ToastType"] = "success";
-
+                    _notificationHandler.ShowSuccessToast("Image added");
                     actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = model.ReleaseVariantId });
                 }
                 else if (model.RvImageId != null)
@@ -149,10 +153,7 @@ namespace RecordBox_WebApp.Controllers
                     };
 
                     _releaseVariantService.UpdateImage(releaseVariant, rvImage);
-
-                    TempData["ToastMessage"] = "Image updated";
-                    TempData["ToastType"] = "success";
-
+                    _notificationHandler.ShowSuccessToast("Image updated");
                     actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = model.ReleaseVariantId });
                 }
                 else
@@ -165,6 +166,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [Authorize]
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = NotFound();
@@ -174,10 +176,7 @@ namespace RecordBox_WebApp.Controllers
             {
                 ReleaseVariant releaseVariant = _releaseVariantService.GetById(rvImage.ReleaseVariantId, false)!;
                 _releaseVariantService.RemoveImage(releaseVariant, rvImage);
-
-                TempData["ToastMessage"] = "Image removed";
-                TempData["ToastType"] = "success";
-
+                _notificationHandler.ShowSuccessToast("Image removed");
                 actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = rvImage.ReleaseVariantId });
             }
 

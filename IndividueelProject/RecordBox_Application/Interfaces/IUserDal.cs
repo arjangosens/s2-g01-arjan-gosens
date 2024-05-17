@@ -1,0 +1,16 @@
+﻿using RecordBox_Application.DataTransferObjects.User;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace RecordBox_Application.Interfaces
+{
+    public interface IUserDal
+    {
+        UserDto? GetById(Guid id, bool includePassword = false);
+        UserDto? GetByEmail(string email, bool includePassword = false);
+        void Create(UserCreationDto user);
+    }
+}

@@ -1,8 +1,9 @@
-﻿using RecordBox_Application.DataTransferObjects.Release;
+﻿using RecordBox_Application.DataTransferObjects.Artist;
+using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
-using RecordBox_Domain;
+using RecordBox_Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,19 +15,20 @@ namespace RecordBox_Application.Services
     public class ReleaseService
     {
         private readonly IReleaseDal _releaseDal;
+        private readonly IArtistDal _artistDal;
 
-        public ReleaseService(IReleaseDal releaseDal)
+        public ReleaseService(IReleaseDal releaseDal, IArtistDal artistDal)
         {
             _releaseDal = releaseDal;
+            _artistDal = artistDal;
         }
 
         public List<Release> GetAll()
         {
-            List<Release> releases = new List<Release>();
+            List<Release> releases = [];
+            List<ReleaseCollectionItemDto> releasesDTOs = _releaseDal.GetAll();
 
-            List<ReleaseCollectiontemDto> releasesDTOs = _releaseDal.GetAll();
-
-            foreach (ReleaseCollectiontemDto releaseDTO in releasesDTOs)
+            foreach (ReleaseCollectionItemDto releaseDTO in releasesDTOs)
             {
                 releases.Add(ReleaseMapper.ToDomain(releaseDTO));
             }
@@ -36,11 +38,10 @@ namespace RecordBox_Application.Services
 
         public List<Release> GetByArtist(Guid artistId, bool? isMainArtist)
         {
-            List<Release> releases = new List<Release>();
+            List<Release> releases = [];
+            List<ReleaseCollectionItemDto> releasesDTOs = _releaseDal.GetByArtist(artistId, isMainArtist);
 
-            List<ReleaseCollectiontemDto> releasesDTOs = _releaseDal.GetByArtist(artistId, isMainArtist);
-
-            foreach (ReleaseCollectiontemDto releaseDTO in releasesDTOs)
+            foreach (ReleaseCollectionItemDto releaseDTO in releasesDTOs)
             {
                 releases.Add(ReleaseMapper.ToDomain(releaseDTO));
             }
@@ -64,7 +65,6 @@ namespace RecordBox_Application.Services
         public void Create(Release release, Guid artistId)
         {
             ReleaseCreationDto dto = ReleaseMapper.ToReleaseCreationDTO(release, artistId);
-
             _releaseDal.Create(dto);
         }
 
@@ -82,13 +82,23 @@ namespace RecordBox_Application.Services
 
         public void AddArtist(Guid releaseId, Guid artistId, bool isMainArtist)
         {
-            ReleaseArtistCreationDto releaseArtistCreationDTO = new ReleaseArtistCreationDto() { 
-                ReleaseId = releaseId,
-                ArtistId = artistId,
-                IsMainArtist = isMainArtist
-            };
+            List<ArtistDto> artists = _artistDal.GetByRelease(releaseId, null);
 
-            _releaseDal.AddArtist(releaseArtistCreationDTO);
+            if (artists.Exists(a => a.ArtistId == artistId))
+            {
+                throw new InvalidOperationException("Artist is already added to release");
+            }
+            else
+            {
+                ReleaseArtistCreationDto releaseArtistCreationDTO = new()
+                {
+                    ReleaseId = releaseId,
+                    ArtistId = artistId,
+                    IsMainArtist = isMainArtist
+                };
+
+                _releaseDal.AddArtist(releaseArtistCreationDTO);
+            }
         }
 
         public void RemoveArtist(Release release, Artist artist)

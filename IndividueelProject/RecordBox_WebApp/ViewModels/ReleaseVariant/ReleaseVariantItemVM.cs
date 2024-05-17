@@ -10,5 +10,6 @@ namespace RecordBox_WebApp.ViewModels.ReleaseVariant
         public required DateOnly ReleaseDate { get; init; }
         public required string Location { get; init; }
         public Guid? ThumbnailId { get; init; }
+        public bool IsInUserCollection { get; init; } = false;
     }
 }

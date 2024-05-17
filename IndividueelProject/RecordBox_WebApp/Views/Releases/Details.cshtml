@@ -39,7 +39,14 @@
                                 <div class="card text-start d-flex flex-row mb-2">
                                     <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = variant.ThumbnailId})" class="release-card-img rounded-start" alt="Variant thumbnail">
                                     <div class="card-body">
-                                        <h5 class="card-title">@variant.Format</h5>
+                                        <div class="d-flex align-items-start">
+                                            <h5 class="card-title flex-grow-1">@variant.Format</h5>
+                                            @if (variant.IsInUserCollection == true)
+                                            {
+                                                <span class="badge bg-success ms-2">In collection</span>
+                                            }
+                                        </div>
+                                        
                                         <p>@variant.Location - @variant.ReleaseDate</p>
                                         <a asp-controller="ReleaseVariants" asp-action="Details" asp-route-id="@variant.ReleaseVariantId" class="stretched-link"></a>
                                     </div>
@@ -60,7 +67,7 @@
                         <h2>Artists</h2>
                         <div class="d-flex flex-row">
                             <hr class="flex-grow-1 me-2" />
-                            <a asp-action="AddArtist" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+                            <a asp-action="AddArtist" asp-route-id="@Model.ReleaseId" asp-route-banaan="'banaan'" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
                             <hr class="flex-grow-1 ms-2" />
                         </div>
 
@@ -75,7 +82,6 @@
                                         <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
                                         @if (Model.MainArtists.Count > 1)
                                         {
-                                            <!--TODO: Confirm deletion using a modal-->
                                             <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
                                         }
                                     </li>
@@ -97,10 +103,7 @@
                                         <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
                                         <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
                                         <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
-
-                                        <!--TODO: Confirm deletion using a modal-->
                                         <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
-
                                     </li>
                                 }
                             </ul>

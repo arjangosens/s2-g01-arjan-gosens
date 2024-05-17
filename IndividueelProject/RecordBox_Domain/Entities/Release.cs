@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RecordBox_Domain
+namespace RecordBox_Domain.Entities
 {
     public class Release
     {
@@ -49,21 +49,39 @@ namespace RecordBox_Domain
 
         public void RemoveSong(string song)
         {
-            _songs.Remove(song);
+            if (!_songs.Remove(song))
+            {
+                throw new KeyNotFoundException("Song not found in release");
+            }
         }
 
-        public void AddMainArtist(Artist artist) { 
-            _mainArtists.Add(artist);
+        public void AddMainArtist(Artist artist)
+        {
+            if (!_mainArtists.Contains(artist) && !_featuredArtists.Contains(artist))
+            {
+                _mainArtists.Add(artist);
+            }
+            else
+            {
+                throw new InvalidOperationException("Artist already exists in release");
+            }
         }
 
         public void AddFeaturedArtist(Artist artist)
         {
-            _featuredArtists.Add(artist);
+            if (!_mainArtists.Contains(artist) && !_featuredArtists.Contains(artist))
+            {
+                _featuredArtists.Add(artist);
+            }
+            else
+            {
+                throw new InvalidOperationException("Artist already exists in release");
+            }
         }
 
         public bool RemoveArtist(Artist artist)
         {
-            bool isRemoved = false;
+            bool isRemoved;
 
             if (_mainArtists.Contains(artist))
             {
@@ -91,6 +109,17 @@ namespace RecordBox_Domain
             {
                 throw new InvalidOperationException("Release must have at least one main artist");
             }
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is Release release &&
+                   ReleaseId.Equals(release.ReleaseId);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(ReleaseId);
         }
     }
 }
