@@ -6,9 +6,12 @@ using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using RecordBox_WebApp.Handlers;
+using RecordBox_Application.Utilities;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_WebApp.Controllers
 {
+    [Authorize(Roles = $"{nameof(Role.Moderator)},{nameof(Role.Admin)}")]
     public class ArtistsController : Controller
     {
         private readonly ArtistService _artistService;
@@ -22,6 +25,7 @@ namespace RecordBox_WebApp.Controllers
             _notificationHandler = new NotificationHandler(this);
         }
 
+        [AllowAnonymous]
         public IActionResult Index()
         {
             ArtistOverviewVM artistOverviewVM = new();
@@ -40,6 +44,7 @@ namespace RecordBox_WebApp.Controllers
             return View(artistOverviewVM);
         }
 
+        [AllowAnonymous]
         public IActionResult Details(Guid id)
         {
             IActionResult actionResult = NotFound();
@@ -87,7 +92,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         [HttpGet]
         public IActionResult Create()
         {
@@ -99,7 +103,6 @@ namespace RecordBox_WebApp.Controllers
             return View("Modify", modifyArtistVM);
         }
 
-        [Authorize]
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
@@ -123,7 +126,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         [HttpPost]
         public IActionResult Save(ModifyArtistVM model)
         {
@@ -150,7 +152,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = NotFound();

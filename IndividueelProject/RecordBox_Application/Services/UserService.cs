@@ -27,7 +27,7 @@ namespace RecordBox_Application.Services
                 throw new ArgumentNullException(nameof(user), "User.Password cannot be null");
             }
 
-            user.Password = PasswordHandler.HashPassword(user.Password);
+            user.Password = PasswordUtils.HashPassword(user.Password);
             UserCreationDto dto = UserMapper.ToUserCreationDto(user);
             _userDal.Create(dto);
         }
@@ -62,7 +62,7 @@ namespace RecordBox_Application.Services
             UserDto? dto = _userDal.GetByEmail(email, true);
             User? user = null;
 
-            if (dto != null && PasswordHandler.VerifyPassword(password, dto.Password!))
+            if (dto != null && PasswordUtils.VerifyPassword(password, dto.Password!))
             {
                 user = UserMapper.ToDomain(dto);
             }

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.User;
 using System.Security.Claims;
@@ -38,7 +39,7 @@ namespace RecordBox_WebApp.Controllers
             {
                 if (_userService.GetByEmail(model.Email!) == null)
                 {
-                    User user = new(Guid.NewGuid(), model.FirstName!, model.LastName!, model.Email!, model.Password!);
+                    User user = new(Guid.NewGuid(), model.FirstName!, model.LastName!, model.Email!, Role.Member, model.Password!);
                     _userService.Register(user);
                     _notificationHandler.ShowSuccessToast("User registered");
                     actionResult = RedirectToAction("Login", "Auth");
@@ -84,7 +85,8 @@ namespace RecordBox_WebApp.Controllers
                 List<Claim> claims =
                     [
                     new Claim(ClaimTypes.NameIdentifier, loggedInUser.UserId.ToString()),
-                    new Claim(ClaimTypes.Name, $"{loggedInUser.FirstName} {loggedInUser.LastName}")
+                    new Claim(ClaimTypes.Name, $"{loggedInUser.FirstName} {loggedInUser.LastName}"),
+                    new Claim(ClaimTypes.Role, loggedInUser.Role.ToString())
                     ];
 
                 ClaimsIdentity claimsIdentity = new(claims, CookieAuthenticationDefaults.AuthenticationScheme);

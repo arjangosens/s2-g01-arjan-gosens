@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RecordBox_Domain.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,25 +15,28 @@ namespace RecordBox_Domain.Entities
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string Email { get; set; }
+        public Role Role { get; set; }
         public string? Password { get; set; }
         public IReadOnlyList<ReleaseVariant> CollectedVariants => _collectedVariants.AsReadOnly();
 
-        public User(Guid userId, string firstName, string lastName, string email, string password)
+        public User(Guid userId, string firstName, string lastName, string email, Role role, string password)
         {
             UserId = userId;
             FirstName = firstName;
             LastName = lastName;
             Email = email;
+            Role = role;
             Password = password;
             _collectedVariants = [];
         }
 
-        public User(Guid userId, string firstName, string lastName, string email)
+        public User(Guid userId, string firstName, string lastName, string email, Role role)
         {
             UserId = userId;
             FirstName = firstName;
             LastName = lastName;
             Email = email;
+            Role = role;
             _collectedVariants = [];
         }
 

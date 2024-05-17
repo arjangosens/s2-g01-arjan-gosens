@@ -4,6 +4,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Application.Utilities;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +29,7 @@ namespace RecordBox_Tests.Application.Services
         public void Register_NewUser_CreatesUser()
         {
             // Arrange
-            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", "qwerty123");
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member, "qwerty123");
             _userDal.GetByEmail(user.Email).Returns((UserDto?)null);
             _userDal.Create(Arg.Any<UserCreationDto>());
 
@@ -43,8 +44,8 @@ namespace RecordBox_Tests.Application.Services
         public void Register_UserWithExistingEmail_ThrowsArgumentException()
         {
             // Arrange
-            User user = new(Guid.NewGuid(), "John", "Doe", "j.doe@test.com", "qwerty123");
-            UserDto existingUserDto = new() { UserId = Guid.NewGuid(), Email = "j.doe@tes.com", FirstName = "Jane", LastName = "Doe" };
+            User user = new(Guid.NewGuid(), "John", "Doe", "j.doe@test.com", Role.Member, "qwerty123");
+            UserDto existingUserDto = new() { UserId = Guid.NewGuid(), Email = "j.doe@tes.com", FirstName = "Jane", LastName = "Doe", Role = Role.Member };
             _userDal.GetByEmail(user.Email).Returns(existingUserDto);
 
             // Act & Assert
@@ -55,7 +56,7 @@ namespace RecordBox_Tests.Application.Services
         public void Register_UserWithNullPassword_ThrowsArgumentNullException()
         {
             // Arrange
-            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com");
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
             _userDal.GetByEmail(user.Email).Returns((UserDto?)null);
 
             // Act & Assert
@@ -67,7 +68,7 @@ namespace RecordBox_Tests.Application.Services
         {
             // Arrange
             string email = "j.doe@test.com";
-            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, FirstName = "Jane", LastName = "Doe" };
+            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, FirstName = "Jane", LastName = "Doe", Role = Role.Member };
             _userDal.GetByEmail(email).Returns(userDto);
 
             // Act
@@ -96,7 +97,7 @@ namespace RecordBox_Tests.Application.Services
         {
             // Arrange
             Guid userId = Guid.NewGuid();
-            UserDto userDto = new() { UserId = userId, Email = "j.doe@test.com", FirstName = "John", LastName = "Doe" };
+            UserDto userDto = new() { UserId = userId, Email = "j.doe@test.com", FirstName = "John", LastName = "Doe", Role = Role.Member };
             _userDal.GetById(userId).Returns(userDto);
 
             // Act
@@ -126,8 +127,8 @@ namespace RecordBox_Tests.Application.Services
             // Arrange
             string email = "john.doe@test.com";
             string password = "qwerty123";
-            string hashedPassword = PasswordHandler.HashPassword(password);
-            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, Password = hashedPassword, FirstName = "John", LastName = "Doe" };
+            string hashedPassword = PasswordUtils.HashPassword(password);
+            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, Password = hashedPassword, FirstName = "John", LastName = "Doe", Role = Role.Member };
             _userDal.GetByEmail(email, true).Returns(userDto);
 
             // Act
@@ -143,8 +144,8 @@ namespace RecordBox_Tests.Application.Services
             // Arrange
             string email = "john.doe@test.com";
             string password = "qwerty123";
-            string hashedPassword = PasswordHandler.HashPassword("password123");
-            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, Password = hashedPassword, FirstName = "John", LastName = "Doe" };
+            string hashedPassword = PasswordUtils.HashPassword("password123");
+            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, Password = hashedPassword, FirstName = "John", LastName = "Doe", Role = Role.Member };
             _userDal.GetByEmail(email, true).Returns(userDto);
 
             // Act

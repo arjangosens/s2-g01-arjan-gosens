@@ -2,6 +2,8 @@
 using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.DataTransferObjects.User;
 using RecordBox_Application.Interfaces;
+using RecordBox_Domain;
+using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -97,7 +99,8 @@ namespace RecordBox_Persistence
                 FirstName = reader.GetString("FirstName"),
                 LastName = reader.GetString("LastName"),
                 Email = reader.GetString("Email"),
-                Password = password
+                Password = password,
+                Role = (Role)reader.GetInt32("Role")
             };
         }
     }

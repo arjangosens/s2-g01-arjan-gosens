@@ -4,6 +4,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
@@ -11,6 +12,7 @@ using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
 
 namespace RecordBox_WebApp.Controllers
 {
+    [Authorize(Roles = $"{nameof(Role.Moderator)},{nameof(Role.Admin)}")]
     public class ReleaseVariantsController : Controller
     {
         private readonly ReleaseVariantService _releaseVariantService;
@@ -26,6 +28,7 @@ namespace RecordBox_WebApp.Controllers
             _authHandler = new AuthHandler(new UserService(userDal), this);
         }
 
+        [AllowAnonymous]
         public IActionResult Details(Guid id)
         {
             User? loggedInUser = _authHandler.GetLoggedInUser();
@@ -98,7 +101,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         [HttpGet]
         public IActionResult Create(Guid id)
         {
@@ -120,7 +122,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
@@ -156,7 +157,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         [HttpPost]
         public IActionResult Save(ModifyReleaseVariantVM model)
         {
@@ -220,7 +220,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = NotFound();

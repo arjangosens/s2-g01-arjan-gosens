@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
 
 namespace RecordBox_WebApp.Controllers
 {
+    [Authorize(Roles = $"{nameof(Role.Moderator)},{nameof(Role.Admin)}")]
     public class ReleaseVariantImagesController : Controller
     {
         private readonly ReleaseVariantImageService _rvImageService;
@@ -21,6 +23,7 @@ namespace RecordBox_WebApp.Controllers
             _notificationHandler = new NotificationHandler(this);
         }
 
+        [AllowAnonymous]
         public IActionResult ImageData(Guid id)
         {
             IActionResult actionResult;
@@ -38,7 +41,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         [HttpGet]
         public IActionResult Create(Guid id)
         {
@@ -63,7 +65,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
@@ -100,7 +101,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         [HttpPost]
         public IActionResult Save(ModifyReleaseVariantImageVM model)
         {
@@ -166,7 +166,6 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [Authorize]
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = NotFound();

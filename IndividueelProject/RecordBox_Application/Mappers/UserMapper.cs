@@ -12,7 +12,7 @@ namespace RecordBox_Application.Mappers
     {
         public static User ToDomain(UserDto dto)
         {
-            return new User(dto.UserId, dto.FirstName, dto.LastName, dto.Email);
+            return new User(dto.UserId, dto.FirstName, dto.LastName, dto.Email, dto.Role);
         }
 
         public static UserDto ToUserDTO(User user)
@@ -22,7 +22,8 @@ namespace RecordBox_Application.Mappers
                 UserId = user.UserId,
                 FirstName = user.FirstName,
                 LastName = user.LastName,
-                Email = user.Email
+                Email = user.Email,
+                Role = user.Role
             };
         }
 
