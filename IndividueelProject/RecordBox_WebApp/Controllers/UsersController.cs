@@ -18,14 +18,18 @@ namespace RecordBox_WebApp.Controllers
             _userService = new UserService(userDal);
         }
 
-        public IActionResult Index()
+        public IActionResult Index(UserFilterVM userFilter)
         {
-            List<User> users = _userService.GetAll();
-            UserOverviewVM userOverviewVM = new();
+            List<User> users = _userService.GetAll(name: userFilter?.Name, email: userFilter?.Email, role: userFilter?.Role);
+            UserOverviewVM userOverviewVM = new()
+            {
+                Filter = userFilter
+            };
 
             foreach (User user in users)
             {
-                userOverviewVM.Users.Add(new UserItemVM() {
+                userOverviewVM.Users.Add(new UserItemVM()
+                {
                     UserId = user.UserId,
                     Email = user.Email,
                     Role = user.Role,

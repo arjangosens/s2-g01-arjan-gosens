@@ -3,5 +3,6 @@
     public record UserOverviewVM
     {
         public List<UserItemVM> Users { get; init; } = [];
+        public UserFilterVM? Filter { get; init; } = new();
     }
 }

@@ -35,7 +35,7 @@ namespace RecordBox_Persistence
             CloseConnection();
         }
 
-        public List<UserCollectionItemDto> GetAll()
+        public List<UserCollectionItemDto> GetAll(UserFilterDto? userFilter = null)
         {
             OpenConnection();
 
@@ -43,6 +43,10 @@ namespace RecordBox_Persistence
             {
                 CommandType = System.Data.CommandType.StoredProcedure
             };
+
+            AddSqlParameterIfExists(command, "@Name", userFilter?.Name);
+            AddSqlParameterIfExists(command, "@Email", userFilter?.Email);
+            AddSqlParameterIfExists(command, "@Role", userFilter?.Role);
 
             using SqlDataReader reader = command.ExecuteReader();
             List<UserCollectionItemDto> userDtos = [];
@@ -139,6 +143,14 @@ namespace RecordBox_Persistence
                 Email = reader.GetString("Email"),
                 Role = (Role)reader.GetInt32("Role")
             };
+        }
+
+        private static void AddSqlParameterIfExists(SqlCommand command, string parameterName, object? value)
+        {
+            if (value != null && value.ToString() != "")
+            {
+                command.Parameters.Add(new SqlParameter(parameterName, value));
+            }
         }
     }
 }

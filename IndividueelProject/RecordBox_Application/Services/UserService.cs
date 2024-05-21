@@ -3,6 +3,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
 using RecordBox_Application.Utilities;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_Application.Services
 {
@@ -32,14 +33,21 @@ namespace RecordBox_Application.Services
             _userDal.Create(dto);
         }
 
-        public List<User> GetAll()
+        public List<User> GetAll(string? name = null, string? email = null, Role? role = null)
         {
-            List<UserCollectionItemDto> dtos = _userDal.GetAll();
+            UserFilterDto filterDto = new()
+            {
+                Name = name,
+                Email = email,
+                Role = role
+            };
+
+            List<UserCollectionItemDto> dtos = _userDal.GetAll(filterDto);
             List<User> users = [];
 
             foreach (UserCollectionItemDto dto in dtos)
             {
-                 users.Add(UserMapper.ToDomain(dto));
+                users.Add(UserMapper.ToDomain(dto));
             }
 
             return users;
