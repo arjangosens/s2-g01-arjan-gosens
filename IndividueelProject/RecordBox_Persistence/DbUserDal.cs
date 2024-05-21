@@ -3,6 +3,7 @@ using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.DataTransferObjects.User;
 using RecordBox_Application.Interfaces;
 using RecordBox_Domain;
+using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
@@ -32,6 +33,30 @@ namespace RecordBox_Persistence
             command.ExecuteNonQuery();
 
             CloseConnection();
+        }
+
+        public List<UserCollectionItemDto> GetAll()
+        {
+            OpenConnection();
+
+            SqlCommand command = new("User_GetAll", connection)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+
+            using SqlDataReader reader = command.ExecuteReader();
+            List<UserCollectionItemDto> userDtos = [];
+            if (reader.HasRows)
+            {
+                while (reader.Read())
+                {
+                    userDtos.Add(ExtractUserCollectionItemDto(reader));
+                }
+            }
+
+            CloseConnection();
+
+            return userDtos;
         }
 
         public UserDto? GetByEmail(string email, bool includePassword = false)
@@ -100,6 +125,18 @@ namespace RecordBox_Persistence
                 LastName = reader.GetString("LastName"),
                 Email = reader.GetString("Email"),
                 Password = password,
+                Role = (Role)reader.GetInt32("Role")
+            };
+        }
+
+        private static UserCollectionItemDto ExtractUserCollectionItemDto(SqlDataReader reader)
+        {
+            return new UserCollectionItemDto()
+            {
+                UserId = reader.GetGuid("UserId"),
+                FirstName = reader.GetString("FirstName"),
+                LastName = reader.GetString("LastName"),
+                Email = reader.GetString("Email"),
                 Role = (Role)reader.GetInt32("Role")
             };
         }

@@ -32,6 +32,19 @@ namespace RecordBox_Application.Services
             _userDal.Create(dto);
         }
 
+        public List<User> GetAll()
+        {
+            List<UserCollectionItemDto> dtos = _userDal.GetAll();
+            List<User> users = [];
+
+            foreach (UserCollectionItemDto dto in dtos)
+            {
+                 users.Add(UserMapper.ToDomain(dto));
+            }
+
+            return users;
+        }
+
         public User? GetByEmail(string email)
         {
             UserDto? dto = _userDal.GetByEmail(email);

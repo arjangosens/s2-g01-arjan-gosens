@@ -15,6 +15,11 @@ namespace RecordBox_Application.Mappers
             return new User(dto.UserId, dto.FirstName, dto.LastName, dto.Email, dto.Role);
         }
 
+        public static User ToDomain(UserCollectionItemDto dto)
+        {
+            return new User(dto.UserId, dto.FirstName, dto.LastName, dto.Email, dto.Role);
+        }
+
         public static UserDto ToUserDTO(User user)
         {
             return new UserDto()
