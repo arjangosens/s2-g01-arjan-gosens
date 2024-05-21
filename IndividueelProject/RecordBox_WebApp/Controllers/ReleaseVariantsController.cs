@@ -32,7 +32,7 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Details(Guid id)
         {
             User? loggedInUser = _authHandler.GetLoggedInUser();
-            IActionResult actionResult = NotFound();
+            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id, includeImages: true);
 
             if (releaseVariant != null)
@@ -105,7 +105,7 @@ namespace RecordBox_WebApp.Controllers
         [HttpGet]
         public IActionResult Create(Guid id)
         {
-            IActionResult actionResult = NotFound();
+            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             Release? release = _releaseService.GetById(id);
 
             if (release != null)
@@ -126,7 +126,7 @@ namespace RecordBox_WebApp.Controllers
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
-            IActionResult actionResult = NotFound();
+            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
 
             if (releaseVariant != null)
@@ -161,7 +161,7 @@ namespace RecordBox_WebApp.Controllers
         [HttpPost]
         public IActionResult Save(ModifyReleaseVariantVM model)
         {
-            IActionResult actionResult = NotFound();
+            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
 
             if (model.Format == ReleaseFormat.LP || model.Format == ReleaseFormat.Single)
             {
@@ -223,7 +223,7 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Delete(Guid id)
         {
-            IActionResult actionResult = NotFound();
+            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
 
             if (releaseVariant != null)

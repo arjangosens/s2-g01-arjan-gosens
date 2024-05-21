@@ -51,7 +51,7 @@ namespace RecordBox_WebApp.Controllers
         [AllowAnonymous]
         public IActionResult Details(Guid id)
         {
-            IActionResult actionResult = NotFound();
+            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             Artist? artist = _artistService.GetById(id);
 
             if (artist != null)
@@ -111,7 +111,7 @@ namespace RecordBox_WebApp.Controllers
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
-            IActionResult actionResult = NotFound();
+            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             Artist? artist = _artistService.GetById(id);
 
             if (artist != null)
@@ -159,7 +159,7 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Delete(Guid id)
         {
-            IActionResult actionResult = NotFound();
+            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
 
             Artist? artist = _artistService.GetById(id);
 

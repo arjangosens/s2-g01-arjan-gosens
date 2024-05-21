@@ -49,7 +49,7 @@ namespace RecordBox_WebApp.Controllers
 
             if (releaseVariant == null)
             {
-                actionResult = NotFound();
+                actionResult = RedirectToAction("PageNotFound", "Error");
             }
             else
             {
@@ -73,7 +73,7 @@ namespace RecordBox_WebApp.Controllers
 
             if (rvImage == null)
             {
-                actionResult = NotFound();
+                actionResult = RedirectToAction("PageNotFound", "Error");
             }
             else
             {
@@ -109,7 +109,7 @@ namespace RecordBox_WebApp.Controllers
 
             if (releaseVariant == null)
             {
-                actionResult = NotFound();
+                actionResult = RedirectToAction("PageNotFound", "Error");
             }
             else if (!ModelState.IsValid)
             {
@@ -168,7 +168,7 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Delete(Guid id)
         {
-            IActionResult actionResult = NotFound();
+            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             ReleaseVariantImage? rvImage = _rvImageService.GetInfo(id);
 
             if (rvImage != null)

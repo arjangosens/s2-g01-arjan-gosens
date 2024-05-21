@@ -8,5 +8,10 @@ namespace RecordBox_WebApp.Controllers
         {
             return View();
         }
+
+        public IActionResult PageNotFound()
+        {
+            return View();
+        }
     }
 }
