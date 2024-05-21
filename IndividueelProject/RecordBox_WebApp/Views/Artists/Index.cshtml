@@ -5,11 +5,19 @@
 <div class="row text-center">
     <div class="col">
         <h1 class="page-header">Artists</h1>
-        <div class="d-flex flex-row">
-            <hr class="flex-grow-1 me-2" />
-            <a asp-action="Create" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
-            <hr class="flex-grow-1 ms-2" />
-        </div>
+        @if (Model.LoggedInUser?.Role == Role.Moderator || Model.LoggedInUser?.Role == Role.Admin)
+        {
+            <div class="d-flex flex-row">
+                <hr class="flex-grow-1 me-2" />
+                <a asp-action="Create" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+                <hr class="flex-grow-1 ms-2" />
+            </div>
+        }
+        else
+        {
+            <hr />
+        }
+
     </div>
 </div>
 

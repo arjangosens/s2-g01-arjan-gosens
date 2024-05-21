@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.ViewModels.User;
 
 namespace RecordBox_WebApp.ViewModels.Release
 {
@@ -23,5 +24,6 @@ namespace RecordBox_WebApp.ViewModels.Release
         public List<ArtistItemVM> FeaturedArtists { get; init; } = [];
 
         public List<ReleaseVariantItemVM> Variants { get; init; } = [];
+        public LoggedInUserVM? LoggedInUser { get; init; }
     }
 }

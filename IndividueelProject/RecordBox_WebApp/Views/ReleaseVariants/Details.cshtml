@@ -19,7 +19,7 @@
             {
                 <span class="badge bg-success">In collection</span>
             }
-           
+
         </p>
     </div>
 </div>
@@ -68,10 +68,14 @@
             {
                 <a asp-controller="MyCollection" asp-action="Add" asp-route-id="@Model.ReleaseVariantId" class="btn btn-sm btn-success">Add to collection</a>
             }
-            <a asp-action="Edit" asp-route-id="@Model.ReleaseVariantId" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-pencil"></i></a>
-            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReleaseVariantModal">
-                <i class="fa-solid fa-trash"></i>
-            </button>
+
+            @if (Model.LoggedInUser?.Role == Role.Admin || Model.LoggedInUser?.Role == Role.Moderator)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.ReleaseVariantId" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-pencil"></i></a>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReleaseVariantModal">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            }
         </div>
 
         <h2 class="text-center">Notes</h2>
@@ -97,17 +101,24 @@
     </div>
 
     <div class="col-12 col-md-4 col-lg-2">
-        <div class="d-grid mb-2">
-            <a asp-controller="ReleaseVariantImages" asp-action="Create" asp-route-id="@Model.ReleaseVariantId" class="btn btn-primary">Add new image</a>
-        </div>
+        @if (Model.LoggedInUser?.Role == Role.Admin || Model.LoggedInUser?.Role == Role.Moderator)
+        {
+            <div class="d-grid mb-2">
+                <a asp-controller="ReleaseVariantImages" asp-action="Create" asp-route-id="@Model.ReleaseVariantId" class="btn btn-primary">Add new image</a>
+            </div>
+        }
+
         @foreach (ReleaseVariantImageVM rvImage in Model.Images)
         {
             <div class="mb-4 w-100">
                 <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = rvImage.RvImageId})" class="d-block w-100 mb-2" alt="@rvImage.Name" />
                 <div class="d-flex align-items-center">
                     <span class="flex-grow-1">@rvImage.Name</span>
-                    <a asp-controller="ReleaseVariantImages" asp-action="Edit" asp-route-id="@rvImage.RvImageId" class="btn btn-sm btn-outline-dark me-1"><i class="fa-solid fa-pencil"></i></a>
-                    <a asp-controller="ReleaseVariantImages" asp-action="Delete" asp-route-id="@rvImage.RvImageId" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></a>
+                    @if (Model.LoggedInUser?.Role == Role.Admin || Model.LoggedInUser?.Role == Role.Moderator)
+                    {
+                        <a asp-controller="ReleaseVariantImages" asp-action="Edit" asp-route-id="@rvImage.RvImageId" class="btn btn-sm btn-outline-dark me-1"><i class="fa-solid fa-pencil"></i></a>
+                        <a asp-controller="ReleaseVariantImages" asp-action="Delete" asp-route-id="@rvImage.RvImageId" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></a>
+                    }
                 </div>
             </div>
         }

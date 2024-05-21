@@ -91,7 +91,8 @@ namespace RecordBox_WebApp.Controllers
                         Is180Gram = releaseVariant.Is180Gram,
                         Images = rvImageVMs,
                         ThumbnailId = ThumbnailId,
-                        IsInUserCollection = isInUserCollection
+                        IsInUserCollection = isInUserCollection,
+                        LoggedInUser = _authHandler.GetLoggedInUserVM()
                     };
 
                     actionResult = View(releaseVariantDetailVM);

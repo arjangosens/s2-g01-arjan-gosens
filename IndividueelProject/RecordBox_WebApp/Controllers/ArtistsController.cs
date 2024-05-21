@@ -17,18 +17,22 @@ namespace RecordBox_WebApp.Controllers
         private readonly ArtistService _artistService;
         private readonly ReleaseService _releaseService;
         private readonly NotificationHandler _notificationHandler;
+        private readonly AuthHandler _authHandler;
 
-        public ArtistsController(IArtistDal artistDal, IReleaseDal releaseDal)
+        public ArtistsController(IArtistDal artistDal, IReleaseDal releaseDal, IUserDal userDal)
         {
             _artistService = new ArtistService(artistDal);
             _releaseService = new ReleaseService(releaseDal, artistDal);
             _notificationHandler = new NotificationHandler(this);
+            _authHandler = new AuthHandler(new UserService(userDal), this);
         }
 
         [AllowAnonymous]
         public IActionResult Index()
         {
-            ArtistOverviewVM artistOverviewVM = new();
+            ArtistOverviewVM artistOverviewVM = new() { 
+                LoggedInUser = _authHandler.GetLoggedInUserVM()
+            };
 
             List<Artist> artists = _artistService.GetAll();
             foreach (Artist artist in artists)
@@ -58,6 +62,7 @@ namespace RecordBox_WebApp.Controllers
                     Name = artist.Name,
                     Description = artist.Description,
                     ImageUrl = artist.ImageUrl,
+                    LoggedInUser = _authHandler.GetLoggedInUserVM()
                 };
 
                 List<Release> releases = _releaseService.GetByArtist(artist.ArtistId, true);
