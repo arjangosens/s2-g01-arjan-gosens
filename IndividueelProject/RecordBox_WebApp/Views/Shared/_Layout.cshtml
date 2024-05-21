@@ -1,5 +1,7 @@
-﻿@{
+﻿@using System.Security.Claims
+@{
     string? userFullName = Context.User.Identity?.Name;
+    string? userRole = Context.User.FindFirstValue(ClaimTypes.Role);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -35,6 +37,13 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="MyCollection" asp-action="Index">My collection</a>
+                            </li>
+                        }
+
+                        @if (userRole == nameof(Role.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Users" asp-action="Index">Users</a>
                             </li>
                         }
                     </ul>
