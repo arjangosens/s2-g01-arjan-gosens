@@ -4,6 +4,8 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Handlers;
+using RecordBox_WebApp.ViewModels;
 using RecordBox_WebApp.ViewModels.User;
 
 namespace RecordBox_WebApp.Controllers
@@ -12,10 +14,14 @@ namespace RecordBox_WebApp.Controllers
     public class UsersController : Controller
     {
         private readonly UserService _userService;
+        private readonly AuthHandler _authHandler;
+        private readonly NotificationHandler _notificationHandler;
 
         public UsersController(IUserDal userDal)
         {
             _userService = new UserService(userDal);
+            _authHandler = new AuthHandler(_userService, this);
+            _notificationHandler = new NotificationHandler(this);
         }
 
         public IActionResult Index(UserFilterVM userFilter)
@@ -23,7 +29,8 @@ namespace RecordBox_WebApp.Controllers
             List<User> users = _userService.GetAll(name: userFilter?.Name, email: userFilter?.Email, role: userFilter?.Role);
             UserOverviewVM userOverviewVM = new()
             {
-                Filter = userFilter
+                Filter = userFilter,
+                LoggedInUser = _authHandler.GetLoggedInUserVM()
             };
 
             foreach (User user in users)
@@ -39,6 +46,32 @@ namespace RecordBox_WebApp.Controllers
             }
 
             return View(userOverviewVM);
+        }
+
+        [HttpPost]
+        public IActionResult ModifyRole(Guid id, ModifyRoleVM model)
+        {
+            IActionResult actionResult = RedirectToAction("Index");
+            if (!ModelState.IsValid)
+            {
+                _notificationHandler.ShowErrorToast("Unable to change user role due to invalid data");
+            }
+            else if (id == _authHandler.GetLoggedInUser()?.UserId)
+            {
+                _notificationHandler.ShowErrorToast("You cannot change your own role");
+            }
+            else
+            {
+                //TODO: Update user role
+                _notificationHandler.ShowSuccessToast("Role updated");
+
+                if (!string.IsNullOrEmpty(model.returnUrl))
+                {
+                    actionResult = Redirect(model.returnUrl);
+                }
+            }
+
+            return actionResult;
         }
     }
 }

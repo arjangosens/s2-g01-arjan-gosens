@@ -4,5 +4,6 @@
     {
         public List<UserItemVM> Users { get; init; } = [];
         public UserFilterVM? Filter { get; init; } = new();
+        public LoggedInUserVM? LoggedInUser { get; init; }
     }
 }

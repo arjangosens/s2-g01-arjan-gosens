@@ -39,7 +39,11 @@
                             <td>@user.Email</td>
                             <td>@user.Role</td>
                             <td>
-                                <a asp-action="Edit" asp-route-id="@user.UserId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pencil"></i></a>
+                                @if (user.UserId != Model.LoggedInUser?.UserId)
+                                {
+                                    @*TODO: Add return URL*@
+                                    await Html.RenderPartialAsync("_ModifyRole", new ModifyRoleVM { User = user, SelectedRole = user.Role });
+                                }
                             </td>
                         </tr>
                     }
@@ -88,11 +92,12 @@
                         if (Model.Filter.Role?.ToString() == role.ToString())
                         {
                             <option selected value="@role">@role</option>
-                        } else
+                        }
+                        else
                         {
                             <option value="@role">@role</option>
                         }
-                        
+
                     }
                 </select>
             </div>
