@@ -47,5 +47,17 @@ namespace RecordBox_Application.Mappers
                 Password = user.Password
             };
         }
+
+        public static UpdateUserDto ToUpdateUserDto(User user)
+        {
+            return new UpdateUserDto()
+            {
+                UserId = user.UserId,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                Password = user.Password
+            };
+        }
     }
 }

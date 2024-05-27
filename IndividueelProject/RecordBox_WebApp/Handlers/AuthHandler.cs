@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_WebApp.ViewModels.User;
@@ -48,6 +50,24 @@ namespace RecordBox_WebApp.Handlers
             }
 
             return loggedInUserVM;
+        }
+
+        public async Task SignIn(User user)
+        {
+            List<Claim> claims =
+                    [
+                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+                    new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
+                    new Claim(ClaimTypes.Role, user.Role.ToString())
+                    ];
+
+            ClaimsIdentity claimsIdentity = new(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await _controller.HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
+        }
+
+        public async Task SignOut()
+        {
+            await _controller.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         }
     }
 }

@@ -16,11 +16,13 @@ namespace RecordBox_WebApp.Controllers
     {
         private readonly UserService _userService;
         private readonly NotificationHandler _notificationHandler;
+        private readonly AuthHandler _authHandler;
 
         public AuthController(IUserDal userDal)
         {
             _userService = new UserService(userDal);
             _notificationHandler = new NotificationHandler(this);
+            _authHandler = new AuthHandler(_userService, this);
         }
 
         [HttpGet]
@@ -82,16 +84,7 @@ namespace RecordBox_WebApp.Controllers
 
             if (loggedInUser != null)
             {
-                List<Claim> claims =
-                    [
-                    new Claim(ClaimTypes.NameIdentifier, loggedInUser.UserId.ToString()),
-                    new Claim(ClaimTypes.Name, $"{loggedInUser.FirstName} {loggedInUser.LastName}"),
-                    new Claim(ClaimTypes.Role, loggedInUser.Role.ToString())
-                    ];
-
-                ClaimsIdentity claimsIdentity = new(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
-
+                await _authHandler.SignIn(loggedInUser);
                 _notificationHandler.ShowSuccessToast($"Logged in as {loggedInUser.FirstName} {loggedInUser.LastName}");
 
                 if (!string.IsNullOrEmpty(model.ReturnUrl))
@@ -115,7 +108,7 @@ namespace RecordBox_WebApp.Controllers
         [Authorize]
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await _authHandler.SignOut();
             _notificationHandler.ShowSuccessToast("Logged out");
             return RedirectToAction("Index", "Artists");
         }

@@ -101,5 +101,15 @@ namespace RecordBox_Application.Services
 
             _userDal.Update(updateUserDto);
         }
+
+        public void Update(User user)
+        {
+            if (user.Password != null)
+            {
+                user.Password = PasswordUtils.HashPassword(user.Password);
+            }
+
+            _userDal.Update(UserMapper.ToUpdateUserDto(user));
+        }
     }
 }
