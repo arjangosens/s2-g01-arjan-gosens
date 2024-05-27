@@ -113,6 +113,26 @@ namespace RecordBox_Persistence
             return userDto;
         }
 
+        public void Update(UpdateUserDto user)
+        {
+            OpenConnection();
+            SqlCommand command = new("User_Update", connection)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add(new SqlParameter("@UserId", user.UserId));
+            command.Parameters.Add(new SqlParameter("@FirstName", user.FirstName));
+            command.Parameters.Add(new SqlParameter("@LastName", user.LastName));
+            command.Parameters.Add(new SqlParameter("@Email", user.Email));
+            command.Parameters.Add(new SqlParameter("@Role", user.Role));
+            command.Parameters.Add(new SqlParameter("@Password", user.Password));
+
+            command.ExecuteNonQuery();
+
+            CloseConnection();
+        }
+
         private static UserDto ExtractUserDto(SqlDataReader reader, bool includePassword)
         {
             string? password = null;

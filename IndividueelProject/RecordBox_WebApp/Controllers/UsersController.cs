@@ -62,13 +62,22 @@ namespace RecordBox_WebApp.Controllers
             }
             else
             {
-                //TODO: Update user role
-                _notificationHandler.ShowSuccessToast("Role updated");
+                User? user = _userService.GetById(id);
 
-                if (!string.IsNullOrEmpty(model.returnUrl))
+                if (user == null)
                 {
-                    actionResult = Redirect(model.returnUrl);
+                    _notificationHandler.ShowErrorToast("User not found");
                 }
+                else
+                {
+                    _userService.UpdateRole(user, (Role)model.SelectedRole!);
+                    _notificationHandler.ShowSuccessToast("Role updated");
+                }
+            }
+
+            if (!string.IsNullOrEmpty(model.ReturnUrl))
+            {
+                actionResult = Redirect(model.ReturnUrl);
             }
 
             return actionResult;

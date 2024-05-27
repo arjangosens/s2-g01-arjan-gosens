@@ -90,5 +90,16 @@ namespace RecordBox_Application.Services
 
             return user;
         }
+
+        public void UpdateRole(User user, Role role)
+        {
+            UpdateUserDto updateUserDto = new()
+            {
+                UserId = user.UserId,
+                Role = role
+            };
+
+            _userDal.Update(updateUserDto);
+        }
     }
 }

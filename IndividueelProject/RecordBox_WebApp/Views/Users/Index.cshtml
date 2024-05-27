@@ -1,5 +1,7 @@
-﻿@model UserOverviewVM
+﻿@using Microsoft.AspNetCore.Http.Extensions
+@model UserOverviewVM
 @{
+    string currentUrl = Context.Request.GetEncodedUrl();
     ViewData["Title"] = "Users";
 }
 
@@ -41,8 +43,7 @@
                             <td>
                                 @if (user.UserId != Model.LoggedInUser?.UserId)
                                 {
-                                    @*TODO: Add return URL*@
-                                    await Html.RenderPartialAsync("_ModifyRole", new ModifyRoleVM { User = user, SelectedRole = user.Role });
+                                    await Html.RenderPartialAsync("_ModifyRole", new ModifyRoleVM { User = user, SelectedRole = user.Role, ReturnUrl = currentUrl });
                                 }
                             </td>
                         </tr>

@@ -10,6 +10,6 @@ namespace RecordBox_WebApp.ViewModels
         public Role? SelectedRole { get; init; }
 
         public UserItemVM? User { get; init; }
-        public string? returnUrl { get; init; }
+        public string? ReturnUrl { get; init; }
     }
 }

@@ -16,6 +16,7 @@
             </div>
             <form asp-action="ModifyRole" asp-controller="Users" asp-route-id="@Model.User.UserId" method="post">
                 <input asp-for="User" type="hidden" />
+                <input asp-for="ReturnUrl" type="hidden" />
 
                 <div class="modal-body">
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -23,8 +24,7 @@
 
                     <!--Role-->
                     <div class="mb-3">
-                        <label asp-for="SelectedRole" class="form-label
-                            ">Role</label>
+                        <label asp-for="SelectedRole" class="form-label">Role</label>
                         <select asp-for="SelectedRole" class="form-select" asp-items="Html.GetEnumSelectList<Role>()">
                         </select>
                         <span asp-validation-for="SelectedRole" class="text-danger"></span>
