@@ -30,19 +30,27 @@ namespace RecordBox_WebApp.Controllers
         [AllowAnonymous]
         public IActionResult Index()
         {
-            ArtistOverviewVM artistOverviewVM = new() { 
+            ArtistOverviewVM artistOverviewVM = new()
+            {
                 LoggedInUser = _authHandler.GetLoggedInUserVM()
             };
 
-            List<Artist> artists = _artistService.GetAll();
-            foreach (Artist artist in artists)
+            DataResult<List<Artist>> getAllArtistsResult = _artistService.GetAll();
+            if (getAllArtistsResult.Success)
             {
-                artistOverviewVM.Artists.Add(new ArtistItemVM()
+                List<Artist> artists = getAllArtistsResult.Data!;
+                foreach (Artist artist in artists)
                 {
-                    ArtistId = artist.ArtistId,
-                    Name = artist.Name,
-                    ImageUrl = artist.ImageUrl
-                });
+                    artistOverviewVM.Artists.Add(new ArtistItemVM()
+                    {
+                        ArtistId = artist.ArtistId,
+                        Name = artist.Name,
+                        ImageUrl = artist.ImageUrl
+                    });
+                }
+            } else
+            {
+                _notificationHandler.ShowErrorToast($"Unable to load artists: {getAllArtistsResult.ErrorMessage}");
             }
 
             return View(artistOverviewVM);
@@ -52,10 +60,12 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Details(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            Artist? artist = _artistService.GetById(id);
+            DataResult<Artist?> artistResult = _artistService.GetById(id);
 
-            if (artist != null)
+
+            if (artistResult.Success && artistResult.Data != null)
             {
+                Artist artist = artistResult.Data;
                 ArtistDetailVM artistDetailVM = new()
                 {
                     ArtistId = artist.ArtistId,
@@ -112,10 +122,12 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Edit(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            Artist? artist = _artistService.GetById(id);
+            DataResult<Artist?> artistResult = _artistService.GetById(id);
 
-            if (artist != null)
+
+            if (artistResult.Success && artistResult.Data != null)
             {
+                Artist artist = artistResult.Data;
                 ModifyArtistVM modifyArtistVM = new()
                 {
                     Title = "Modify Artist",
@@ -141,16 +153,31 @@ namespace RecordBox_WebApp.Controllers
                 if (model.ArtistId != null)
                 {
                     Artist artist = new(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
-                    _artistService.Update(artist);
-                    _notificationHandler.ShowSuccessToast("Artist updated");
-                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
+                    Result updateResult = _artistService.Update(artist);
+
+                    if (updateResult.Success)
+                    {
+                        _notificationHandler.ShowSuccessToast("Artist updated");
+                        actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
+                    }
+                    else
+                    {
+                        _notificationHandler.ShowErrorToast($"Unable to update artist: {updateResult.ErrorMessage}");
+                    }
                 }
                 else
                 {
                     Artist artist = new(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
-                    _artistService.Create(artist);
-                    _notificationHandler.ShowSuccessToast("Artist created");
-                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
+                    Result createResult = _artistService.Create(artist);
+                    if (createResult.Success)
+                    {
+                        _notificationHandler.ShowSuccessToast("Artist created");
+                        actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
+                    }
+                    else
+                    {
+                        _notificationHandler.ShowErrorToast($"Unable to create artist: {createResult.ErrorMessage}");
+                    }
                 }
             }
 
@@ -160,11 +187,11 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
+            DataResult<Artist?> getByIdResult = _artistService.GetById(id);
 
-            Artist? artist = _artistService.GetById(id);
-
-            if (artist != null)
+            if (getByIdResult.Success && getByIdResult.Data != null)
             {
+                Artist? artist = getByIdResult.Data;
                 List<Release> releases = _releaseService.GetByArtist(artist.ArtistId, true);
                 foreach (Release release in releases)
                 {

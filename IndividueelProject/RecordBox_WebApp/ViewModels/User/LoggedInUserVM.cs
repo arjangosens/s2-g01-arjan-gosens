@@ -4,10 +4,10 @@ namespace RecordBox_WebApp.ViewModels.User
 {
     public record LoggedInUserVM
     {
-        public Guid UserId { get; init; }
-        public string FirstName { get; init; }
-        public string LastName { get; init; }
-        public string Email { get; init; }
-        public Role Role { get; init; }
+        public required Guid UserId { get; init; }
+        public required string FirstName { get; init; }
+        public required string LastName { get; init; }
+        public required string Email { get; init; }
+        public required Role Role { get; init; }
     }
 }

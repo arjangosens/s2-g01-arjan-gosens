@@ -20,67 +20,129 @@ namespace RecordBox_Application.Services
             _artistDal = artistDal;
         }
 
-        public List<Artist> GetAll()
+        public DataResult<List<Artist>> GetAll()
         {
-            List<ArtistDto> artistsDTOs = _artistDal.GetAll();
+            DataResult<List<Artist>> result;
+            DataResult<List<ArtistDto>> getAllResult = _artistDal.GetAll();
 
-            List<Artist> artists = new List<Artist>();
-            foreach (ArtistDto artistDTO in artistsDTOs)
+            if (getAllResult.Success)
             {
-                artists.Add(ArtistMapper.ToDomain(artistDTO));
-            }
+                List<Artist> artists = [];
+                foreach (ArtistDto artistDTO in getAllResult.Data!)
+                {
+                    artists.Add(ArtistMapper.ToDomain(artistDTO));
+                }
 
-            return artists;
+                result = DataResult<List<Artist>>.SuccessResult(artists);
+            }
+            else
+            {
+                result = DataResult<List<Artist>>.FailureResult(getAllResult.ErrorMessage!);
+            }
+            return result;
         }
 
-        public List<Artist> GetByRelease(Guid releaseId, bool? isMainArtist)
+        public DataResult<List<Artist>> GetByRelease(Guid releaseId, bool? isMainArtist)
         {
-            List<Artist> artists = [];
+            DataResult<List<Artist>> result;
+            DataResult<List<ArtistDto>> getByReleaseResult = _artistDal.GetByRelease(releaseId, isMainArtist);
 
-            List<ArtistDto> artistsDTOs = _artistDal.GetByRelease(releaseId, isMainArtist);
-
-            foreach (ArtistDto artistDTO in artistsDTOs)
+            if (getByReleaseResult.Success)
             {
-                artists.Add(ArtistMapper.ToDomain(artistDTO));
+                List<Artist> artists = [];
+                List<ArtistDto> artistsDTOs = getByReleaseResult.Data!;
+
+                foreach (ArtistDto artistDTO in artistsDTOs)
+                {
+                    artists.Add(ArtistMapper.ToDomain(artistDTO));
+                }
+
+                result = DataResult<List<Artist>>.SuccessResult(artists);
+            }
+            else
+            {
+                result = DataResult<List<Artist>>.FailureResult(getByReleaseResult.ErrorMessage!);
             }
 
-            return artists;
+            return result;
         }
 
-        public Artist? GetById(Guid id)
+        public DataResult<Artist?> GetById(Guid id)
         {
-            ArtistDto? artistDTO = _artistDal.GetById(id);
-            Artist? artist = null;
+            DataResult<Artist?> result;
+            DataResult<ArtistDto?> getByIdResult = _artistDal.GetById(id);
 
-            if (artistDTO != null)
+            if (getByIdResult.Success)
             {
-                artist = ArtistMapper.ToDomain(artistDTO);
+                Artist? artist = ArtistMapper.ToDomain(getByIdResult.Data!);
+                result = DataResult<Artist?>.SuccessResult(artist);
+            }
+            else
+            {
+                result = DataResult<Artist?>.FailureResult(getByIdResult.ErrorMessage!);
             }
 
-            return artist;
+            return result;
         }
 
-        public void Create(Artist artist)
+        public Result Create(Artist artist)
         {
+            Result result;
             ArtistDto artistDTO = ArtistMapper.ToArtistDTO(artist);
-            _artistDal.Create(artistDTO);
+            Result createResult = _artistDal.Create(artistDTO);
+
+            if (createResult.Success)
+            {
+                result = Result.SuccessResult();
+            }
+            else
+            {
+                result = Result.FailureResult(createResult.ErrorMessage!);
+            }
+
+            return result;
         }
 
-        public void Update(Artist artist)
+        public Result Update(Artist artist)
         {
+            Result result;
             ArtistDto artistDTO = ArtistMapper.ToArtistDTO(artist);
-            _artistDal.Update(artistDTO);
+            Result updateResult = _artistDal.Update(artistDTO);
+
+            if (updateResult.Success)
+            {
+                result = Result.SuccessResult();
+            }
+            else
+            {
+                result = Result.FailureResult(updateResult.ErrorMessage!);
+            }
+
+            return result;
         }
 
-        public void Delete(Artist artist)
+        public Result Delete(Artist artist)
         {
+            Result result;
             if (artist.CanBeDeleted())
             {
-                _artistDal.Delete(artist.ArtistId);
-            } else
-            {
-                throw new InvalidOperationException("Artist cannot be deleted");
+                Result deleteResult = _artistDal.Delete(artist.ArtistId);
+
+                if (deleteResult.Success)
+                {
+                    result = Result.SuccessResult();
+                }
+                else
+                {
+                    result = Result.FailureResult(deleteResult.ErrorMessage!);
+                }
             }
+            else
+            {
+                result = Result.FailureResult("Artist cannot be deleted");
+            }
+
+            return result;
         }
     }
 }

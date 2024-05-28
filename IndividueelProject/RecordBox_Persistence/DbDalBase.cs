@@ -1,4 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
+using RecordBox_Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,5 +60,19 @@ namespace RecordBox_Persistence
             connection.Dispose();
         }
 
+        protected static DataResult<List<T>> GetListDataResult<T>(List<T> items)
+        {
+            DataResult<List<T>> result;
+            if (items.Count > 0)
+            {
+                result = DataResult<List<T>>.SuccessResult(items);
+            }
+            else
+            {
+                result = DataResult<List<T>>.FailureResult("No items found");
+            }
+
+            return result;
+        }
     }
 }

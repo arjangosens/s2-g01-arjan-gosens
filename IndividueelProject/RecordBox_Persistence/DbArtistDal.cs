@@ -2,6 +2,7 @@
 using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Domain;
+using RecordBox_Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -14,136 +15,214 @@ namespace RecordBox_Persistence
 {
     public class DbArtistDal : DbDalBase, IArtistDal
     {
-        public void Create(ArtistDto artist)
+        public Result Create(ArtistDto artist)
         {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("Artist_Create", connection)
+            Result result;
+            try
             {
-                CommandType = CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@ArtistId", artist.ArtistId));
-            command.Parameters.Add(new SqlParameter("@Name", artist.Name));
-            command.Parameters.Add(new SqlParameter("@Description", artist.Description));
-            command.Parameters.Add(new SqlParameter("@ImageUrl", artist.ImageUrl));
-
-            command.ExecuteNonQuery();
-
-            CloseConnection();
-        }
-
-        public void Delete(Guid id)
-        {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("Artist_Delete", connection)
-            {
-                CommandType = CommandType.StoredProcedure
-            };
-
-            command.Parameters.Add(new SqlParameter("@ArtistId", id));
-
-            command.ExecuteNonQuery();
-
-            CloseConnection();
-        }
-
-        public List<ArtistDto> GetAll()
-        {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("Artist_GetAll", connection)
-            {
-                CommandType = CommandType.StoredProcedure
-            };
-
-            using SqlDataReader reader = command.ExecuteReader();
-            List<ArtistDto> artists = [];
-
-            if (reader.HasRows)
-            {
-                while (reader.Read())
+                SqlCommand command = new SqlCommand("Artist_Create", connection)
                 {
-                    artists.Add(ExtractArtistDto(reader));
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                command.Parameters.Add(new SqlParameter("@ArtistId", artist.ArtistId));
+                command.Parameters.Add(new SqlParameter("@Name", artist.Name));
+                command.Parameters.Add(new SqlParameter("@Description", artist.Description));
+                command.Parameters.Add(new SqlParameter("@ImageUrl", artist.ImageUrl));
+
+                command.ExecuteNonQuery();
+
+                CloseConnection();
+
+                result = Result.SuccessResult();
+            }
+
+            catch (Exception ex)
+            {
+                result = Result.FailureResult(ex.Message);
+            }
+
+            return result;
+        }
+
+        public Result Delete(Guid id)
+        {
+            Result result;
+            try
+            {
+                OpenConnection();
+
+                SqlCommand command = new SqlCommand("Artist_Delete", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                command.Parameters.Add(new SqlParameter("@ArtistId", id));
+
+                command.ExecuteNonQuery();
+
+                CloseConnection();
+
+                result = Result.SuccessResult();
+            }
+
+            catch (Exception ex)
+            {
+                result = Result.FailureResult(ex.Message);
+            }
+
+            return result;
+        }
+
+        public DataResult<List<ArtistDto>> GetAll()
+        {
+            DataResult<List<ArtistDto>> result;
+            try
+            {
+                OpenConnection();
+
+                SqlCommand command = new SqlCommand("Artist_GetAll", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                using SqlDataReader reader = command.ExecuteReader();
+                List<ArtistDto> artists = [];
+
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        artists.Add(ExtractArtistDto(reader));
+                    }
+                }
+
+                CloseConnection();
+
+                result = GetListDataResult(artists);
+            }
+
+            catch (Exception ex)
+            {
+                result = DataResult<List<ArtistDto>>.FailureResult(ex.Message);
+            }
+
+            return result;
+        }
+
+        public DataResult<ArtistDto?> GetById(Guid id)
+        {
+            DataResult<ArtistDto?> result;
+            try
+            {
+                OpenConnection();
+
+                SqlCommand command = new SqlCommand("Artist_GetById", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                command.Parameters.Add(new SqlParameter("@ArtistId", id));
+
+                using SqlDataReader reader = command.ExecuteReader();
+                ArtistDto? artistDTO = null;
+
+                if (reader.HasRows)
+                {
+                    reader.Read();
+                    artistDTO = ExtractArtistDto(reader);
+                }
+
+                CloseConnection();
+
+                if (artistDTO != null)
+                {
+                    result = DataResult<ArtistDto?>.SuccessResult(artistDTO);
+                }
+                else
+                {
+                    result = DataResult<ArtistDto?>.FailureResult("Artist not found");
                 }
             }
 
-            CloseConnection();
-
-            return artists;
-        }
-
-        public ArtistDto? GetById(Guid id)
-        {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("Artist_GetById", connection)
+            catch (Exception ex)
             {
-                CommandType = CommandType.StoredProcedure
-            };
-
-            command.Parameters.Add(new SqlParameter("@ArtistId", id));
-
-            using SqlDataReader reader = command.ExecuteReader();
-            ArtistDto? artistDTO = null;
-
-            if (reader.HasRows)
-            {
-                reader.Read();
-                artistDTO = ExtractArtistDto(reader);
+                result = DataResult<ArtistDto?>.FailureResult(ex.Message);
             }
 
-            CloseConnection();
-
-            return artistDTO;
+            return result;
         }
 
-        public List<ArtistDto> GetByRelease(Guid releaseId, bool? isMainArtist)
+        public DataResult<List<ArtistDto>> GetByRelease(Guid releaseId, bool? isMainArtist)
         {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("Artist_GetByReleaseId", connection)
+            DataResult<List<ArtistDto>> result;
+            try
             {
-                CommandType = CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@ReleaseId", releaseId));
-            command.Parameters.Add(new SqlParameter("@IsMainArtist", isMainArtist));
-
-            using SqlDataReader reader = command.ExecuteReader();
-            List<ArtistDto> artists = new List<ArtistDto>();
-
-            if (reader.HasRows)
-            {
-                while (reader.Read())
+                SqlCommand command = new SqlCommand("Artist_GetByReleaseId", connection)
                 {
-                    artists.Add(ExtractArtistDto(reader));
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                command.Parameters.Add(new SqlParameter("@ReleaseId", releaseId));
+                command.Parameters.Add(new SqlParameter("@IsMainArtist", isMainArtist));
+
+                using SqlDataReader reader = command.ExecuteReader();
+                List<ArtistDto> artists = new List<ArtistDto>();
+
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        artists.Add(ExtractArtistDto(reader));
+                    }
                 }
+
+                CloseConnection();
+
+                result = GetListDataResult(artists);
+
+            } catch (Exception ex)
+            {
+                result = DataResult<List<ArtistDto>>.FailureResult(ex.Message);
             }
 
-            CloseConnection();
-
-            return artists;
+            return result;
         }
 
-        public void Update(ArtistDto artist)
+        public Result Update(ArtistDto artist)
         {
-            OpenConnection();
+            Result result;
 
-            SqlCommand command = new SqlCommand("Artist_Update", connection)
+            try
             {
-                CommandType = CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@ArtistId", artist.ArtistId));
-            command.Parameters.Add(new SqlParameter("@Name", artist.Name));
-            command.Parameters.Add(new SqlParameter("@Description", artist.Description));
-            command.Parameters.Add(new SqlParameter("@ImageUrl", artist.ImageUrl));
+                SqlCommand command = new SqlCommand("Artist_Update", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
 
-            command.ExecuteNonQuery();
+                command.Parameters.Add(new SqlParameter("@ArtistId", artist.ArtistId));
+                command.Parameters.Add(new SqlParameter("@Name", artist.Name));
+                command.Parameters.Add(new SqlParameter("@Description", artist.Description));
+                command.Parameters.Add(new SqlParameter("@ImageUrl", artist.ImageUrl));
 
-            CloseConnection();
+                command.ExecuteNonQuery();
+
+                CloseConnection();
+
+                result = Result.SuccessResult();
+
+            } catch (Exception ex)
+            {
+                   result = Result.FailureResult(ex.Message);
+            }
+
+            return result;
         }
 
         private static ArtistDto ExtractArtistDto(SqlDataReader reader)

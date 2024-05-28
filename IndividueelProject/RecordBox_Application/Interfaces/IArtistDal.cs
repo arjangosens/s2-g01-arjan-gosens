@@ -1,14 +1,15 @@
-﻿using RecordBox_Application.DataTransferObjects.Artist;
+﻿using RecordBox_Domain.Entities;
+using RecordBox_Application.DataTransferObjects.Artist;
 
 namespace RecordBox_Application.Interfaces
 {
     public interface IArtistDal
     {
-        List<ArtistDto> GetAll();
-        List<ArtistDto> GetByRelease(Guid releaseId, bool? isMainArtist);
-        ArtistDto? GetById(Guid id);
-        void Create(ArtistDto artist);
-        void Update(ArtistDto artist);
-        void Delete(Guid id);
+        DataResult<List<ArtistDto>> GetAll();
+        DataResult<List<ArtistDto>> GetByRelease(Guid releaseId, bool? isMainArtist);
+        DataResult<ArtistDto?> GetById(Guid id);
+        Result Create(ArtistDto artist);
+        Result Update(ArtistDto artist);
+        Result Delete(Guid id);
     }
 }

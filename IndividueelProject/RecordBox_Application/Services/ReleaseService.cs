@@ -82,7 +82,8 @@ namespace RecordBox_Application.Services
 
         public void AddArtist(Guid releaseId, Guid artistId, bool isMainArtist)
         {
-            List<ArtistDto> artists = _artistDal.GetByRelease(releaseId, null);
+            DataResult<List<ArtistDto>> getArtistsByReleaseResult = _artistDal.GetByRelease(releaseId, null);
+            List<ArtistDto> artists = getArtistsByReleaseResult.Data!;
 
             if (artists.Exists(a => a.ArtistId == artistId))
             {
