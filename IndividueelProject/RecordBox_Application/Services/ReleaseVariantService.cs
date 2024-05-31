@@ -46,10 +46,11 @@ namespace RecordBox_Application.Services
 
             if (releaseVariantDTO != null)
             {
-                ReleaseDto? releaseDto = _releaseDal.GetById(releaseVariantDTO.ReleaseId);
-                if (releaseDto != null)
+                DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(releaseVariantDTO.ReleaseId);
+
+                if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
                 {
-                    Release? release = ReleaseMapper.ToDomain(releaseDto);
+                    Release? release = ReleaseMapper.ToDomain(getReleaseByIdResult.Data);
                     List<ReleaseVariantImage>? images = null;
 
                     if (includeImages)
@@ -81,11 +82,11 @@ namespace RecordBox_Application.Services
 
             foreach (ReleaseVariantCollectionItemDto dto in releaseVariantDTOs)
             {
-                ReleaseDto? releaseDto = _releaseDal.GetById(dto.ReleaseId);
+                DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(dto.ReleaseId);
 
-                if (releaseDto != null)
+                if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
                 {
-                    Release release = ReleaseMapper.ToDomain(releaseDto);
+                    Release release = ReleaseMapper.ToDomain(getReleaseByIdResult.Data);
                     ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
                     releaseVariants.Add(ReleaseVariantMapper.ToDomain(dto, release, thumbnail));
                 }

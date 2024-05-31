@@ -20,7 +20,6 @@ namespace RecordBox_WebApp.Controllers
         private readonly NotificationHandler _notificationHandler;
         private readonly AuthHandler _authHandler;
 
-
         public ReleasesController(IReleaseDal releaseDal, IArtistDal artistDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal, IUserDal userDal)
         {
             _releaseService = new ReleaseService(releaseDal, artistDal);
@@ -35,10 +34,11 @@ namespace RecordBox_WebApp.Controllers
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             User? loggedInUser = _authHandler.GetLoggedInUser();
-            Release? release = _releaseService.GetById(id);
+            DataResult<Release?> getReleaseResult = _releaseService.GetById(id);
 
-            if (release != null)
+            if (getReleaseResult.Success && getReleaseResult.Data != null)
             {
+                Release release = getReleaseResult.Data;
                 ReleaseDetailVM releaseDetailVM = new()
                 {
                     ReleaseId = release.ReleaseId,
@@ -122,6 +122,10 @@ namespace RecordBox_WebApp.Controllers
 
                 actionResult = View(releaseDetailVM);
             }
+            else
+            {
+                _notificationHandler.ShowErrorToast($"Unable to load release: {getReleaseResult.ErrorMessage}");
+            }
 
             return actionResult;
         }
@@ -150,10 +154,11 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Edit(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            Release? release = _releaseService.GetById(id);
+            DataResult<Release?> releaseResult = _releaseService.GetById(id);
 
-            if (release != null)
+            if (releaseResult.Success && releaseResult.Data != null)
             {
+                Release release = releaseResult.Data;
                 ModifyReleaseVM modifyReleaseVM = new()
                 {
                     Title = "Modify Release",
@@ -241,9 +246,8 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult AddArtist(Guid id)
         {
             IActionResult actionResult = NotFound();
-
-            Release? release = _releaseService.GetById(id);
-            if (release != null)
+            DataResult<Release?> releaseResult = _releaseService.GetById(id);
+            if (releaseResult.Success && releaseResult.Data != null)
             {
                 DataResult<List<Artist>> existingArtistsDataResult = _artistService.GetByRelease(id, null);
                 DataResult<List<Artist>> allArtistsDataResult = _artistService.GetAll();
@@ -300,7 +304,7 @@ namespace RecordBox_WebApp.Controllers
                 ReleaseArtistVM releaseArtistVM = new()
                 {
                     ReleaseId = id,
-                    ReleaseName = release.Name,
+                    ReleaseName = releaseResult.Data.Name,
                     ExistingArtists = existingArtistItemVMs,
                     AvailableArtists = availableArtistItemVMs,
                     IsMainArtist = false
@@ -331,12 +335,12 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult RemoveArtist(Guid id, Guid artistId)
         {
             IActionResult actionResult = BadRequest();
-
-            Release? release = _releaseService.GetById(id);
+            DataResult<Release?> releaseResult = _releaseService.GetById(id);
             Artist? artistToRemove = null;
 
-            if (release != null)
+            if (releaseResult.Success && releaseResult.Data != null)
             {
+                Release release = releaseResult.Data;
                 DataResult<List<Artist>> getMainArtistsResult = _artistService.GetByRelease(release.ReleaseId, true);
 
                 if (getMainArtistsResult.Success)

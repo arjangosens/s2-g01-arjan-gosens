@@ -37,10 +37,11 @@ namespace RecordBox_WebApp.Controllers
 
             if (releaseVariant != null)
             {
-                Release? release = _releaseService.GetById(releaseVariant.Release.ReleaseId);
+                DataResult<Release?> getReleaseByIdResult = _releaseService.GetById(releaseVariant.Release.ReleaseId);
 
-                if (release != null)
+                if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
                 {
+                    Release release = getReleaseByIdResult.Data;
                     ReleaseItemVM releaseVM = new()
                     {
                         ReleaseId = release.ReleaseId,
@@ -73,7 +74,8 @@ namespace RecordBox_WebApp.Controllers
                     }
 
                     bool? isInUserCollection = null;
-                    if (loggedInUser != null) {
+                    if (loggedInUser != null)
+                    {
                         isInUserCollection = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
                     }
 
@@ -106,10 +108,11 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Create(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            Release? release = _releaseService.GetById(id);
+            DataResult<Release?> getReleaseByIdResult = _releaseService.GetById(id);
 
-            if (release != null)
+            if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
             {
+                Release release = getReleaseByIdResult.Data;
                 ModifyReleaseVariantVM modifyReleaseVariantVM = new()
                 {
                     Title = "Create new release variant",
@@ -131,10 +134,11 @@ namespace RecordBox_WebApp.Controllers
 
             if (releaseVariant != null)
             {
-                Release? release = _releaseService.GetById(releaseVariant.Release.ReleaseId);
+                DataResult<Release?> getReleaseByIdResult = _releaseService.GetById(releaseVariant.Release.ReleaseId);
 
-                if (release != null)
+                if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
                 {
+                    Release release = getReleaseByIdResult.Data;
                     ModifyReleaseVariantVM modifyReleaseVariantVM = new()
                     {
                         Title = "Edit release variant",
@@ -178,12 +182,12 @@ namespace RecordBox_WebApp.Controllers
 
             if (ModelState.IsValid)
             {
-                Release? release = _releaseService.GetById((Guid)model.ReleaseId!);
-                if (release != null)
+                DataResult<Release?> releaseResult = _releaseService.GetById((Guid)model.ReleaseId!);
+                if (releaseResult.Success && releaseResult.Data != null)
                 {
                     if (model.ReleaseVariantId == null)
                     {
-                        ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
+                        ReleaseVariant releaseVariant = new(Guid.NewGuid(), releaseResult.Data, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
                         {
                             Barcode = model.Barcode,
                             Notes = model.Notes,
@@ -198,7 +202,7 @@ namespace RecordBox_WebApp.Controllers
                     }
                     else
                     {
-                        ReleaseVariant releaseVariant = new((Guid)model.ReleaseVariantId, release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
+                        ReleaseVariant releaseVariant = new((Guid)model.ReleaseVariantId, releaseResult.Data, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
                         {
                             Barcode = model.Barcode,
                             Notes = model.Notes,
