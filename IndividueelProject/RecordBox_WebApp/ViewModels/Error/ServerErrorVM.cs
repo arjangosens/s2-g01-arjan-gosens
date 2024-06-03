@@ -2,6 +2,6 @@
 {
     public record ServerErrorVM
     {
-        public string Message { get; init; }
+        public required string Message { get; init; }
     }
 }

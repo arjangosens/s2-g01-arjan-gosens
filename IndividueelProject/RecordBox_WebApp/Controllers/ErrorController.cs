@@ -16,14 +16,29 @@ namespace RecordBox_WebApp.Controllers
             return View();
         }
 
+        public IActionResult BadRequestError()
+        {
+            return View();
+        }
+
         public IActionResult ServerError(string? message)
         {
-            ServerErrorVM serverErrorVM = new()
+            IActionResult actionResult;
+            if (!ModelState.IsValid)
             {
-                Message = message ?? ErrorMessage.GenericError
-            };
+                actionResult = BadRequestError();
+            }
+            else
+            {
+                ServerErrorVM serverErrorVM = new()
+                {
+                    Message = message ?? ErrorMessage.GenericError
+                };
 
-            return View(serverErrorVM);
+                actionResult = View(serverErrorVM);
+            }
+
+            return actionResult;
         }
     }
 }

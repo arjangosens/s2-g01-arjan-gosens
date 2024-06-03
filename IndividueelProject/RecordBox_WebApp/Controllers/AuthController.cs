@@ -67,17 +67,24 @@ namespace RecordBox_WebApp.Controllers
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
-            LoginUserVM loginUserVM = new()
-            {
-                ReturnUrl = returnUrl
-            };
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            if (returnUrl != null)
+            if (ModelState.IsValid)
             {
-                _notificationHandler.ShowInfoToast("You must be logged in to do this");
+                LoginUserVM loginUserVM = new()
+                {
+                    ReturnUrl = returnUrl
+                };
+
+                if (returnUrl != null)
+                {
+                    _notificationHandler.ShowInfoToast("You must be logged in to do this");
+                }
+
+                actionResult = View(loginUserVM);
             }
 
-            return View(loginUserVM);
+            return actionResult;
         }
 
         [HttpPost]

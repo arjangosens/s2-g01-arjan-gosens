@@ -6,7 +6,6 @@ using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.User;
-using System.Security.Claims;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -83,11 +82,23 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Add(Guid id)
         {
-            IActionResult actionResult = Unauthorized();
+            IActionResult actionResult;
             User? loggedInUser = _authHandler.GetLoggedInUser();
             DataResult<ReleaseVariant?> releaseVariantResult = _releaseVariantService.GetById(id);
 
-            if (loggedInUser != null && releaseVariantResult.Success && releaseVariantResult.Data != null)
+            if (!ModelState.IsValid)
+            {
+                actionResult = RedirectToAction("BadRequestError", "Error");
+            }
+            else if (loggedInUser == null)
+            {
+                actionResult = RedirectToAction("ServerError", "Error", new { message = ErrorMessage.NoLoggedInUser });
+            }
+            else if (!releaseVariantResult.Success || releaseVariantResult.Data == null)
+            {
+                actionResult = RedirectToAction("PageNotFound", "Error");
+            }
+            else
             {
                 ReleaseVariant releaseVariant = releaseVariantResult.Data;
                 DataResult<bool> checkIfInCollectionResult = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
@@ -104,8 +115,8 @@ namespace RecordBox_WebApp.Controllers
                 {
                     _notificationHandler.ShowErrorToast("Release variant is already in your collection");
                 }
-                actionResult = RedirectToAction("Details", "ReleaseVariants", new { id });
 
+                actionResult = RedirectToAction("Details", "ReleaseVariants", new { id });
             }
 
             return actionResult;
@@ -117,7 +128,11 @@ namespace RecordBox_WebApp.Controllers
             User? loggedInUser = _authHandler.GetLoggedInUser();
             DataResult<ReleaseVariant?> releaseVariantResult = _releaseVariantService.GetById(id);
 
-            if (loggedInUser == null)
+            if (!ModelState.IsValid)
+            {
+                actionResult = RedirectToAction("BadRequestError", "Error");
+            }
+            else if (loggedInUser == null)
             {
                 actionResult = RedirectToAction("ServerError", "Error", new { message = ErrorMessage.NoLoggedInUser });
             }
@@ -148,7 +163,8 @@ namespace RecordBox_WebApp.Controllers
                     if (removedResult.Success)
                     {
                         _notificationHandler.ShowSuccessToast("Release variant has been removed to your collection");
-                    } else
+                    }
+                    else
                     {
                         _notificationHandler.ShowErrorToast(removedResult.ErrorMessage ?? ErrorMessage.GenericError);
                     }

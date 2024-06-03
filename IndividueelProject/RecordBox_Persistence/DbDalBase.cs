@@ -74,7 +74,7 @@ namespace RecordBox_Persistence
         protected static DataResult<T> GetDataResult<T>(T item)
         {
             DataResult<T> result;
-            if (item != null)
+            if (!object.Equals(item, default(T)))
             {
                 result = DataResult<T>.SuccessResult(item);
             }
