@@ -1,12 +1,6 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace RecordBox_Persistence
 {
     public abstract class DbDalBase : IDisposable
@@ -16,7 +10,8 @@ namespace RecordBox_Persistence
 
         protected DbDalBase()
         {
-            string? connectionString = Environment.GetEnvironmentVariable("RECORDBOX_DB");
+            string? connectionString = Environment.GetEnvironmentVariable("RECORDBOX_DB") ?? "Password = 8zb6MbejAcQku3; Persist Security Info = True; User ID = dbi535145_recordbox; Initial Catalog = dbi535145_recordbox; Data Source = mssqlstud.fhict.local; TrustServerCertificate = True";
+            
             if (!string.IsNullOrEmpty(connectionString))
             {
                 _connectionString = connectionString;
