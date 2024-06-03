@@ -137,14 +137,7 @@ namespace RecordBox_Persistence
 
                 CloseConnection();
 
-                if (artistDTO != null)
-                {
-                    result = DataResult<ArtistDto?>.SuccessResult(artistDTO);
-                }
-                else
-                {
-                    result = DataResult<ArtistDto?>.FailureResult("Artist not found");
-                }
+                result = GetDataResult(artistDTO);
             }
 
             catch (Exception ex)

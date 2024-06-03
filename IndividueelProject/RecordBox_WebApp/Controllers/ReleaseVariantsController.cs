@@ -33,10 +33,11 @@ namespace RecordBox_WebApp.Controllers
         {
             User? loggedInUser = _authHandler.GetLoggedInUser();
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id, includeImages: true);
+            DataResult<ReleaseVariant?> releaseVariantResult = _releaseVariantService.GetById(id, includeImages: true);
 
-            if (releaseVariant != null)
+            if (releaseVariantResult.Success && releaseVariantResult.Data != null)
             {
+                ReleaseVariant releaseVariant = releaseVariantResult.Data;
                 DataResult<Release?> getReleaseByIdResult = _releaseService.GetById(releaseVariant.Release.ReleaseId);
 
                 if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
@@ -76,7 +77,11 @@ namespace RecordBox_WebApp.Controllers
                     bool? isInUserCollection = null;
                     if (loggedInUser != null)
                     {
-                        isInUserCollection = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
+                        DataResult<bool> isInCollectionResult = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
+                        if (isInCollectionResult.Success)
+                        {
+                            isInUserCollection = isInCollectionResult.Data;
+                        }
                     }
 
                     ReleaseVariantDetailVM releaseVariantDetailVM = new()
@@ -99,6 +104,10 @@ namespace RecordBox_WebApp.Controllers
 
                     actionResult = View(releaseVariantDetailVM);
                 }
+            }
+            else if (releaseVariantResult.ErrorMessage != ErrorMessage.NotFound)
+            {
+                _notificationHandler.ShowErrorToast(releaseVariantResult.ErrorMessage ?? ErrorMessage.GenericError);
             }
 
             return actionResult;
@@ -130,10 +139,12 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Edit(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+            DataResult<ReleaseVariant?> getVariantByIdResult = _releaseVariantService.GetById(id);
 
-            if (releaseVariant != null)
+
+            if (getVariantByIdResult.Success && getVariantByIdResult.Data != null)
             {
+                ReleaseVariant releaseVariant = getVariantByIdResult.Data;
                 DataResult<Release?> getReleaseByIdResult = _releaseService.GetById(releaseVariant.Release.ReleaseId);
 
                 if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
@@ -228,13 +239,14 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+            DataResult<ReleaseVariant?> getVariantByIdResult = _releaseVariantService.GetById(id);
 
-            if (releaseVariant != null)
+
+            if (getVariantByIdResult.Success && getVariantByIdResult.Data != null)
             {
-                _releaseVariantService.Delete(releaseVariant.ReleaseVariantId);
+                _releaseVariantService.Delete(getVariantByIdResult.Data.ReleaseVariantId);
                 _notificationHandler.ShowSuccessToast("Release variant deleted");
-                actionResult = RedirectToAction("Details", "Releases", new { id = releaseVariant.Release.ReleaseId });
+                actionResult = RedirectToAction("Details", "Releases", new { id = getVariantByIdResult.Data.Release.ReleaseId });
             }
 
             return actionResult;

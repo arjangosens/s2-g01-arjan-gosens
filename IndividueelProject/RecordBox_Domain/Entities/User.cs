@@ -40,24 +40,27 @@ namespace RecordBox_Domain.Entities
             _collectedVariants = [];
         }
 
-        public void AddToCollection(ReleaseVariant releaseVariant)
+        public Result AddToCollection(ReleaseVariant releaseVariant)
         {
+            Result result = Result.FailureResult("Release variant already exists in collected variants");
             if (!_collectedVariants.Contains(releaseVariant))
             {
                 _collectedVariants.Add(releaseVariant);
+                result = Result.SuccessResult();
             }
-            else
-            {
-                throw new InvalidOperationException("Release variant already exists in collected variants");
-            }
+
+            return result;
         }
 
-        public void RemoveFromCollection(ReleaseVariant releaseVariant)
+        public Result RemoveFromCollection(ReleaseVariant releaseVariant)
         {
+            Result result = Result.SuccessResult();
             if (!_collectedVariants.Remove(releaseVariant))
             {
-                throw new KeyNotFoundException("Release variant not found in collected variants");
+                result = Result.FailureResult("Release variant not found in collected variants");
             }
+
+            return result;
         }
 
         public override bool Equals(object? obj)

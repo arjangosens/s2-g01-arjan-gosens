@@ -25,28 +25,38 @@ namespace RecordBox_Application.Services
             _releaseVariantImageDal = rvImageDal;
         }
 
-        public List<ReleaseVariant> GetByRelease(Release release)
+        public DataResult<List<ReleaseVariant>> GetByRelease(Release release)
         {
+            DataResult<List<ReleaseVariant>> result;
             List<ReleaseVariant> releaseVariants = [];
-            List<ReleaseVariantCollectionItemDto> releaseVariantDTOs = _releaseVariantDal.GetByRelease(release.ReleaseId);
+            DataResult<List<ReleaseVariantCollectionItemDto>> getReleaseVariantsResult = _releaseVariantDal.GetByRelease(release.ReleaseId);
 
-            foreach (ReleaseVariantCollectionItemDto dto in releaseVariantDTOs)
+            if (getReleaseVariantsResult.Success && getReleaseVariantsResult.Data != null)
             {
-                ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
-                releaseVariants.Add(ReleaseVariantMapper.ToDomain(dto, release, thumbnail));
+                foreach (ReleaseVariantCollectionItemDto dto in getReleaseVariantsResult.Data)
+                {
+                    ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
+                    releaseVariants.Add(ReleaseVariantMapper.ToDomain(dto, release, thumbnail));
+                }
+                result = DataResult<List<ReleaseVariant>>.SuccessResult(releaseVariants);
+            }
+            else
+            {
+                result = DataResult<List<ReleaseVariant>>.FailureResult(getReleaseVariantsResult.ErrorMessage ?? "Something went wrong");
             }
 
-            return releaseVariants;
+            return result;
         }
 
-        public ReleaseVariant? GetById(Guid id, bool includeImages = false)
+        public DataResult<ReleaseVariant?> GetById(Guid id, bool includeImages = false)
         {
-            ReleaseVariant? releaseVariant = null;
-            ReleaseVariantDto? releaseVariantDTO = _releaseVariantDal.GetById(id);
+            DataResult<ReleaseVariant?> result;
+            DataResult<ReleaseVariantDto?> getReleaseVariantResult = _releaseVariantDal.GetById(id);
 
-            if (releaseVariantDTO != null)
+            if (getReleaseVariantResult.Success && getReleaseVariantResult.Data != null)
             {
-                DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(releaseVariantDTO.ReleaseId);
+                ReleaseVariantDto releaseVariantDto = getReleaseVariantResult.Data;
+                DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(releaseVariantDto.ReleaseId);
 
                 if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
                 {
@@ -56,115 +66,175 @@ namespace RecordBox_Application.Services
                     if (includeImages)
                     {
                         images = [];
-                        List<ReleaseVariantImageInfoDto> imageDtos = _releaseVariantImageDal.GetByReleaseVariantId(id);
+                        DataResult<List<ReleaseVariantImageInfoDto>> imageDtos = _releaseVariantImageDal.GetByReleaseVariantId(id);
 
-                        foreach (ReleaseVariantImageInfoDto imageDto in imageDtos)
+                        if (imageDtos.Success && imageDtos.Data != null)
                         {
-                            images.Add(ReleaseVariantImageMapper.ToDomain(imageDto));
+                            foreach (ReleaseVariantImageInfoDto imageDto in imageDtos.Data)
+                            {
+                                images.Add(ReleaseVariantImageMapper.ToDomain(imageDto));
+                            }
                         }
                     }
 
-                    releaseVariant = ReleaseVariantMapper.ToDomain(releaseVariantDTO, release, images);
+                    try
+                    {
+                        ReleaseVariant releaseVariant = ReleaseVariantMapper.ToDomain(releaseVariantDto, release, images);
+                        result = DataResult<ReleaseVariant?>.SuccessResult(releaseVariant);
+                    }
+                    catch (ArgumentException e)
+                    {
+                        result = DataResult<ReleaseVariant?>.FailureResult(e.Message);
+                    }
                 }
                 else
                 {
-                    throw new ArgumentException("Release not found for ReleaseVariant");
+                    result = DataResult<ReleaseVariant?>.FailureResult("Release not found for ReleaseVariant");
                 }
             }
+            else
+            {
+                result = DataResult<ReleaseVariant?>.FailureResult(getReleaseVariantResult.ErrorMessage ?? "Something went wrong");
+            }
 
-            return releaseVariant;
+            return result;
         }
 
-        public List<ReleaseVariant> GetByUser(Guid userId)
+        public DataResult<List<ReleaseVariant>> GetByUser(Guid userId)
         {
-            List<ReleaseVariant> releaseVariants = [];
-            List<ReleaseVariantCollectionItemDto> releaseVariantDTOs = _releaseVariantDal.GetByUser(userId);
+            DataResult<List<ReleaseVariant>> result;
+            DataResult<List<ReleaseVariantCollectionItemDto>> releaseVariantDTOs = _releaseVariantDal.GetByUser(userId);
 
-            foreach (ReleaseVariantCollectionItemDto dto in releaseVariantDTOs)
+            if (releaseVariantDTOs.Success && releaseVariantDTOs.Data != null)
             {
-                DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(dto.ReleaseId);
+                List<ReleaseVariant> releaseVariants = [];
+                bool isReleaseNotFound = false;
 
-                if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
+                foreach (ReleaseVariantCollectionItemDto dto in releaseVariantDTOs.Data)
                 {
-                    Release release = ReleaseMapper.ToDomain(getReleaseByIdResult.Data);
-                    ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
-                    releaseVariants.Add(ReleaseVariantMapper.ToDomain(dto, release, thumbnail));
+                    DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(dto.ReleaseId);
+
+                    if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
+                    {
+                        Release release = ReleaseMapper.ToDomain(getReleaseByIdResult.Data);
+                        ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
+                        releaseVariants.Add(ReleaseVariantMapper.ToDomain(dto, release, thumbnail));
+                    }
+                    else
+                    {
+                        isReleaseNotFound = true;
+                        break;
+                    }
+                }
+
+                if (!isReleaseNotFound)
+                {
+                    result = DataResult<List<ReleaseVariant>>.SuccessResult(releaseVariants);
                 }
                 else
                 {
-                    throw new ArgumentException("Release not found for ReleaseVariant");
+                    result = DataResult<List<ReleaseVariant>>.FailureResult("Release not found for ReleaseVariant");
                 }
             }
+            else
+            {
+                result = DataResult<List<ReleaseVariant>>.FailureResult(releaseVariantDTOs.ErrorMessage ?? "Something went wrong");
+            }
 
-            return releaseVariants;
+            return result;
         }
 
-        public void Create(ReleaseVariant releaseVariant)
+        public Result Create(ReleaseVariant releaseVariant)
         {
-            _releaseVariantDal.Create(ReleaseVariantMapper.ToReleaseVariantDto(releaseVariant));
+            return _releaseVariantDal.Create(ReleaseVariantMapper.ToReleaseVariantDto(releaseVariant));
         }
 
-        public void Update(ReleaseVariant releaseVariant)
+        public Result Update(ReleaseVariant releaseVariant)
         {
-            _releaseVariantDal.Update(ReleaseVariantMapper.ToReleaseVariantDto(releaseVariant));
+            return _releaseVariantDal.Update(ReleaseVariantMapper.ToReleaseVariantDto(releaseVariant));
         }
 
-        public void Delete(Guid id)
+        public Result Delete(Guid id)
         {
-            _releaseVariantDal.Delete(id);
+            return _releaseVariantDal.Delete(id);
         }
 
-        public void AddImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
+        public Result AddImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
         {
+            Result result;
             if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
             {
-                throw new ArgumentException("Image does not belong to ReleaseVariant");
+                result = Result.FailureResult("Image does not belong to ReleaseVariant");
             }
             else if (image.Data == null)
             {
-                throw new ArgumentException("Image data cannot be null");
+                result = Result.FailureResult("Image data cannot be null");
+            }
+            else
+            {
+                result = _releaseVariantImageDal.Create(ReleaseVariantImageMapper.ToCreationDto(image));
             }
 
-            _releaseVariantImageDal.Create(ReleaseVariantImageMapper.ToCreationDto(image));
+            return result;
         }
 
-        public void RemoveImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
+        public Result RemoveImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
         {
+            Result result;
             if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
             {
-                throw new ArgumentException("Image does not belong to ReleaseVariant");
+                result = Result.FailureResult("Image does not belong to ReleaseVariant");
+            }
+            else
+            {
+                result = _releaseVariantImageDal.Delete(image.RvImageId);
             }
 
-            _releaseVariantImageDal.Delete(image.RvImageId);
+            return result;
         }
 
-        public void UpdateImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
+        public Result UpdateImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
         {
+            Result result;
             if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
             {
-                throw new ArgumentException("Image does not belong to ReleaseVariant");
+                result = Result.FailureResult("Image does not belong to ReleaseVariant");
             }
             else if (image.Data == null)
             {
-                throw new ArgumentException("Image data cannot be null");
+                result = Result.FailureResult("Image data cannot be null");
+            }
+            else
+            {
+                result = _releaseVariantImageDal.Update(ReleaseVariantImageMapper.ToUpdateDto(image));
             }
 
-            _releaseVariantImageDal.Update(ReleaseVariantImageMapper.ToUpdateDto(image));
+            return result;
         }
 
-        public void AddToCollection(User user, ReleaseVariant releaseVariant)
+        public Result AddToCollection(User user, ReleaseVariant releaseVariant)
         {
-            user.AddToCollection(releaseVariant);
-            _releaseVariantDal.AddToCollection(user.UserId, releaseVariant.ReleaseVariantId);
+            Result result = user.AddToCollection(releaseVariant);
+            if (result.Success)
+            {
+                result = _releaseVariantDal.AddToCollection(user.UserId, releaseVariant.ReleaseVariantId);
+            }
+
+            return result;
         }
 
-        public void RemoveFromCollection(User user, ReleaseVariant releaseVariant)
+        public Result RemoveFromCollection(User user, ReleaseVariant releaseVariant)
         {
-            user.RemoveFromCollection(releaseVariant);
-            _releaseVariantDal.RemoveFromCollection(user.UserId, releaseVariant.ReleaseVariantId);
+            Result result = user.RemoveFromCollection(releaseVariant);
+            if (result.Success)
+            {
+                result = _releaseVariantDal.RemoveFromCollection(user.UserId, releaseVariant.ReleaseVariantId);
+            }
+
+            return result;
         }
 
-        public bool CheckIfInCollection(User user, ReleaseVariant releaseVariant)
+        public DataResult<bool> CheckIfInCollection(User user, ReleaseVariant releaseVariant)
         {
             return _releaseVariantDal.CheckIfInCollection(user.UserId, releaseVariant.ReleaseVariantId);
         }
@@ -172,11 +242,16 @@ namespace RecordBox_Application.Services
         private ReleaseVariantImage? GetThumbnail(Guid releaseVariantId)
         {
             ReleaseVariantImage? thumbnail = null;
-            ReleaseVariantImageInfoDto? imageDto = _releaseVariantImageDal.GetByReleaseVariantId(releaseVariantId, thumbnailOnly: true).FirstOrDefault();
+            DataResult<List<ReleaseVariantImageInfoDto>> result = _releaseVariantImageDal.GetByReleaseVariantId(releaseVariantId, thumbnailOnly: true);
 
-            if (imageDto != null)
+            if (result.Success && result.Data != null)
             {
-                thumbnail = ReleaseVariantImageMapper.ToDomain(imageDto);
+                ReleaseVariantImageInfoDto? imageDto = result.Data.FirstOrDefault();
+
+                if (imageDto != null)
+                {
+                    thumbnail = ReleaseVariantImageMapper.ToDomain(imageDto);
+                }
             }
 
             return thumbnail;

@@ -38,15 +38,11 @@ namespace RecordBox_Domain.Entities
 
         public Result AddSong(string song)
         {
-            Result result;
+            Result result = Result.FailureResult("Song already exists in release");
             if (!_songs.Contains(song))
             {
                 _songs.Add(song);
                 result = Result.SuccessResult();
-            }
-            else
-            {
-                result = Result.FailureResult("Song already exists in release");
             }
 
             return result;
@@ -65,15 +61,11 @@ namespace RecordBox_Domain.Entities
 
         public Result AddMainArtist(Artist artist)
         {
-            Result result;
+            Result result = Result.FailureResult("Artist already exists in release");
             if (!_mainArtists.Contains(artist) && !_featuredArtists.Contains(artist))
             {
                 _mainArtists.Add(artist);
                 result = Result.SuccessResult();
-            }
-            else
-            {
-                result = Result.FailureResult("Artist already exists in release");
             }
 
             return result;
@@ -81,15 +73,11 @@ namespace RecordBox_Domain.Entities
 
         public Result AddFeaturedArtist(Artist artist)
         {
-            Result result;
+            Result result = Result.FailureResult("Artist already exists in release");
             if (!_mainArtists.Contains(artist) && !_featuredArtists.Contains(artist))
             {
                 _featuredArtists.Add(artist);
                 result = Result.SuccessResult();
-            }
-            else
-            {
-                result = Result.FailureResult("Artist already exists in release");
             }
 
             return result;
@@ -117,20 +105,17 @@ namespace RecordBox_Domain.Entities
         private Result RemoveMainArtist(Artist artist)
         {
             Result result;
-            if (_mainArtists.Count > 1)
+            if (_mainArtists.Count <= 1)
             {
-                if (_mainArtists.Remove(artist))
-                {
-                    result = Result.SuccessResult();
-                }
-                else
-                {
-                    result = Result.FailureResult("Artist not found in release");
-                }
+                result = Result.FailureResult("Release must have at least one main artist");
+            }
+            else if (_mainArtists.Remove(artist))
+            {
+                result = Result.SuccessResult();
             }
             else
             {
-                result = Result.FailureResult("Release must have at least one main artist");
+                result = Result.FailureResult("Artist not found in release");
             }
 
             return result;

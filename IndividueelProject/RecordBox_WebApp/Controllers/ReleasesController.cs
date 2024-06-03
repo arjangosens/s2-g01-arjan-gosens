@@ -66,7 +66,7 @@ namespace RecordBox_WebApp.Controllers
                         });
                     }
                 }
-                else
+                else if (getMainArtistsResult.ErrorMessage != ErrorMessage.NotFound)
                 {
                     _notificationHandler.ShowErrorToast($"Unable to load main artists: {getMainArtistsResult.ErrorMessage}");
                 }
@@ -86,38 +86,51 @@ namespace RecordBox_WebApp.Controllers
                         });
                     }
                 }
-                else
+                else if (getFeaturedArtistsResult.ErrorMessage != ErrorMessage.NotFound)
                 {
-                    if (getFeaturedArtistsResult.ErrorMessage != "No items found")
-                    {
-                        _notificationHandler.ShowErrorToast($"Unable to load featured artists: {getFeaturedArtistsResult.ErrorMessage}");
-                    }
+                    _notificationHandler.ShowErrorToast($"Unable to load featured artists: {getFeaturedArtistsResult.ErrorMessage}");
                 }
 
-                List<ReleaseVariant> releaseVariants = _releaseVariantService.GetByRelease(release);
-                foreach (ReleaseVariant releaseVariant in releaseVariants)
+                DataResult<List<ReleaseVariant>> getVariantsByReleaseResult = _releaseVariantService.GetByRelease(release);
+                if (getVariantsByReleaseResult.Success && getVariantsByReleaseResult.Data != null)
                 {
-                    Guid? thumbnailId = null;
-                    bool isInUserCollection = false;
-                    if (releaseVariant.Images.Count > 0)
+                    List<ReleaseVariant> releaseVariants = getVariantsByReleaseResult.Data;
+                    foreach (ReleaseVariant releaseVariant in releaseVariants)
                     {
-                        thumbnailId = releaseVariant.Images[0].RvImageId;
-                    }
+                        Guid? thumbnailId = null;
+                        bool isInUserCollection = false;
+                        if (releaseVariant.Images.Count > 0)
+                        {
+                            thumbnailId = releaseVariant.Images[0].RvImageId;
+                        }
 
-                    if (loggedInUser != null)
-                    {
-                        isInUserCollection = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
-                    }
+                        if (loggedInUser != null)
+                        {
+                            DataResult<bool> isInCollectionResult = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
+                            if (isInCollectionResult.Success)
+                            {
+                                isInUserCollection = isInCollectionResult.Data;
+                            }
+                            else
+                            {
+                                _notificationHandler.ShowErrorToast($"Unable to check if in collection: {isInCollectionResult.ErrorMessage}");
+                            }
+                        }
 
-                    releaseDetailVM.Variants.Add(new ReleaseVariantItemVM()
-                    {
-                        ReleaseVariantId = releaseVariant.ReleaseVariantId,
-                        Format = releaseVariant.Format,
-                        ReleaseDate = releaseVariant.ReleaseDate,
-                        Location = releaseVariant.Location,
-                        ThumbnailId = thumbnailId,
-                        IsInUserCollection = isInUserCollection
-                    });
+                        releaseDetailVM.Variants.Add(new ReleaseVariantItemVM()
+                        {
+                            ReleaseVariantId = releaseVariant.ReleaseVariantId,
+                            Format = releaseVariant.Format,
+                            ReleaseDate = releaseVariant.ReleaseDate,
+                            Location = releaseVariant.Location,
+                            ThumbnailId = thumbnailId,
+                            IsInUserCollection = isInUserCollection
+                        });
+                    }
+                }
+                else if (getVariantsByReleaseResult.ErrorMessage != ErrorMessage.NotFound)
+                {
+                    _notificationHandler.ShowErrorToast($"Unable to load release variants: {getVariantsByReleaseResult.ErrorMessage}");
                 }
 
                 actionResult = View(releaseDetailVM);

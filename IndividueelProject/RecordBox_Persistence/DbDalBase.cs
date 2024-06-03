@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -69,7 +70,22 @@ namespace RecordBox_Persistence
             }
             else
             {
-                result = DataResult<List<T>>.FailureResult("No items found");
+                result = DataResult<List<T>>.FailureResult(ErrorMessage.NotFound);
+            }
+
+            return result;
+        }
+
+        protected static DataResult<T> GetDataResult<T>(T item)
+        {
+            DataResult<T> result;
+            if (item != null)
+            {
+                result = DataResult<T>.SuccessResult(item);
+            }
+            else
+            {
+                result = DataResult<T>.FailureResult(ErrorMessage.NotFound);
             }
 
             return result;

@@ -63,7 +63,6 @@ namespace RecordBox_WebApp.Controllers
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             DataResult<Artist?> artistResult = _artistService.GetById(id);
 
-
             if (artistResult.Success && artistResult.Data != null)
             {
                 Artist artist = artistResult.Data;

@@ -214,15 +214,7 @@ namespace RecordBox_Persistence
                 }
 
                 CloseConnection();
-
-                if (release == null)
-                {
-                    result = DataResult<ReleaseDto?>.FailureResult("Release not found");
-                }
-                else
-                {
-                    result = DataResult<ReleaseDto?>.SuccessResult(release);
-                }
+                result = GetDataResult(release);
             }
             catch (Exception ex)
             {
