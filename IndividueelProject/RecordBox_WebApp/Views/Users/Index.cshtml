@@ -22,33 +22,35 @@
     <div class="col">
         @if (Model.Users.Count > 0)
         {
-            <table class="table table-striped" aria-describedby="userHeader">
-                <thead>
-                    <tr>
-                        <th scope="col">First name</th>
-                        <th scope="col">Last name</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Role</th>
-                        <th scope="col"><i class="fa-solid fa-pencil"></i></th>
-                    </tr>
-                </thead>
-                <tbody class="table-group-divider">
-                    @foreach (UserItemVM user in Model.Users)
-                    {
+            <div class="table-responsive">
+                <table class="table table-striped" aria-describedby="userHeader">
+                    <thead>
                         <tr>
-                            <td>@user.FirstName</td>
-                            <td>@user.LastName</td>
-                            <td>@user.Email</td>
-                            <td>@user.Role</td>
-                            <td>
-                                @if (user.UserId != Model.LoggedInUser?.UserId)
-                                {
-                                    await Html.RenderPartialAsync("_ModifyRole", new ModifyRoleVM { User = user, SelectedRole = user.Role, ReturnUrl = currentUrl });
-                                }
-                            </td>
+                            <th scope="col">First name</th>
+                            <th scope="col">Last name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Role</th>
+                            <th scope="col"><i class="fa-solid fa-pencil"></i></th>
                         </tr>
-                    }
-            </table>
+                    </thead>
+                    <tbody class="table-group-divider">
+                        @foreach (UserItemVM user in Model.Users)
+                        {
+                            <tr>
+                                <td>@user.FirstName</td>
+                                <td>@user.LastName</td>
+                                <td>@user.Email</td>
+                                <td>@user.Role</td>
+                                <td>
+                                    @if (user.UserId != Model.LoggedInUser?.UserId)
+                                    {
+                                        await Html.RenderPartialAsync("_ModifyRole", new ModifyRoleVM { User = user, SelectedRole = user.Role, ReturnUrl = currentUrl });
+                                    }
+                                </td>
+                            </tr>
+                        }
+                </table>
+            </div>
         }
         else
         {
@@ -74,13 +76,13 @@
             <!--Name-->
             <div class="mb-3">
                 <label for="name" class="form-label">Name</label>
-                <input type="text" class="form-control" id="name" name="name" placeholder="Name" value="@Model.Filter.Name" />
+                <input type="text" class="form-control" id="name" name="name" placeholder="Name" value="@Model.Filter?.Name" />
             </div>
 
             <!--Email-->
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
-                <input type="text" class="form-control" id="email" name="email" placeholder="Email" value="@Model.Filter.Email" />
+                <input type="text" class="form-control" id="email" name="email" placeholder="Email" value="@Model.Filter?.Email" />
             </div>
 
             <!--Role-->
@@ -90,7 +92,7 @@
                     <option value="">All</option>
                     @foreach (var role in Enum.GetValues(typeof(Role)))
                     {
-                        if (Model.Filter.Role?.ToString() == role.ToString())
+                        if (Model.Filter?.Role?.ToString() == role.ToString())
                         {
                             <option selected value="@role">@role</option>
                         }

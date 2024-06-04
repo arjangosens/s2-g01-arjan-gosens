@@ -23,70 +23,96 @@ namespace RecordBox_Application.Services
             _artistDal = artistDal;
         }
 
-        public List<Release> GetAll()
+        public DataResult<List<Release>> GetAll()
         {
+            DataResult<List<Release>> result;
             List<Release> releases = [];
-            List<ReleaseCollectionItemDto> releasesDTOs = _releaseDal.GetAll();
+            DataResult<List<ReleaseCollectionItemDto>> getAllReleasesResult = _releaseDal.GetAll();
 
-            foreach (ReleaseCollectionItemDto releaseDTO in releasesDTOs)
+            if (getAllReleasesResult.Success && getAllReleasesResult.Data != null)
             {
-                releases.Add(ReleaseMapper.ToDomain(releaseDTO));
+                foreach (ReleaseCollectionItemDto releaseDTO in getAllReleasesResult.Data)
+                {
+                    releases.Add(ReleaseMapper.ToDomain(releaseDTO));
+                }
+
+                result = DataResult<List<Release>>.SuccessResult(releases);
+            }
+            else
+            {
+                result = DataResult<List<Release>>.FailureResult(getAllReleasesResult.ErrorMessage ?? "Something went wrong");
             }
 
-            return releases;
+            return result;
         }
 
-        public List<Release> GetByArtist(Guid artistId, bool? isMainArtist)
+        public DataResult<List<Release>> GetByArtist(Guid artistId, bool? isMainArtist)
         {
-            List<Release> releases = [];
-            List<ReleaseCollectionItemDto> releasesDTOs = _releaseDal.GetByArtist(artistId, isMainArtist);
+            DataResult<List<Release>> result;
+            DataResult<List<ReleaseCollectionItemDto>> getByArtistResult = _releaseDal.GetByArtist(artistId, isMainArtist);
 
-            foreach (ReleaseCollectionItemDto releaseDTO in releasesDTOs)
+            if (getByArtistResult.Success && getByArtistResult.Data != null)
             {
-                releases.Add(ReleaseMapper.ToDomain(releaseDTO));
+                List<Release> releases = [];
+                foreach (ReleaseCollectionItemDto releaseDTO in getByArtistResult.Data)
+                {
+                    releases.Add(ReleaseMapper.ToDomain(releaseDTO));
+                }
+
+                result = DataResult<List<Release>>.SuccessResult(releases);
+            }
+            else
+            {
+                result = DataResult<List<Release>>.FailureResult(getByArtistResult.ErrorMessage ?? "Something went wrong");
             }
 
-            return releases;
+            return result;
         }
 
-        public Release? GetById(Guid id)
+        public DataResult<Release?> GetById(Guid id)
         {
-            Release? release = null;
-            ReleaseDto? releaseDTO = _releaseDal.GetById(id);
+            DataResult<Release?> result;
+            DataResult<ReleaseDto?> getByIdResult = _releaseDal.GetById(id);
 
-            if (releaseDTO != null)
+            if (getByIdResult.Success && getByIdResult.Data != null)
             {
-                release = ReleaseMapper.ToDomain(releaseDTO);
+                Release release = ReleaseMapper.ToDomain(getByIdResult.Data);
+                result = DataResult<Release?>.SuccessResult(release);
+            }
+            else
+            {
+                result = DataResult<Release?>.FailureResult(getByIdResult.ErrorMessage ?? "Something went wrong");
             }
 
-            return release;
+            return result;
         }
 
-        public void Create(Release release, Guid artistId)
+        public Result Create(Release release, Guid artistId)
         {
             ReleaseCreationDto dto = ReleaseMapper.ToReleaseCreationDTO(release, artistId);
-            _releaseDal.Create(dto);
+            return _releaseDal.Create(dto);
         }
 
-        public void Update(Release release)
+        public Result Update(Release release)
         {
             ReleaseDto dto = ReleaseMapper.ToReleaseDTO(release);
-
-            _releaseDal.Update(dto);
+            return _releaseDal.Update(dto);
         }
 
-        public void Delete(Guid id)
+        public Result Delete(Guid id)
         {
-            _releaseDal.Delete(id);
+            return _releaseDal.Delete(id);
         }
 
-        public void AddArtist(Guid releaseId, Guid artistId, bool isMainArtist)
+        public Result AddArtist(Guid releaseId, Guid artistId, bool isMainArtist)
         {
-            List<ArtistDto> artists = _artistDal.GetByRelease(releaseId, null);
+            Result result;
+            DataResult<List<ArtistDto>> getArtistsByReleaseResult = _artistDal.GetByRelease(releaseId, null);
+            List<ArtistDto> artists = getArtistsByReleaseResult.Data ?? [];
 
             if (artists.Exists(a => a.ArtistId == artistId))
             {
-                throw new InvalidOperationException("Artist is already added to release");
+                result = Result.FailureResult("Artist is already added to release");
             }
             else
             {
@@ -97,15 +123,26 @@ namespace RecordBox_Application.Services
                     IsMainArtist = isMainArtist
                 };
 
-                _releaseDal.AddArtist(releaseArtistCreationDTO);
+                result = _releaseDal.AddArtist(releaseArtistCreationDTO);
             }
+
+            return result;
         }
 
-        public void RemoveArtist(Release release, Artist artist)
+        public Result RemoveArtist(Release release, Artist artist)
         {
-            if (release.RemoveArtist(artist)) {
-                _releaseDal.RemoveArtist(release.ReleaseId, artist.ArtistId);
+            Result result;
+            Result removeArtistResult = release.RemoveArtist(artist);
+            if (removeArtistResult.Success)
+            {
+                result = _releaseDal.RemoveArtist(release.ReleaseId, artist.ArtistId);
             }
+            else
+            {
+                result = removeArtistResult;
+            }
+
+            return result;
         }
     }
 }

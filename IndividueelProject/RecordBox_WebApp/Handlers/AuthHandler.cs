@@ -26,7 +26,11 @@ namespace RecordBox_WebApp.Handlers
 
             if (userId != null)
             {
-                user = _userService.GetById(Guid.Parse(userId));
+                DataResult<User?> getUserByIdResult = _userService.GetById(Guid.Parse(userId));
+                if (getUserByIdResult.Success)
+                {
+                    user = getUserByIdResult.Data;
+                }
             }
 
             return user;

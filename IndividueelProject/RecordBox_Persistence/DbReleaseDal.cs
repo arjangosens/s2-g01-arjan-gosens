@@ -2,6 +2,7 @@
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
+using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
@@ -14,205 +15,282 @@ namespace RecordBox_Persistence
 {
     public class DbReleaseDal : DbDalBase, IReleaseDal
     {
-        public void AddArtist(ReleaseArtistCreationDto releaseArtist)
+        public Result AddArtist(ReleaseArtistCreationDto releaseArtist)
         {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("ReleaseArtist_Create", connection)
+            Result result;
+            try
             {
-                CommandType = CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@ReleaseId", releaseArtist.ReleaseId));
-            command.Parameters.Add(new SqlParameter("@ArtistId", releaseArtist.ArtistId));
-            command.Parameters.Add(new SqlParameter("@IsMainArtist", releaseArtist.IsMainArtist));
+                SqlCommand command = new("ReleaseArtist_Create", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
 
-            command.ExecuteNonQuery();
+                command.Parameters.Add(new SqlParameter("@ReleaseId", releaseArtist.ReleaseId));
+                command.Parameters.Add(new SqlParameter("@ArtistId", releaseArtist.ArtistId));
+                command.Parameters.Add(new SqlParameter("@IsMainArtist", releaseArtist.IsMainArtist));
 
-            CloseConnection();
-        }
+                command.ExecuteNonQuery();
 
-        public void Create(ReleaseCreationDto release)
-        {
-            OpenConnection();
+                CloseConnection();
 
-            SqlCommand command = new SqlCommand("Release_Create", connection)
+                result = Result.SuccessResult();
+            }
+            catch (Exception ex)
             {
-                CommandType = CommandType.StoredProcedure
-            };
-
-            string? songs = null;
-            if (!String.IsNullOrEmpty(release.Songs))
-            {
-                songs = release.Songs;
+                result = Result.FailureResult(ex.Message);
             }
 
-            command.Parameters.Add(new SqlParameter("@ReleaseId", release.ReleaseId));
-            command.Parameters.Add(new SqlParameter("@ArtistId", release.ArtistId));
-            command.Parameters.Add(new SqlParameter("@Name", release.Name));
-            command.Parameters.Add(new SqlParameter("@ReleaseType", release.ReleaseType));
-            command.Parameters.Add(new SqlParameter("@ImageUrl", release.ImageUrl));
-            command.Parameters.Add(new SqlParameter("@Genre", release.Genre));
-            command.Parameters.Add(new SqlParameter("@ReleaseDate", release.ReleaseDate));
-            command.Parameters.Add(new SqlParameter("@Songs", songs));
-
-            command.ExecuteNonQuery();
-
-            CloseConnection();
+            return result;
         }
 
-        public void Delete(Guid id)
+        public Result Create(ReleaseCreationDto release)
         {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("Release_Delete", connection)
+            Result result;
+            try
             {
-                CommandType = CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@ReleaseId", id));
+                SqlCommand command = new("Release_Create", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
 
-            command.ExecuteNonQuery();
+                string? songs = null;
+                if (!String.IsNullOrEmpty(release.Songs))
+                {
+                    songs = release.Songs;
+                }
 
-            CloseConnection();
+                command.Parameters.Add(new SqlParameter("@ReleaseId", release.ReleaseId));
+                command.Parameters.Add(new SqlParameter("@ArtistId", release.ArtistId));
+                command.Parameters.Add(new SqlParameter("@Name", release.Name));
+                command.Parameters.Add(new SqlParameter("@ReleaseType", release.ReleaseType));
+                command.Parameters.Add(new SqlParameter("@ImageUrl", release.ImageUrl));
+                command.Parameters.Add(new SqlParameter("@Genre", release.Genre));
+                command.Parameters.Add(new SqlParameter("@ReleaseDate", release.ReleaseDate));
+                command.Parameters.Add(new SqlParameter("@Songs", songs));
+
+                command.ExecuteNonQuery();
+
+                CloseConnection();
+                result = Result.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                result = Result.FailureResult(ex.Message);
+            }
+
+            return result;
         }
 
-        public List<ReleaseCollectionItemDto> GetAll()
+        public Result Delete(Guid id)
+        {
+            Result result;
+            try
+            {
+                OpenConnection();
+
+                SqlCommand command = new("Release_Delete", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                command.Parameters.Add(new SqlParameter("@ReleaseId", id));
+
+                command.ExecuteNonQuery();
+
+                CloseConnection();
+
+                result = Result.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                result = Result.FailureResult(ex.Message);
+            }
+
+            return result;
+        }
+
+        public DataResult<List<ReleaseCollectionItemDto>> GetAll()
         {
             throw new NotImplementedException();
         }
 
-        public List<ReleaseCollectionItemDto> GetByArtist(Guid artistId, bool? isMainArtist)
+        public DataResult<List<ReleaseCollectionItemDto>> GetByArtist(Guid artistId, bool? isMainArtist)
         {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("Release_GetByArtistId", connection)
+            DataResult<List<ReleaseCollectionItemDto>> result;
+            try
             {
-                CommandType = CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@ArtistId", artistId));
-            command.Parameters.Add(new SqlParameter("@IsMainArtist", isMainArtist));
-
-            using SqlDataReader reader = command.ExecuteReader();
-            List<ReleaseCollectionItemDto> releases = [];
-
-            if (reader.HasRows)
-            {
-                while (reader.Read())
+                SqlCommand command = new("Release_GetByArtistId", connection)
                 {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                command.Parameters.Add(new SqlParameter("@ArtistId", artistId));
+                command.Parameters.Add(new SqlParameter("@IsMainArtist", isMainArtist));
+
+                using SqlDataReader reader = command.ExecuteReader();
+                List<ReleaseCollectionItemDto> releases = [];
+
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        ReleaseType releaseType = (ReleaseType)reader.GetInt32("ReleaseType");
+                        string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
+                        DateOnly? releaseDate = reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
+
+                        ReleaseCollectionItemDto release = new()
+                        {
+                            ReleaseId = reader.GetGuid("ReleaseId"),
+                            Name = reader.GetString("Name"),
+                            ReleaseType = releaseType,
+                            ImageUrl = imageUrl,
+                            ReleaseDate = releaseDate
+                        };
+
+                        releases.Add(release);
+                    }
+                }
+
+                CloseConnection();
+
+                result = GetListDataResult(releases);
+            }
+            catch (Exception ex)
+            {
+                result = DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ex.Message);
+            }
+
+            return result;
+        }
+
+        public DataResult<ReleaseDto?> GetById(Guid id)
+        {
+            DataResult<ReleaseDto?> result;
+            try
+            {
+                OpenConnection();
+
+                SqlCommand command = new("Release_GetById", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                command.Parameters.Add(new SqlParameter("@ReleaseId", id));
+
+                using SqlDataReader reader = command.ExecuteReader();
+                ReleaseDto? release = null;
+
+                if (reader.HasRows)
+                {
+                    reader.Read();
+
                     ReleaseType releaseType = (ReleaseType)reader.GetInt32("ReleaseType");
                     string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
+                    string? genre = reader.IsDBNull("Genre") ? null : reader.GetString("Genre");
                     DateOnly? releaseDate = reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
+                    List<string> songs = [];
 
-                    //ReleaseCollectiontemDto release = new ReleaseCollectiontemDto(reader.GetGuid("ReleaseId"), reader.GetString("Name"), releaseType)
-                    ReleaseCollectionItemDto release = new()
+                    if (!reader.IsDBNull("Songs"))
+                    {
+                        songs = reader.GetString("Songs").Split('\n').ToList();
+                    }
+
+                    release = new()
                     {
                         ReleaseId = reader.GetGuid("ReleaseId"),
                         Name = reader.GetString("Name"),
                         ReleaseType = releaseType,
                         ImageUrl = imageUrl,
-                        ReleaseDate = releaseDate
+                        Genre = genre,
+                        ReleaseDate = releaseDate,
+                        Songs = songs
                     };
-
-                    releases.Add(release);
                 }
+
+                CloseConnection();
+                result = GetDataResult(release);
+            }
+            catch (Exception ex)
+            {
+                result = DataResult<ReleaseDto?>.FailureResult(ex.Message);
             }
 
-            CloseConnection();
-
-            return releases;
+            return result;
         }
 
-        public ReleaseDto? GetById(Guid id)
+        public Result RemoveArtist(Guid releaseId, Guid artistId)
         {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("Release_GetById", connection)
+            Result result;
+            try
             {
-                CommandType = CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@ReleaseId", id));
-
-            using SqlDataReader reader = command.ExecuteReader();
-            ReleaseDto? release = null;
-
-            if (reader.HasRows)
-            {
-                reader.Read();
-
-                ReleaseType releaseType = (ReleaseType)reader.GetInt32("ReleaseType");
-                string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
-                string? genre = reader.IsDBNull("Genre") ? null : reader.GetString("Genre");
-                DateOnly? releaseDate = reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
-                List<string> songs = new List<string>();
-
-                if (!reader.IsDBNull("Songs"))
+                SqlCommand command = new("ReleaseArtist_Delete", connection)
                 {
-                    songs = reader.GetString("Songs").Split('\n').ToList();
-                }
-
-                release = new()
-                {
-                    ReleaseId = reader.GetGuid("ReleaseId"),
-                    Name = reader.GetString("Name"),
-                    ReleaseType = releaseType,
-                    ImageUrl = imageUrl,
-                    Genre = genre,
-                    ReleaseDate = releaseDate,
-                    Songs = songs
+                    CommandType = CommandType.StoredProcedure
                 };
+
+                command.Parameters.Add(new SqlParameter("@ReleaseId", releaseId));
+                command.Parameters.Add(new SqlParameter("@ArtistId", artistId));
+
+                command.ExecuteNonQuery();
+
+                CloseConnection();
+
+                result = Result.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                result = Result.FailureResult(ex.Message);
             }
 
-            CloseConnection();
-
-            return release;
+            return result;
         }
 
-        public void RemoveArtist(Guid releaseId, Guid artistId)
+        public Result Update(ReleaseDto release)
         {
-            OpenConnection();
-
-            SqlCommand command = new SqlCommand("ReleaseArtist_Delete", connection)
+            Result result;
+            try
             {
-                CommandType = CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@ReleaseId", releaseId));
-            command.Parameters.Add(new SqlParameter("@ArtistId", artistId));
+                SqlCommand command = new("Release_Update", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
 
-            command.ExecuteNonQuery();
+                string? songs = null;
+                if (release.Songs.Count > 0)
+                {
+                    songs = string.Join("\n", release.Songs);
+                }
 
-            CloseConnection();
-        }
+                command.Parameters.Add(new SqlParameter("@ReleaseId", release.ReleaseId));
+                command.Parameters.Add(new SqlParameter("@Name", release.Name));
+                command.Parameters.Add(new SqlParameter("@ReleaseType", release.ReleaseType));
+                command.Parameters.Add(new SqlParameter("@ImageUrl", release.ImageUrl));
+                command.Parameters.Add(new SqlParameter("@Genre", release.Genre));
+                command.Parameters.Add(new SqlParameter("@ReleaseDate", release.ReleaseDate));
+                command.Parameters.Add(new SqlParameter("@Songs", songs));
 
-        public void Update(ReleaseDto release)
-        {
-            OpenConnection();
+                command.ExecuteNonQuery();
 
-            SqlCommand command = new SqlCommand("Release_Update", connection)
+                CloseConnection();
+
+                result = Result.SuccessResult();
+            }
+            catch (Exception ex)
             {
-                CommandType = CommandType.StoredProcedure
-            };
-
-            string? songs = null;
-            if (release.Songs.Count > 0)
-            {
-                songs = string.Join("\n", release.Songs);
+                result = Result.FailureResult(ex.Message);
             }
 
-            command.Parameters.Add(new SqlParameter("@ReleaseId", release.ReleaseId));
-            command.Parameters.Add(new SqlParameter("@Name", release.Name));
-            command.Parameters.Add(new SqlParameter("@ReleaseType", release.ReleaseType));
-            command.Parameters.Add(new SqlParameter("@ImageUrl", release.ImageUrl));
-            command.Parameters.Add(new SqlParameter("@Genre", release.Genre));
-            command.Parameters.Add(new SqlParameter("@ReleaseDate", release.ReleaseDate));
-            command.Parameters.Add(new SqlParameter("@Songs", songs));
-
-            command.ExecuteNonQuery();
-
-            CloseConnection();
+            return result;
         }
     }
 }

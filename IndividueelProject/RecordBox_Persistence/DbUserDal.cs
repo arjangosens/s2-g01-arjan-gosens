@@ -16,121 +16,192 @@ namespace RecordBox_Persistence
 {
     public class DbUserDal : DbDalBase, IUserDal
     {
-        public void Create(UserCreationDto user)
+        public Result Create(UserCreationDto user)
         {
-            OpenConnection();
-
-            SqlCommand command = new("User_Create", connection)
+            Result result;
+            try
             {
-                CommandType = System.Data.CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@FirstName", user.FirstName));
-            command.Parameters.Add(new SqlParameter("@LastName", user.LastName));
-            command.Parameters.Add(new SqlParameter("@Email", user.Email));
-            command.Parameters.Add(new SqlParameter("@Password", user.Password));
+                SqlCommand command = new("User_Create", connection)
+                {
+                    CommandType = System.Data.CommandType.StoredProcedure
+                };
 
-            command.ExecuteNonQuery();
+                command.Parameters.Add(new SqlParameter("@FirstName", user.FirstName));
+                command.Parameters.Add(new SqlParameter("@LastName", user.LastName));
+                command.Parameters.Add(new SqlParameter("@Email", user.Email));
+                command.Parameters.Add(new SqlParameter("@Password", user.Password));
 
-            CloseConnection();
+                command.ExecuteNonQuery();
+
+                CloseConnection();
+
+                result = Result.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                result = Result.FailureResult(ex.Message);
+                return result;
+            }
+
+            return result;
         }
 
-        public List<UserCollectionItemDto> GetAll(UserFilterDto? userFilter = null)
+        public DataResult<List<UserCollectionItemDto>> GetAll(UserFilterDto? userFilter = null)
         {
-            OpenConnection();
-
-            SqlCommand command = new("User_GetAll", connection)
+            DataResult<List<UserCollectionItemDto>> result;
+            try
             {
-                CommandType = System.Data.CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            AddSqlParameterIfExists(command, "@Name", userFilter?.Name);
-            AddSqlParameterIfExists(command, "@Email", userFilter?.Email);
-            AddSqlParameterIfExists(command, "@Role", userFilter?.Role);
-
-            using SqlDataReader reader = command.ExecuteReader();
-            List<UserCollectionItemDto> userDtos = [];
-            if (reader.HasRows)
-            {
-                while (reader.Read())
+                SqlCommand command = new("User_GetAll", connection)
                 {
-                    userDtos.Add(ExtractUserCollectionItemDto(reader));
+                    CommandType = System.Data.CommandType.StoredProcedure
+                };
+
+                AddSqlParameterIfExists(command, "@Name", userFilter?.Name);
+                AddSqlParameterIfExists(command, "@Email", userFilter?.Email);
+                AddSqlParameterIfExists(command, "@Role", userFilter?.Role);
+
+                using SqlDataReader reader = command.ExecuteReader();
+                List<UserCollectionItemDto> userDtos = [];
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        userDtos.Add(ExtractUserCollectionItemDto(reader));
+                    }
+                }
+
+                CloseConnection();
+
+                result = GetListDataResult(userDtos);
+            }
+            catch (Exception ex)
+            {
+                result = DataResult<List<UserCollectionItemDto>>.FailureResult(ex.Message);
+                return result;
+            }
+
+            return result;
+        }
+
+        public DataResult<UserDto?> GetByEmail(string email, bool includePassword = false)
+        {
+            DataResult<UserDto?> result;
+            try
+            {
+                OpenConnection();
+
+                SqlCommand command = new("User_GetByEmail", connection)
+                {
+                    CommandType = System.Data.CommandType.StoredProcedure
+                };
+
+                command.Parameters.Add(new SqlParameter("@Email", email));
+                command.Parameters.Add(new SqlParameter("@IncludePassword", includePassword));
+
+                using SqlDataReader reader = command.ExecuteReader();
+                UserDto? userDto = null;
+
+                if (reader.HasRows)
+                {
+                    reader.Read();
+                    userDto = ExtractUserDto(reader, includePassword);
+                }
+
+                CloseConnection();
+
+                if (userDto != null)
+                {
+                    result = DataResult<UserDto?>.SuccessResult(userDto);
+                }
+                else
+                {
+                    result = DataResult<UserDto?>.FailureResult("User not found");
                 }
             }
-
-            CloseConnection();
-
-            return userDtos;
+            catch (Exception ex)
+            {
+                result = DataResult<UserDto?>.FailureResult(ex.Message);
+                return result;
+            }
+            return result;
         }
 
-        public UserDto? GetByEmail(string email, bool includePassword = false)
+        public DataResult<UserDto?> GetById(Guid id, bool includePassword = false)
         {
-            OpenConnection();
-
-            SqlCommand command = new("User_GetByEmail", connection)
+            DataResult<UserDto?> result;
+            try
             {
-                CommandType = System.Data.CommandType.StoredProcedure
-            };
+                OpenConnection();
 
-            command.Parameters.Add(new SqlParameter("@Email", email));
-            command.Parameters.Add(new SqlParameter("@IncludePassword", includePassword));
+                SqlCommand command = new("User_GetById", connection)
+                {
+                    CommandType = System.Data.CommandType.StoredProcedure
+                };
 
-            using SqlDataReader reader = command.ExecuteReader();
-            UserDto? userDto = null;
+                command.Parameters.Add(new SqlParameter("@UserId", id));
+                command.Parameters.Add(new SqlParameter("@IncludePassword", includePassword));
 
-            if (reader.HasRows)
+                using SqlDataReader reader = command.ExecuteReader();
+                UserDto? userDto = null;
+
+                if (reader.HasRows)
+                {
+                    reader.Read();
+                    userDto = ExtractUserDto(reader, includePassword);
+                }
+
+                CloseConnection();
+
+                if (userDto != null)
+                {
+                    result = DataResult<UserDto?>.SuccessResult(userDto);
+                }
+                else
+                {
+                    result = DataResult<UserDto?>.FailureResult("User not found");
+                }
+            }
+            catch (Exception ex)
             {
-                reader.Read();
-                userDto = ExtractUserDto(reader, includePassword);
+                result = DataResult<UserDto?>.FailureResult(ex.Message);
+            }
+            return result;
+        }
+
+        public Result Update(UpdateUserDto user)
+        {
+            Result result;
+            try
+            {
+                OpenConnection();
+                SqlCommand command = new("User_Update", connection)
+                {
+                    CommandType = System.Data.CommandType.StoredProcedure
+                };
+
+                command.Parameters.Add(new SqlParameter("@UserId", user.UserId));
+                command.Parameters.Add(new SqlParameter("@FirstName", user.FirstName));
+                command.Parameters.Add(new SqlParameter("@LastName", user.LastName));
+                command.Parameters.Add(new SqlParameter("@Email", user.Email));
+                command.Parameters.Add(new SqlParameter("@Role", user.Role));
+                command.Parameters.Add(new SqlParameter("@Password", user.Password));
+
+                command.ExecuteNonQuery();
+
+                CloseConnection();
+
+                result = Result.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                result = Result.FailureResult(ex.Message);
             }
 
-            CloseConnection();
-            return userDto;
-        }
-
-        public UserDto? GetById(Guid id, bool includePassword = false)
-        {
-            OpenConnection();
-
-            SqlCommand command = new("User_GetById", connection)
-            {
-                CommandType = System.Data.CommandType.StoredProcedure
-            };
-
-            command.Parameters.Add(new SqlParameter("@UserId", id));
-            command.Parameters.Add(new SqlParameter("@IncludePassword", includePassword));
-
-            using SqlDataReader reader = command.ExecuteReader();
-            UserDto? userDto = null;
-
-            if (reader.HasRows)
-            {
-                reader.Read();
-                userDto = ExtractUserDto(reader, includePassword);
-            }
-
-            CloseConnection();
-            return userDto;
-        }
-
-        public void Update(UpdateUserDto user)
-        {
-            OpenConnection();
-            SqlCommand command = new("User_Update", connection)
-            {
-                CommandType = System.Data.CommandType.StoredProcedure
-            };
-
-            command.Parameters.Add(new SqlParameter("@UserId", user.UserId));
-            command.Parameters.Add(new SqlParameter("@FirstName", user.FirstName));
-            command.Parameters.Add(new SqlParameter("@LastName", user.LastName));
-            command.Parameters.Add(new SqlParameter("@Email", user.Email));
-            command.Parameters.Add(new SqlParameter("@Role", user.Role));
-            command.Parameters.Add(new SqlParameter("@Password", user.Password));
-
-            command.ExecuteNonQuery();
-
-            CloseConnection();
+            return result;
         }
 
         private static UserDto ExtractUserDto(SqlDataReader reader, bool includePassword)

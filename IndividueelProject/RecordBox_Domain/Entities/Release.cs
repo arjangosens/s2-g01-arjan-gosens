@@ -36,80 +36,89 @@ namespace RecordBox_Domain.Entities
             _variants = [];
         }
 
-        public void AddSong(string song)
+        public Result AddSong(string song)
         {
+            Result result = Result.FailureResult("Song already exists in release");
             if (!_songs.Contains(song))
             {
                 _songs.Add(song);
+                result = Result.SuccessResult();
             }
-            else
-            {
-                throw new InvalidOperationException("Song already exists in release");
-            }
+
+            return result;
         }
 
-        public void RemoveSong(string song)
+        public Result RemoveSong(string song)
         {
+            Result result = Result.SuccessResult();
             if (!_songs.Remove(song))
             {
-                throw new KeyNotFoundException("Song not found in release");
+                result = Result.FailureResult("Song not found in release");
             }
+
+            return result;
         }
 
-        public void AddMainArtist(Artist artist)
+        public Result AddMainArtist(Artist artist)
         {
+            Result result = Result.FailureResult("Artist already exists in release");
             if (!_mainArtists.Contains(artist) && !_featuredArtists.Contains(artist))
             {
                 _mainArtists.Add(artist);
+                result = Result.SuccessResult();
             }
-            else
-            {
-                throw new InvalidOperationException("Artist already exists in release");
-            }
+
+            return result;
         }
 
-        public void AddFeaturedArtist(Artist artist)
+        public Result AddFeaturedArtist(Artist artist)
         {
+            Result result = Result.FailureResult("Artist already exists in release");
             if (!_mainArtists.Contains(artist) && !_featuredArtists.Contains(artist))
             {
                 _featuredArtists.Add(artist);
+                result = Result.SuccessResult();
             }
-            else
-            {
-                throw new InvalidOperationException("Artist already exists in release");
-            }
+
+            return result;
         }
 
-        public bool RemoveArtist(Artist artist)
+        public Result RemoveArtist(Artist artist)
         {
-            bool isRemoved;
-
+            Result result;
             if (_mainArtists.Contains(artist))
             {
-                isRemoved = RemoveMainArtist(artist);
+                result = RemoveMainArtist(artist);
             }
             else if (_featuredArtists.Contains(artist))
             {
-                isRemoved = _featuredArtists.Remove(artist);
+                result = _featuredArtists.Remove(artist) ? Result.SuccessResult() : Result.FailureResult("Artist could not be removed");
             }
             else
             {
-                throw new KeyNotFoundException("Artist not found in release");
+                result = Result.FailureResult("Artist not found in release");
             }
 
-            return isRemoved;
+            return result;
         }
 
-        private bool RemoveMainArtist(Artist artist)
+        private Result RemoveMainArtist(Artist artist)
         {
-            if (_mainArtists.Count > 1)
+            Result result;
+            if (_mainArtists.Count <= 1)
             {
-                return _mainArtists.Remove(artist);
+                result = Result.FailureResult("Release must have at least one main artist");
+            }
+            else if (_mainArtists.Remove(artist))
+            {
+                result = Result.SuccessResult();
             }
             else
             {
-                throw new InvalidOperationException("Release must have at least one main artist");
+                result = Result.FailureResult("Artist not found in release");
             }
+
+            return result;
         }
 
         public override bool Equals(object? obj)

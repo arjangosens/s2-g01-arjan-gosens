@@ -2,25 +2,25 @@
 @{
 }
 
-<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editRoleModal-@Model.User.UserId">
+<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editRoleModal-@Model.User?.UserId">
     <i class="fa-solid fa-pencil"></i>
 </button>
 
 <!--Edit role modal-->
-<div class="modal fade" id="editRoleModal-@Model.User.UserId" tabindex="-1" aria-labelledby="editRoleModalLabel" aria-hidden="true">
+<div class="modal fade" id="editRoleModal-@Model.User?.UserId" tabindex="-1" aria-labelledby="editRoleModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <h1 class="modal-title fs-5" id="editRoleModalLabel">Edit role</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form asp-action="ModifyRole" asp-controller="Users" asp-route-id="@Model.User.UserId" method="post">
+            <form asp-action="ModifyRole" asp-controller="Users" asp-route-id="@Model.User?.UserId" method="post">
                 <input asp-for="User" type="hidden" />
                 <input asp-for="ReturnUrl" type="hidden" />
 
                 <div class="modal-body">
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <p><i class="fa-solid fa-user"></i> @Model.User.FirstName @Model.User.LastName</p>
+                    <p><i class="fa-solid fa-user"></i> @Model.User?.FirstName @Model.User?.LastName</p>
 
                     <!--Role-->
                     <div class="mb-3">

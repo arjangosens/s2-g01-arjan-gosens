@@ -33,14 +33,16 @@ namespace RecordBox_WebApp.Controllers
         {
             User? loggedInUser = _authHandler.GetLoggedInUser();
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id, includeImages: true);
+            DataResult<ReleaseVariant?> releaseVariantResult = _releaseVariantService.GetById(id, includeImages: true);
 
-            if (releaseVariant != null)
+            if (releaseVariantResult.Success && releaseVariantResult.Data != null)
             {
-                Release? release = _releaseService.GetById(releaseVariant.Release.ReleaseId);
+                ReleaseVariant releaseVariant = releaseVariantResult.Data;
+                DataResult<Release?> getReleaseByIdResult = _releaseService.GetById(releaseVariant.Release.ReleaseId);
 
-                if (release != null)
+                if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
                 {
+                    Release release = getReleaseByIdResult.Data;
                     ReleaseItemVM releaseVM = new()
                     {
                         ReleaseId = release.ReleaseId,
@@ -73,8 +75,13 @@ namespace RecordBox_WebApp.Controllers
                     }
 
                     bool? isInUserCollection = null;
-                    if (loggedInUser != null) {
-                        isInUserCollection = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
+                    if (loggedInUser != null)
+                    {
+                        DataResult<bool> isInCollectionResult = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
+                        if (isInCollectionResult.Success)
+                        {
+                            isInUserCollection = isInCollectionResult.Data;
+                        }
                     }
 
                     ReleaseVariantDetailVM releaseVariantDetailVM = new()
@@ -98,6 +105,10 @@ namespace RecordBox_WebApp.Controllers
                     actionResult = View(releaseVariantDetailVM);
                 }
             }
+            else if (releaseVariantResult.ErrorMessage != ErrorMessage.NotFound)
+            {
+                _notificationHandler.ShowErrorToast(releaseVariantResult.ErrorMessage ?? ErrorMessage.GenericError);
+            }
 
             return actionResult;
         }
@@ -106,10 +117,11 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Create(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            Release? release = _releaseService.GetById(id);
+            DataResult<Release?> getReleaseByIdResult = _releaseService.GetById(id);
 
-            if (release != null)
+            if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
             {
+                Release release = getReleaseByIdResult.Data;
                 ModifyReleaseVariantVM modifyReleaseVariantVM = new()
                 {
                     Title = "Create new release variant",
@@ -127,14 +139,17 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Edit(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+            DataResult<ReleaseVariant?> getVariantByIdResult = _releaseVariantService.GetById(id);
 
-            if (releaseVariant != null)
+
+            if (getVariantByIdResult.Success && getVariantByIdResult.Data != null)
             {
-                Release? release = _releaseService.GetById(releaseVariant.Release.ReleaseId);
+                ReleaseVariant releaseVariant = getVariantByIdResult.Data;
+                DataResult<Release?> getReleaseByIdResult = _releaseService.GetById(releaseVariant.Release.ReleaseId);
 
-                if (release != null)
+                if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
                 {
+                    Release release = getReleaseByIdResult.Data;
                     ModifyReleaseVariantVM modifyReleaseVariantVM = new()
                     {
                         Title = "Edit release variant",
@@ -178,12 +193,12 @@ namespace RecordBox_WebApp.Controllers
 
             if (ModelState.IsValid)
             {
-                Release? release = _releaseService.GetById((Guid)model.ReleaseId!);
-                if (release != null)
+                DataResult<Release?> releaseResult = _releaseService.GetById((Guid)model.ReleaseId!);
+                if (releaseResult.Success && releaseResult.Data != null)
                 {
                     if (model.ReleaseVariantId == null)
                     {
-                        ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
+                        ReleaseVariant releaseVariant = new(Guid.NewGuid(), releaseResult.Data, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
                         {
                             Barcode = model.Barcode,
                             Notes = model.Notes,
@@ -198,7 +213,7 @@ namespace RecordBox_WebApp.Controllers
                     }
                     else
                     {
-                        ReleaseVariant releaseVariant = new((Guid)model.ReleaseVariantId, release, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
+                        ReleaseVariant releaseVariant = new((Guid)model.ReleaseVariantId, releaseResult.Data, (ReleaseFormat)model.Format!, (DateOnly)model.ReleaseDate!, model.Location!)
                         {
                             Barcode = model.Barcode,
                             Notes = model.Notes,
@@ -224,13 +239,14 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Delete(Guid id)
         {
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id);
+            DataResult<ReleaseVariant?> getVariantByIdResult = _releaseVariantService.GetById(id);
 
-            if (releaseVariant != null)
+
+            if (getVariantByIdResult.Success && getVariantByIdResult.Data != null)
             {
-                _releaseVariantService.Delete(releaseVariant.ReleaseVariantId);
+                _releaseVariantService.Delete(getVariantByIdResult.Data.ReleaseVariantId);
                 _notificationHandler.ShowSuccessToast("Release variant deleted");
-                actionResult = RedirectToAction("Details", "Releases", new { id = releaseVariant.Release.ReleaseId });
+                actionResult = RedirectToAction("Details", "Releases", new { id = getVariantByIdResult.Data.Release.ReleaseId });
             }
 
             return actionResult;

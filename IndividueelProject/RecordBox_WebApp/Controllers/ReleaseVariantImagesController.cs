@@ -15,27 +15,33 @@ namespace RecordBox_WebApp.Controllers
         private readonly ReleaseVariantImageService _rvImageService;
         private readonly ReleaseVariantService _releaseVariantService;
         private readonly NotificationHandler _notificationHandler;
+        private readonly ErrorHandler _errorHandler;
 
         public ReleaseVariantImagesController(IReleaseDal releaseDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal)
         {
             _rvImageService = new ReleaseVariantImageService(rvImageDal);
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
             _notificationHandler = new NotificationHandler(this);
+            _errorHandler = new ErrorHandler(this);
         }
 
         [AllowAnonymous]
         public IActionResult ImageData(Guid id)
         {
-            IActionResult actionResult;
-            byte[]? image = _rvImageService.GetImageData(id);
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            if (image != null)
+            if (ModelState.IsValid)
             {
-                actionResult = File(image, "image/jpeg");
-            }
-            else
-            {
-                actionResult = File("~/img/release-placeholder.jpg", "image/jpeg");
+                DataResult<byte[]?> imageResult = _rvImageService.GetImageData(id);
+
+                if (imageResult.Success && imageResult.Data != null)
+                {
+                    actionResult = File(imageResult.Data, "image/jpeg");
+                }
+                else
+                {
+                    actionResult = File("~/img/release-placeholder.jpg", "image/jpeg");
+                }
             }
 
             return actionResult;
@@ -44,22 +50,31 @@ namespace RecordBox_WebApp.Controllers
         [HttpGet]
         public IActionResult Create(Guid id)
         {
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(id, false);
-            IActionResult actionResult;
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            if (releaseVariant == null)
+            if (ModelState.IsValid)
             {
-                actionResult = RedirectToAction("PageNotFound", "Error");
-            }
-            else
-            {
-                ModifyReleaseVariantImageVM modifyRvImageVM = new()
+                DataResult<ReleaseVariant?> getVariantByIdResult = _releaseVariantService.GetById(id, false);
+
+                if (!getVariantByIdResult.Success || getVariantByIdResult.Data == null)
                 {
-                    Title = "Add image to release variant",
-                    ReleaseVariantId = id
-                };
+                    if (getVariantByIdResult.ErrorMessage != ErrorMessage.NotFound)
+                    {
+                        _notificationHandler.ShowErrorToast(getVariantByIdResult.ErrorMessage ?? ErrorMessage.GenericError);
+                    }
 
-                actionResult = View("Modify", modifyRvImageVM);
+                    actionResult = RedirectToAction("PageNotFound", "Error");
+                }
+                else
+                {
+                    ModifyReleaseVariantImageVM modifyRvImageVM = new()
+                    {
+                        Title = "Add image to release variant",
+                        ReleaseVariantId = id
+                    };
+
+                    actionResult = View("Modify", modifyRvImageVM);
+                }
             }
 
             return actionResult;
@@ -68,34 +83,44 @@ namespace RecordBox_WebApp.Controllers
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
-            ReleaseVariantImage? rvImage = _rvImageService.GetInfo(id);
-            IActionResult actionResult;
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            if (rvImage == null)
+            if (ModelState.IsValid)
             {
-                actionResult = RedirectToAction("PageNotFound", "Error");
-            }
-            else
-            {
-                byte[]? imgDataBytes = _rvImageService.GetImageData(id);
-                IFormFile? imgData = null;
+                DataResult<ReleaseVariantImage?> getImgInfoResult = _rvImageService.GetInfo(id);
 
-                if (imgDataBytes != null)
+                if (!getImgInfoResult.Success || getImgInfoResult.Data == null)
                 {
-                    imgData = new FormFile(new MemoryStream(imgDataBytes), 0, imgDataBytes.Length, "ImageData", "image.jpg");
+                    if (getImgInfoResult.ErrorMessage != ErrorMessage.NotFound)
+                    {
+                        _notificationHandler.ShowErrorToast(getImgInfoResult.ErrorMessage ?? ErrorMessage.GenericError);
+                    }
+
+                    actionResult = RedirectToAction("PageNotFound", "Error");
                 }
-
-                ModifyReleaseVariantImageVM modifyRvImageVM = new()
+                else
                 {
-                    Title = "Edit image",
-                    RvImageId = id,
-                    ReleaseVariantId = rvImage.ReleaseVariantId,
-                    Name = rvImage.Name,
-                    IsThumbnail = rvImage.IsThumbnail,
-                    ImageData = imgData
-                };
+                    ReleaseVariantImage rvImage = getImgInfoResult.Data;
+                    DataResult<byte[]?> getImgDataResult = _rvImageService.GetImageData(id);
+                    IFormFile? imgData = null;
 
-                actionResult = View("Modify", modifyRvImageVM);
+                    if (getImgDataResult.Success && getImgDataResult.Data != null)
+                    {
+                        imgData = new FormFile(new MemoryStream(getImgDataResult.Data), 0, getImgDataResult.Data.Length, "ImageData", "image.jpg");
+                    }
+
+                    ModifyReleaseVariantImageVM modifyRvImageVM = new()
+                    {
+                        Title = "Edit image",
+                        RvImageId = id,
+                        ReleaseVariantId = rvImage.ReleaseVariantId,
+                        Name = rvImage.Name,
+                        IsThumbnail = rvImage.IsThumbnail,
+                        ImageData = imgData
+                    };
+
+                    actionResult = View("Modify", modifyRvImageVM);
+                }
             }
 
             return actionResult;
@@ -105,9 +130,9 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Save(ModifyReleaseVariantImageVM model)
         {
             IActionResult actionResult;
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(model.ReleaseVariantId, false);
+            DataResult<ReleaseVariant?> getVariantByIdResult = _releaseVariantService.GetById(model.ReleaseVariantId, false);
 
-            if (releaseVariant == null)
+            if (!getVariantByIdResult.Success || getVariantByIdResult.Data == null)
             {
                 actionResult = RedirectToAction("PageNotFound", "Error");
             }
@@ -117,6 +142,7 @@ namespace RecordBox_WebApp.Controllers
             }
             else
             {
+                ReleaseVariant releaseVariant = getVariantByIdResult.Data;
                 ReleaseVariantImage rvImage;
                 byte[]? imgDataByteArray = null;
                 if (model.ImageData != null)
@@ -144,7 +170,11 @@ namespace RecordBox_WebApp.Controllers
                 {
                     if (imgDataByteArray == null)
                     {
-                        imgDataByteArray = _rvImageService.GetImageData((Guid)model.RvImageId);
+                        DataResult<byte[]?> getImgDataResult = _rvImageService.GetImageData((Guid)model.RvImageId);
+                        if (getImgDataResult.Success && getImgDataResult.Data != null)
+                        {
+                            imgDataByteArray = getImgDataResult.Data;
+                        }
                     }
 
                     rvImage = new ReleaseVariantImage((Guid)model.RvImageId, model.ReleaseVariantId, model.Name!, model.IsThumbnail)
@@ -168,15 +198,28 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Delete(Guid id)
         {
-            IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
-            ReleaseVariantImage? rvImage = _rvImageService.GetInfo(id);
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            if (rvImage != null)
+            if (ModelState.IsValid)
             {
-                ReleaseVariant releaseVariant = _releaseVariantService.GetById(rvImage.ReleaseVariantId, false)!;
-                _releaseVariantService.RemoveImage(releaseVariant, rvImage);
-                _notificationHandler.ShowSuccessToast("Image removed");
-                actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = rvImage.ReleaseVariantId });
+                DataResult<ReleaseVariantImage?> getImgInfoResult = _rvImageService.GetInfo(id);
+
+                if (getImgInfoResult.Success && getImgInfoResult.Data != null)
+                {
+                    ReleaseVariantImage rvImage = getImgInfoResult.Data;
+                    DataResult<ReleaseVariant?> getVariantByIdResult = _releaseVariantService.GetById(rvImage.ReleaseVariantId, false);
+
+                    if (getVariantByIdResult.Success && getVariantByIdResult.Data != null)
+                    {
+                        _releaseVariantService.RemoveImage(getVariantByIdResult.Data, rvImage);
+                        _notificationHandler.ShowSuccessToast("Image removed");
+                        actionResult = RedirectToAction("Details", "ReleaseVariants", new { id = rvImage.ReleaseVariantId });
+                    }
+                    else
+                    {
+                        actionResult = _errorHandler.GetErrorActionResult(getVariantByIdResult);
+                    }
+                }
             }
 
             return actionResult;

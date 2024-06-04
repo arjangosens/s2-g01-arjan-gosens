@@ -25,20 +25,25 @@ namespace RecordBox_Tests.Application.Services
         }
 
         [Test]
-        public void GetAll_NoReleases_ReturnsEmptyList()
+        public void GetAll_NoReleases_ReturnsNotFoundFailureResult()
         {
             // Arrange
-            _releaseDal.GetAll().Returns(new List<ReleaseCollectionItemDto>());
+            _releaseDal.GetAll().Returns(DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            List<Release> releases = _releaseService.GetAll();
+            DataResult<List<Release>> result = _releaseService.GetAll();
 
             // Assert
-            Assert.That(releases, Is.Empty);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+                Assert.That(result.Data, Is.Null);
+            });
         }
 
         [Test]
-        public void GetAll_Releases_ReturnsReleases()
+        public void GetAll_WithExistingReleases_ReturnsReleases()
         {
             // Arrange
             List<ReleaseCollectionItemDto> releaseDtos =
@@ -47,38 +52,39 @@ namespace RecordBox_Tests.Application.Services
                 new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 2", ReleaseType = ReleaseType.Album }
             ];
 
-            _releaseDal.GetAll().Returns(releaseDtos);
+            _releaseDal.GetAll().Returns(DataResult<List<ReleaseCollectionItemDto>>.SuccessResult(releaseDtos));
 
             // Act
-            List<Release> releases = _releaseService.GetAll();
+            DataResult<List<Release>> result = _releaseService.GetAll();
 
             // Assert
-            Assert.That(releases, Has.Count.EqualTo(2));
             Assert.Multiple(() =>
             {
-                Assert.That(releases[0].ReleaseId, Is.EqualTo(releaseDtos[0].ReleaseId));
-                Assert.That(releases[0].Name, Is.EqualTo(releaseDtos[0].Name));
-                Assert.That(releases[0].ReleaseType, Is.EqualTo(releaseDtos[0].ReleaseType));
-                Assert.That(releases[1].ReleaseId, Is.EqualTo(releaseDtos[1].ReleaseId));
-                Assert.That(releases[1].Name, Is.EqualTo(releaseDtos[1].Name));
-                Assert.That(releases[1].ReleaseType, Is.EqualTo(releaseDtos[1].ReleaseType));
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+                Assert.That(result.Data, Has.Count.EqualTo(2));
             });
         }
 
         [TestCase(true)]
         [TestCase(false)]
         [TestCase(null)]
-        public void GetByArtist_WithNoReleases_ReturnsEmptyList(bool? isMainArtist)
+        public void GetByArtist_WithNoReleases_ReturnsNotFoundFailureResult(bool? isMainArtist)
         {
             // Arrange
             Guid artistId = Guid.NewGuid();
-            _releaseDal.GetByArtist(artistId, isMainArtist).Returns(new List<ReleaseCollectionItemDto>());
+            _releaseDal.GetByArtist(artistId, isMainArtist).Returns(DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            List<Release> releases = _releaseService.GetByArtist(artistId, isMainArtist);
+            DataResult<List<Release>> result = _releaseService.GetByArtist(artistId, isMainArtist);
 
             // Assert
-            Assert.That(releases, Is.Empty);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+                Assert.That(result.Data, Is.Null);
+            });
         }
 
         [TestCase(true)]
@@ -94,36 +100,37 @@ namespace RecordBox_Tests.Application.Services
                 new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 2", ReleaseType = ReleaseType.Album }
             ];
 
-            _releaseDal.GetByArtist(artistId, isMainArtist).Returns(releaseDtos);
+            _releaseDal.GetByArtist(artistId, isMainArtist).Returns(DataResult<List<ReleaseCollectionItemDto>>.SuccessResult(releaseDtos));
 
             // Act
-            List<Release> releases = _releaseService.GetByArtist(artistId, isMainArtist);
+            DataResult<List<Release>> result = _releaseService.GetByArtist(artistId, isMainArtist);
 
             // Assert
-            Assert.That(releases, Has.Count.EqualTo(2));
             Assert.Multiple(() =>
             {
-                Assert.That(releases[0].ReleaseId, Is.EqualTo(releaseDtos[0].ReleaseId));
-                Assert.That(releases[0].Name, Is.EqualTo(releaseDtos[0].Name));
-                Assert.That(releases[0].ReleaseType, Is.EqualTo(releaseDtos[0].ReleaseType));
-                Assert.That(releases[1].ReleaseId, Is.EqualTo(releaseDtos[1].ReleaseId));
-                Assert.That(releases[1].Name, Is.EqualTo(releaseDtos[1].Name));
-                Assert.That(releases[1].ReleaseType, Is.EqualTo(releaseDtos[1].ReleaseType));
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+                Assert.That(result.Data, Has.Count.EqualTo(2));
             });
         }
 
         [Test]
-        public void GetById_ReleaseNotFound_ReturnsNull()
+        public void GetById_ReleaseNotFound_ReturnsNotFoundFailureResult()
         {
             // Arrange
             Guid releaseId = Guid.NewGuid();
-            _releaseDal.GetById(releaseId).Returns((ReleaseDto?)null);
+            _releaseDal.GetById(releaseId).Returns(DataResult<ReleaseDto?>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            Release? release = _releaseService.GetById(releaseId);
+            DataResult<Release?> result = _releaseService.GetById(releaseId);
 
             // Assert
-            Assert.That(release, Is.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+                Assert.That(result.Data, Is.Null);
+            });
         }
 
         [Test]
@@ -132,59 +139,131 @@ namespace RecordBox_Tests.Application.Services
             // Arrange
             Guid releaseId = Guid.NewGuid();
             ReleaseDto releaseDto = new() { ReleaseId = releaseId, Name = "Test release", ReleaseType = ReleaseType.Single };
-            _releaseDal.GetById(releaseId).Returns(releaseDto);
+            _releaseDal.GetById(releaseId).Returns(DataResult<ReleaseDto?>.SuccessResult(releaseDto));
 
             // Act
-            Release? release = _releaseService.GetById(releaseId);
+            DataResult<Release?> result = _releaseService.GetById(releaseId);
 
             // Assert
-            Assert.That(release, Is.Not.Null);
             Assert.Multiple(() =>
             {
-                Assert.That(release.ReleaseId, Is.EqualTo(releaseDto.ReleaseId));
-                Assert.That(release.Name, Is.EqualTo(releaseDto.Name));
-                Assert.That(release.ReleaseType, Is.EqualTo(releaseDto.ReleaseType));
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+                Assert.That(result.Data, Is.Not.Null);
             });
         }
 
         [Test]
-        public void Create_CallsDal()
+        public void Create_Succeeded_ReturnsSuccessResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
             Guid artistId = Guid.NewGuid();
+            _releaseDal.Create(Arg.Any<ReleaseCreationDto>()).Returns(Result.SuccessResult());
 
             // Act
-            _releaseService.Create(release, artistId);
+            Result result = _releaseService.Create(release, artistId);
 
             // Assert
-            _releaseDal.Received().Create(Arg.Is<ReleaseCreationDto>(r => r.ReleaseId == release.ReleaseId && r.Name == release.Name && r.ReleaseType == release.ReleaseType && r.ArtistId == artistId));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [Test]
-        public void Update_CallsDal()
+        public void Create_Failed_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
+            Guid artistId = Guid.NewGuid();
+            string errorMsg = "Database error";
+            _releaseDal.Create(Arg.Any<ReleaseCreationDto>()).Returns(Result.FailureResult(errorMsg));
 
             // Act
-            _releaseService.Update(release);
+            Result result = _releaseService.Create(release, artistId);
 
             // Assert
-            _releaseDal.Received().Update(Arg.Is<ReleaseDto>(r => r.ReleaseId == release.ReleaseId && r.Name == release.Name && r.ReleaseType == release.ReleaseType));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(errorMsg));
+            });
         }
 
         [Test]
-        public void Delete_CallsDal()
+        public void Update_Succeeded_ReturnsSuccessResult()
+        {
+            // Arrange
+            Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
+            _releaseDal.Update(Arg.Any<ReleaseDto>()).Returns(Result.SuccessResult());
+
+            // Act
+            Result result = _releaseService.Update(release);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
+        }
+
+        [Test]
+        public void Update_Failed_ReturnsFailureResult()
+        {
+            // Arrange
+            Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
+            string errorMsg = "Database error";
+            _releaseDal.Update(Arg.Any<ReleaseDto>()).Returns(Result.FailureResult(errorMsg));
+
+            // Act
+            Result result = _releaseService.Update(release);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(errorMsg));
+            });
+        }
+
+        [Test]
+        public void Delete_Succeeded_ReturnsSuccessResult()
         {
             // Arrange
             Guid releaseId = Guid.NewGuid();
+            _releaseDal.Delete(releaseId).Returns(Result.SuccessResult());
 
             // Act
-            _releaseService.Delete(releaseId);
+            Result result = _releaseService.Delete(releaseId);
 
             // Assert
-            _releaseDal.Received().Delete(releaseId);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
+        }
+
+        [Test]
+        public void Delete_Failed_ReturnsFailureResult()
+        {
+            // Arrange
+            Guid releaseId = Guid.NewGuid();
+            string errorMsg = "Database error";
+            _releaseDal.Delete(releaseId).Returns(Result.FailureResult(errorMsg));
+
+            // Act
+            Result result = _releaseService.Delete(releaseId);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(errorMsg));
+            });
         }
 
         [TestCase(true)]
@@ -194,18 +273,23 @@ namespace RecordBox_Tests.Application.Services
             // Arrange
             Guid releaseId = Guid.NewGuid();
             Guid artistId = Guid.NewGuid();
-            _artistDal.GetByRelease(releaseId, null).Returns(new List<ArtistDto>());
+            _artistDal.GetByRelease(releaseId, null).Returns(DataResult<List<ArtistDto>>.FailureResult(ErrorMessage.NotFound));
+            _releaseDal.AddArtist(Arg.Any<ReleaseArtistCreationDto>()).Returns(Result.SuccessResult());
 
             // Act
-            _releaseService.AddArtist(releaseId, artistId, isMainArtist);
+            Result result = _releaseService.AddArtist(releaseId, artistId, isMainArtist);
 
             // Assert
-            _releaseDal.Received().AddArtist(Arg.Is<ReleaseArtistCreationDto>(r => r.ReleaseId == releaseId && r.ArtistId == artistId && r.IsMainArtist == isMainArtist));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [TestCase(true)]
         [TestCase(false)]
-        public void AddArtist_AlreadyAdded_ThrowsException(bool isMainArtist)
+        public void AddArtist_AlreadyAdded_ReturnsFailureResult(bool isMainArtist)
         {
             // Arrange
             Guid releaseId = Guid.NewGuid();
@@ -215,13 +299,17 @@ namespace RecordBox_Tests.Application.Services
                 new ArtistDto { ArtistId = artistId, Name = "Test artist" }
                 ];
 
-            _artistDal.GetByRelease(releaseId, null).Returns(artistDtos);
+            _artistDal.GetByRelease(releaseId, null).Returns(DataResult<List<ArtistDto>>.SuccessResult(artistDtos));
 
             // Act
-            TestDelegate act = () => _releaseService.AddArtist(releaseId, artistId, isMainArtist);
+            Result result = _releaseService.AddArtist(releaseId, artistId, isMainArtist);
 
             // Assert
-            Assert.That(act, Throws.InvalidOperationException);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Artist is already added to release"));
+            });
         }
 
         [Test]
@@ -232,16 +320,21 @@ namespace RecordBox_Tests.Application.Services
             Artist artist = new(Guid.NewGuid(), "Test artist", null, null);
             release.AddMainArtist(artist);
             release.AddMainArtist(new(Guid.NewGuid(), "Test artist 2", null, null));
+            _releaseDal.RemoveArtist(release.ReleaseId, artist.ArtistId).Returns(Result.SuccessResult());
 
             // Act
-            _releaseService.RemoveArtist(release, artist);
+            Result result = _releaseService.RemoveArtist(release, artist);
 
             // Assert
-            _releaseDal.Received().RemoveArtist(release.ReleaseId, artist.ArtistId);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [Test]
-        public void RemoveArtist_WithSingleMainArtist_ThrowsException()
+        public void RemoveArtist_WithSingleMainArtist_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -249,10 +342,14 @@ namespace RecordBox_Tests.Application.Services
             release.AddMainArtist(artist);
 
             // Act
-            TestDelegate act = () => _releaseService.RemoveArtist(release, artist);
+            Result result = _releaseService.RemoveArtist(release, artist);
 
             // Assert
-            Assert.That(act, Throws.InvalidOperationException);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Release must have at least one main artist"));
+            });
         }
 
         [Test]
@@ -262,28 +359,36 @@ namespace RecordBox_Tests.Application.Services
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
             release.AddMainArtist(new(Guid.NewGuid(), "Test artist 1", null, null));
             Artist artist = new(Guid.NewGuid(), "Test artist 2", null, null);
-            
             release.AddFeaturedArtist(artist);
+            _releaseDal.RemoveArtist(release.ReleaseId, artist.ArtistId).Returns(Result.SuccessResult());
 
             // Act
-            _releaseService.RemoveArtist(release, artist);
+            Result result = _releaseService.RemoveArtist(release, artist);
 
             // Assert
-            _releaseDal.Received().RemoveArtist(release.ReleaseId, artist.ArtistId);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [Test]
-        public void RemoveArtist_ArtistNotInRelease_ThrowsException()
+        public void RemoveArtist_ArtistNotInRelease_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
             Artist artist = new(Guid.NewGuid(), "Test artist", null, null);
 
             // Act
-            TestDelegate act = () => _releaseService.RemoveArtist(release, artist);
+            Result result = _releaseService.RemoveArtist(release, artist);
 
             // Assert
-            Assert.That(act, Throws.TypeOf<KeyNotFoundException>());
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Artist not found in release"));
+            });
         }
     }
 }

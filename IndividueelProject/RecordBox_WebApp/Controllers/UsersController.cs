@@ -26,23 +26,30 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Index(UserFilterVM userFilter)
         {
-            List<User> users = _userService.GetAll(name: userFilter?.Name, email: userFilter?.Email, role: userFilter?.Role);
             UserOverviewVM userOverviewVM = new()
             {
                 Filter = userFilter,
                 LoggedInUser = _authHandler.GetLoggedInUserVM()
             };
 
-            foreach (User user in users)
+            DataResult<List<User>> getAllUsersResult = _userService.GetAll(userFilter?.Name, userFilter?.Email, userFilter?.Role);
+
+            if (getAllUsersResult.Success && getAllUsersResult.Data != null)
             {
-                userOverviewVM.Users.Add(new UserItemVM()
+                foreach (User user in getAllUsersResult.Data)
                 {
-                    UserId = user.UserId,
-                    Email = user.Email,
-                    Role = user.Role,
-                    FirstName = user.FirstName,
-                    LastName = user.LastName
-                });
+                    userOverviewVM.Users.Add(new UserItemVM()
+                    {
+                        UserId = user.UserId,
+                        Email = user.Email,
+                        Role = user.Role,
+                        FirstName = user.FirstName,
+                        LastName = user.LastName
+                    });
+                }
+            } else
+            {
+                _notificationHandler.ShowWarningToast(getAllUsersResult.ErrorMessage ?? "No users found");
             }
 
             return View(userOverviewVM);
@@ -62,16 +69,25 @@ namespace RecordBox_WebApp.Controllers
             }
             else
             {
-                User? user = _userService.GetById(id);
+                DataResult<User?> getUserByIdResult = _userService.GetById(id);
 
-                if (user == null)
+                if (getUserByIdResult.Success && getUserByIdResult.Data != null)
                 {
-                    _notificationHandler.ShowErrorToast("User not found");
+                    User? user = getUserByIdResult.Data;
+                    Result updateRoleResult = _userService.UpdateRole(user, (Role)model.SelectedRole!);
+
+                    if (updateRoleResult.Success)
+                    {
+                        _notificationHandler.ShowSuccessToast("Role updated");
+                    }
+                    else
+                    {
+                        _notificationHandler.ShowErrorToast(updateRoleResult.ErrorMessage!);
+                    }
                 }
                 else
                 {
-                    _userService.UpdateRole(user, (Role)model.SelectedRole!);
-                    _notificationHandler.ShowSuccessToast("Role updated");
+                    _notificationHandler.ShowErrorToast(getUserByIdResult.ErrorMessage ?? "User not found");
                 }
             }
 

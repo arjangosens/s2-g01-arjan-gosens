@@ -39,12 +39,21 @@ namespace RecordBox_WebApp.Controllers
 
             if (ModelState.IsValid)
             {
-                if (_userService.GetByEmail(model.Email!) == null)
+                DataResult<User?> existingUserResult = _userService.GetByEmail(model.Email!);
+                if (existingUserResult.Data == null)
                 {
                     User user = new(Guid.NewGuid(), model.FirstName!, model.LastName!, model.Email!, Role.Member, model.Password!);
-                    _userService.Register(user);
-                    _notificationHandler.ShowSuccessToast("User registered");
-                    actionResult = RedirectToAction("Login", "Auth");
+                    Result registerResult = _userService.Register(user);
+
+                    if (registerResult.Success)
+                    {
+                        _notificationHandler.ShowSuccessToast("User registered");
+                        actionResult = RedirectToAction("Login", "Auth");
+                    }
+                    else
+                    {
+                        _notificationHandler.ShowErrorToast($"unable to register user: {registerResult.ErrorMessage ?? "Something went wrong"}");
+                    }
                 }
                 else
                 {
@@ -58,17 +67,24 @@ namespace RecordBox_WebApp.Controllers
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
-            LoginUserVM loginUserVM = new()
-            {
-                ReturnUrl = returnUrl
-            };
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            if (returnUrl != null)
+            if (ModelState.IsValid)
             {
-                _notificationHandler.ShowInfoToast("You must be logged in to do this");
+                LoginUserVM loginUserVM = new()
+                {
+                    ReturnUrl = returnUrl
+                };
+
+                if (returnUrl != null)
+                {
+                    _notificationHandler.ShowInfoToast("You must be logged in to do this");
+                }
+
+                actionResult = View(loginUserVM);
             }
 
-            return View(loginUserVM);
+            return actionResult;
         }
 
         [HttpPost]
@@ -79,7 +95,16 @@ namespace RecordBox_WebApp.Controllers
 
             if (ModelState.IsValid)
             {
-                loggedInUser = _userService.Login(model.Email!, model.Password!);
+                DataResult<User?> loginResult = _userService.Login(model.Email!, model.Password!);
+
+                if (loginResult.Success)
+                {
+                    loggedInUser = loginResult.Data;
+                }
+                else
+                {
+                    _notificationHandler.ShowErrorToast($"Unable to log in: {loginResult.ErrorMessage ?? "Something went wrong"}");
+                }
             }
 
             if (loggedInUser != null)
