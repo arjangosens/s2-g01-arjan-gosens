@@ -57,7 +57,7 @@ namespace RecordBox_Domain.Entities
             Result result = Result.SuccessResult();
             if (!_collectedVariants.Remove(releaseVariant))
             {
-                result = Result.FailureResult("Release variant not found in collected variants");
+                result = Result.FailureResult(ErrorMessage.NotFound);
             }
 
             return result;

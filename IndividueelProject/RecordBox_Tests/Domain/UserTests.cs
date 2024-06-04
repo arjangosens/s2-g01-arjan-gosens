@@ -20,14 +20,18 @@ namespace RecordBox_Tests.Domain
             ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, ReleaseFormat.CD, new DateOnly(2024, 5, 13), "Europe");
 
             // Act
-            user.AddToCollection(releaseVariant);
+            Result result = user.AddToCollection(releaseVariant);
 
             // Assert
-            Assert.That(user.CollectedVariants, Has.Member(releaseVariant));
+            Assert.Multiple(() =>
+            {
+                Assert.That(user.CollectedVariants, Has.Member(releaseVariant));
+                Assert.That(result.Success, Is.True);
+            });
         }
 
         [Test]
-        public void AddToCollection_WithExistingReleaseVariant_ThrowsException()
+        public void AddToCollection_WithExistingReleaseVariant_ReturnsFailureResult()
         {
             // Arrange
             User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
@@ -36,10 +40,16 @@ namespace RecordBox_Tests.Domain
             user.AddToCollection(releaseVariant);
 
             // Act
-            TestDelegate act = () => user.AddToCollection(releaseVariant);
-            
+            Result result = user.AddToCollection(releaseVariant);
+
             // Assert
-            Assert.That(act, Throws.InvalidOperationException);
+            Assert.Multiple(() =>
+            {
+                Assert.That(user.CollectedVariants, Has.Count.EqualTo(1));
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Release variant already exists in collected variants"));
+            });
+
         }
 
         [Test]
@@ -52,14 +62,18 @@ namespace RecordBox_Tests.Domain
             user.AddToCollection(releaseVariant);
 
             // Act
-            user.RemoveFromCollection(releaseVariant);
+            Result result = user.RemoveFromCollection(releaseVariant);
 
             // Assert
-            Assert.That(user.CollectedVariants, Has.No.Member(releaseVariant));
+            Assert.Multiple(() =>
+            {
+                Assert.That(user.CollectedVariants, Has.No.Member(releaseVariant));
+                Assert.That(result.Success, Is.True);
+            });
         }
 
         [Test]
-        public void RemoveFromCollection_WithNonExistingReleaseVariant_ThrowsException()
+        public void RemoveFromCollection_WithNonExistingReleaseVariant_ReturnsFailureResult()
         {
             // Arrange
             User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
@@ -67,10 +81,15 @@ namespace RecordBox_Tests.Domain
             ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, ReleaseFormat.CD, new DateOnly(2024, 5, 13), "Europe");
 
             // Act
-            TestDelegate act = () => user.RemoveFromCollection(releaseVariant);
+            Result result = user.RemoveFromCollection(releaseVariant);
 
             // Assert
-            Assert.That(act, Throws.InstanceOf<KeyNotFoundException>());
+            Assert.Multiple(() =>
+            {
+                Assert.That(user.CollectedVariants, Has.No.Member(releaseVariant));
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
         }
 
         [Test]

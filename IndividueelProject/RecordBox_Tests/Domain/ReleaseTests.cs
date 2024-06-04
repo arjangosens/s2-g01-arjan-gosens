@@ -18,24 +18,34 @@ namespace RecordBox_Tests.Domain
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
 
             // Act
-            release.AddSong("Test song");
+            Result result = release.AddSong("Test song");
 
             // Assert
-            Assert.That(release.Songs, Has.Member("Test song"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(release.Songs, Has.Member("Test song"));
+                Assert.That(result.Success, Is.True);
+            });
         }
 
         [Test]
-        public void AddSong_WithExistingName_ThrowsException()
+        public void AddSong_WithExistingName_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
             release.AddSong("Test song");
 
             // Act
-            TestDelegate act = () => release.AddSong("Test song");
+            Result result = release.AddSong("Test song");
 
             // Assert
-            Assert.That(act, Throws.InvalidOperationException);
+            Assert.Multiple(() =>
+            {
+
+                Assert.That(release.Songs.Count, Is.EqualTo(1));
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Song already exists in release"));
+            });
         }
 
         [Test]
@@ -46,23 +56,31 @@ namespace RecordBox_Tests.Domain
             release.AddSong("Test song");
 
             // Act
-            release.RemoveSong("Test song");
+            Result result = release.RemoveSong("Test song");
 
             // Assert
-            Assert.That(release.Songs, Has.No.Member("Test song"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(release.Songs, Has.No.Member("Test song"));
+                Assert.That(result.Success, Is.True);
+            });
         }
 
         [Test]
-        public void RemoveSong_WithNonExistingSong_ThrowsException()
+        public void RemoveSong_WithNonExistingSong_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
 
             // Act
-            TestDelegate act = () => release.RemoveSong("Non existing song");
+            Result result = release.RemoveSong("Non existing song");
 
             // Assert
-            Assert.That(act, Throws.TypeOf<KeyNotFoundException>());
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Song not found in release"));
+            });
         }
 
         [Test]
@@ -73,14 +91,18 @@ namespace RecordBox_Tests.Domain
             Artist artist = new(Guid.NewGuid(), "Test artist", null, null);
 
             // Act
-            release.AddMainArtist(artist);
+            Result result = release.AddMainArtist(artist);
 
             // Assert
-            Assert.That(release.MainArtists, Has.Member(artist));
+            Assert.Multiple(() =>
+            {
+                Assert.That(release.MainArtists, Has.Member(artist));
+                Assert.That(result.Success, Is.True);
+            });
         }
 
         [Test]
-        public void AddMainArtist_WithExistingMainArtist_ThrowsException()
+        public void AddMainArtist_WithExistingMainArtist_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -88,14 +110,18 @@ namespace RecordBox_Tests.Domain
             release.AddMainArtist(artist);
 
             // Act
-            TestDelegate act = () => release.AddMainArtist(artist);
+            Result result = release.AddMainArtist(artist);
 
             // Assert
-            Assert.That(act, Throws.InvalidOperationException);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Artist already exists in release"));
+            });
         }
 
         [Test]
-        public void AddMainArtist_WithExistingFeaturedArtist_ThrowsException()
+        public void AddMainArtist_WithExistingFeaturedArtist_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -103,10 +129,15 @@ namespace RecordBox_Tests.Domain
             release.AddFeaturedArtist(artist);
 
             // Act
-            TestDelegate act = () => release.AddMainArtist(artist);
+            Result result = release.AddMainArtist(artist);
 
             // Assert
-            Assert.That(act, Throws.InvalidOperationException);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Artist already exists in release"));
+                Assert.That(release.MainArtists, Has.No.Member(artist));
+            });
         }
 
         [Test]
@@ -117,14 +148,18 @@ namespace RecordBox_Tests.Domain
             Artist artist = new(Guid.NewGuid(), "Test artist", null, null);
 
             // Act
-            release.AddFeaturedArtist(artist);
+            Result result = release.AddFeaturedArtist(artist);
 
             // Assert
-            Assert.That(release.FeaturedArtists, Has.Member(artist));
+            Assert.Multiple(() =>
+            {
+                Assert.That(release.FeaturedArtists, Has.Member(artist));
+                Assert.That(result.Success, Is.True);
+            });
         }
 
         [Test]
-        public void AddFeaturedArtist_WithExistingMainArtist_ThrowsException()
+        public void AddFeaturedArtist_WithExistingMainArtist_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -132,14 +167,19 @@ namespace RecordBox_Tests.Domain
             release.AddMainArtist(artist);
 
             // Act
-            TestDelegate act = () => release.AddFeaturedArtist(artist);
+            Result result = release.AddFeaturedArtist(artist);
 
             // Assert
-            Assert.That(act, Throws.InvalidOperationException);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Artist already exists in release"));
+                Assert.That(release.FeaturedArtists, Has.No.Member(artist));
+            });
         }
 
         [Test]
-        public void AddFeaturedArtist_WithExistingFeaturedArtist_ThrowsException()
+        public void AddFeaturedArtist_WithExistingFeaturedArtist_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -147,10 +187,16 @@ namespace RecordBox_Tests.Domain
             release.AddFeaturedArtist(artist);
 
             // Act
-            TestDelegate act = () => release.AddFeaturedArtist(artist);
+            Result result = release.AddFeaturedArtist(artist);
 
             // Assert
-            Assert.That(act, Throws.InvalidOperationException);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Artist already exists in release"));
+            });
+
+
         }
 
         [Test]
@@ -163,14 +209,19 @@ namespace RecordBox_Tests.Domain
             release.AddMainArtist(artistToDelete);
 
             // Act
-            release.RemoveArtist(artistToDelete);
+            Result result = release.RemoveArtist(artistToDelete);
 
             // Assert
-            Assert.That(release.MainArtists, Has.No.Member(artistToDelete));
+            Assert.Multiple(() =>
+            {
+                Assert.That(release.MainArtists, Has.Count.EqualTo(1));
+                Assert.That(release.MainArtists, Has.No.Member(artistToDelete));
+                Assert.That(result.Success, Is.True);
+            });
         }
 
         [Test]
-        public void RemoveArtist_WithSingleExistingMainArtist_ThrowsException()
+        public void RemoveArtist_WithSingleExistingMainArtist_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -178,10 +229,15 @@ namespace RecordBox_Tests.Domain
             release.AddMainArtist(artist);
 
             // Act
-            TestDelegate act = () => release.RemoveArtist(artist);
+            Result result = release.RemoveArtist(artist);
 
             // Assert
-            Assert.That(act, Throws.InvalidOperationException);
+            Assert.Multiple(() =>
+            {
+                Assert.That(release.MainArtists, Has.Count.EqualTo(1));
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Release must have at least one main artist"));
+            });
         }
 
         [Test]
@@ -193,23 +249,31 @@ namespace RecordBox_Tests.Domain
             release.AddFeaturedArtist(artist);
 
             // Act
-            release.RemoveArtist(artist);
+            Result result = release.RemoveArtist(artist);
 
             // Assert
-            Assert.That(release.FeaturedArtists, Has.No.Member(artist));
+            Assert.Multiple(() =>
+            {
+                Assert.That(release.FeaturedArtists, Has.No.Member(artist));
+                Assert.That(result.Success, Is.True);
+            });
         }
 
         [Test]
-        public void RemoveArtist_WithNonExistingArtist_ThrowsException()
+        public void RemoveArtist_WithNonExistingArtist_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
 
             // Act
-            TestDelegate act = () => release.RemoveArtist(new(Guid.NewGuid(), "Non existing artist", null, null));
+            Result result = release.RemoveArtist(new(Guid.NewGuid(), "Non existing artist", null, null));
 
             // Assert
-            Assert.That(act, Throws.TypeOf<KeyNotFoundException>());
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Artist not found in release"));
+            });
         }
 
         [Test]
