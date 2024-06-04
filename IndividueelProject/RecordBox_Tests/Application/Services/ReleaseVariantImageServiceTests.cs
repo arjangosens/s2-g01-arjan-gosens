@@ -3,6 +3,7 @@ using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,27 +30,35 @@ namespace RecordBox_Tests.Application.Services
             // Arrange
             Guid rvImageId = Guid.NewGuid();
             byte[] imageData = [0x00, 0x01, 0x02, 0x03];
-            _releaseVariantImageDal.GetImageData(rvImageId).Returns(imageData);
+            _releaseVariantImageDal.GetImageData(rvImageId).Returns(DataResult<byte[]?>.SuccessResult(imageData));
 
             // Act
-            byte[]? result = _releaseVariantImageService.GetImageData(rvImageId);
+            DataResult<byte[]?> result = _releaseVariantImageService.GetImageData(rvImageId);
 
-            // Assert
-            Assert.That(result, Is.EqualTo(imageData));
+            Assert.Multiple(() =>
+            {
+                // Assert
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Is.EqualTo(imageData));
+            });
         }
 
         [Test]
-        public void GetImageData_NotFound_ReturnsNull()
+        public void GetImageData_NotFound_ReturnsNotFoundFailureResult()
         {
             // Arrange
             Guid rvImageId = Guid.NewGuid();
-            _releaseVariantImageDal.GetImageData(rvImageId).Returns((byte[]?)null);
+            _releaseVariantImageDal.GetImageData(rvImageId).Returns(DataResult<byte[]?>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            byte[]? result = _releaseVariantImageService.GetImageData(rvImageId);
+            DataResult<byte[]?> result = _releaseVariantImageService.GetImageData(rvImageId);
 
             // Assert
-            Assert.That(result, Is.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
         }
 
         [Test]
@@ -67,27 +76,35 @@ namespace RecordBox_Tests.Application.Services
                 IsThumbnail = rvImage.IsThumbnail
             };
 
-            _releaseVariantImageDal.GetInfoById(rvImageId).Returns(rvImageInfoDto);
+            _releaseVariantImageDal.GetInfoById(rvImageId).Returns(DataResult<ReleaseVariantImageInfoDto?>.SuccessResult(rvImageInfoDto));
 
             // Act
-            ReleaseVariantImage? result = _releaseVariantImageService.GetInfo(rvImageId);
+            DataResult<ReleaseVariantImage?> result = _releaseVariantImageService.GetInfo(rvImageId);
 
             // Assert
-            Assert.That(result, Is.EqualTo(rvImage));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Is.EqualTo(rvImage));
+            });
         }
 
         [Test]
-        public void GetInfo_NotFound_ReturnsNull()
+        public void GetInfo_NotFound_ReturnsNotFoundFailureResult()
         {
             // Arrange
             Guid rvImageId = Guid.NewGuid();
-            _releaseVariantImageDal.GetInfoById(rvImageId).Returns((ReleaseVariantImageInfoDto?)null);
+            _releaseVariantImageDal.GetInfoById(rvImageId).Returns(DataResult<ReleaseVariantImageInfoDto?>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            ReleaseVariantImage? result = _releaseVariantImageService.GetInfo(rvImageId);
+            DataResult<ReleaseVariantImage?> result = _releaseVariantImageService.GetInfo(rvImageId);
 
             // Assert
-            Assert.That(result, Is.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
         }
     }
 }

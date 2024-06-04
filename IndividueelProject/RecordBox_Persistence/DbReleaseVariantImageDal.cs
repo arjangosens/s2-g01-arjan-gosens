@@ -132,7 +132,7 @@ namespace RecordBox_Persistence
                 }
 
                 CloseConnection();
-                result = DataResult<byte[]?>.SuccessResult(data);
+                result = GetDataResult(data);
             }
             catch (Exception ex)
             {
@@ -171,7 +171,7 @@ namespace RecordBox_Persistence
                 }
 
                 CloseConnection();
-                result = DataResult<ReleaseVariantImageInfoDto?>.SuccessResult(rvImage);
+                result = GetDataResult(rvImage);
             }
             catch (Exception ex)
             {
