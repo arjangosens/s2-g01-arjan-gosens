@@ -3,6 +3,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
 using RecordBox_Application.Utilities;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_Application.Services
 {
@@ -15,59 +16,128 @@ namespace RecordBox_Application.Services
             _userDal = userDal;
         }
 
-        public void Register(User user)
+        public Result Register(User user)
         {
-            UserDto? existingUser = _userDal.GetByEmail(user.Email);
-            if (existingUser != null)
+            Result result;
+            DataResult<UserDto?> existingUserResult = _userDal.GetByEmail(user.Email);
+            if (existingUserResult.Success && existingUserResult.Data != null)
             {
-                throw new ArgumentException("User with that email already exists");
+                result = Result.FailureResult("User with that email already exists");
             }
             else if (user.Password == null)
             {
-                throw new ArgumentNullException(nameof(user), "User.Password cannot be null");
+                result = Result.FailureResult("Password is required");
+            }
+            else
+            {
+                user.Password = PasswordUtils.HashPassword(user.Password);
+                UserCreationDto dto = UserMapper.ToUserCreationDto(user);
+                result = _userDal.Create(dto);
             }
 
-            user.Password = PasswordHandler.HashPassword(user.Password);
-            UserCreationDto dto = UserMapper.ToUserCreationDto(user);
-            _userDal.Create(dto);
+            return result;
         }
 
-        public User? GetByEmail(string email)
+        public DataResult<List<User>> GetAll(string? name = null, string? email = null, Role? role = null)
         {
-            UserDto? dto = _userDal.GetByEmail(email);
-
-            if (dto == null)
+            DataResult<List<User>> result;
+            UserFilterDto filterDto = new()
             {
-                return null;
+                Name = name,
+                Email = email,
+                Role = role
+            };
+
+            DataResult<List<UserCollectionItemDto>> getAllUsersResult = _userDal.GetAll(filterDto);
+            List<User> users = [];
+
+            if (getAllUsersResult.Success)
+            {
+                foreach (UserCollectionItemDto dto in getAllUsersResult.Data!)
+                {
+                    users.Add(UserMapper.ToDomain(dto));
+                }
+
+                result = DataResult<List<User>>.SuccessResult(users);
+            }
+            else
+            {
+                result = DataResult<List<User>>.FailureResult(getAllUsersResult.ErrorMessage!);
             }
 
-            return UserMapper.ToDomain(dto);
+            return result;
         }
 
-        public User? GetById(Guid id)
+        public DataResult<User?> GetByEmail(string email)
         {
-            User? user = null;
-            UserDto? dto = _userDal.GetById(id);
+            DataResult<User?> result;
+            DataResult<UserDto?> getUserByEmailResult = _userDal.GetByEmail(email);
 
-            if (dto != null)
+            if (getUserByEmailResult.Success && getUserByEmailResult.Data != null)
             {
-                user = UserMapper.ToDomain(dto);
+                result = DataResult<User?>.SuccessResult(UserMapper.ToDomain(getUserByEmailResult.Data));
+            }
+            else
+            {
+                result = DataResult<User?>.FailureResult(getUserByEmailResult.ErrorMessage!);
             }
 
-            return user;
+            return result;
         }
 
-        public User? Login(string email, string password)
+        public DataResult<User?> GetById(Guid id)
         {
-            UserDto? dto = _userDal.GetByEmail(email, true);
-            User? user = null;
+            DataResult<User?> result;
+            DataResult<UserDto?> getUserByIdResult = _userDal.GetById(id);
 
-            if (dto != null && PasswordHandler.VerifyPassword(password, dto.Password!))
+            if (getUserByIdResult.Success && getUserByIdResult.Data != null)
             {
-                user = UserMapper.ToDomain(dto);
+                result = DataResult<User?>.SuccessResult(UserMapper.ToDomain(getUserByIdResult.Data));
+            }
+            else
+            {
+                result = DataResult<User?>.FailureResult(getUserByIdResult.ErrorMessage!);
             }
 
-            return user;
+            return result;
+        }
+
+        public DataResult<User?> Login(string email, string password)
+        {
+            DataResult<UserDto?> getByEmailResult = _userDal.GetByEmail(email, true);
+            DataResult<User?> result;
+
+            if (getByEmailResult.Success && getByEmailResult.Data != null && PasswordUtils.VerifyPassword(password, getByEmailResult.Data.Password!))
+            {
+                result = DataResult<User?>.SuccessResult(UserMapper.ToDomain(getByEmailResult.Data));
+            }
+            else
+            {
+                result = DataResult<User?>.FailureResult("Invalid email or password");
+            }
+
+            return result;
+        }
+
+        public Result UpdateRole(User user, Role role)
+        {
+            UpdateUserDto updateUserDto = new()
+            {
+                UserId = user.UserId,
+                Role = role
+            };
+
+            return _userDal.Update(updateUserDto);
+        }
+
+        public Result Update(User user)
+        {
+            if (user.Password != null)
+            {
+                user.Password = PasswordUtils.HashPassword(user.Password);
+            }
+
+           return _userDal.Update(UserMapper.ToUpdateUserDto(user));
         }
     }
 }

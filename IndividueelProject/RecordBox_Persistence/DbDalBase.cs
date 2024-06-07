@@ -1,10 +1,6 @@
-﻿using Microsoft.Data.SqlClient;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+using Microsoft.Data.SqlClient;
+using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 namespace RecordBox_Persistence
 {
     public abstract class DbDalBase : IDisposable
@@ -14,7 +10,8 @@ namespace RecordBox_Persistence
 
         protected DbDalBase()
         {
-            string? connectionString = Environment.GetEnvironmentVariable("RECORDBOX_DB");
+            string? connectionString = Environment.GetEnvironmentVariable("RECORDBOX_DB") ?? "Password = 8zb6MbejAcQku3; Persist Security Info = True; User ID = dbi535145_recordbox; Initial Catalog = dbi535145_recordbox; Data Source = mssqlstud.fhict.local; TrustServerCertificate = True";
+            
             if (!string.IsNullOrEmpty(connectionString))
             {
                 _connectionString = connectionString;
@@ -59,5 +56,34 @@ namespace RecordBox_Persistence
             connection.Dispose();
         }
 
+        protected static DataResult<List<T>> GetListDataResult<T>(List<T> items)
+        {
+            DataResult<List<T>> result;
+            if (items.Count > 0)
+            {
+                result = DataResult<List<T>>.SuccessResult(items);
+            }
+            else
+            {
+                result = DataResult<List<T>>.FailureResult(ErrorMessage.NotFound);
+            }
+
+            return result;
+        }
+
+        protected static DataResult<T> GetDataResult<T>(T item)
+        {
+            DataResult<T> result;
+            if (!object.Equals(item, default(T)))
+            {
+                result = DataResult<T>.SuccessResult(item);
+            }
+            else
+            {
+                result = DataResult<T>.FailureResult(ErrorMessage.NotFound);
+            }
+
+            return result;
+        }
     }
 }

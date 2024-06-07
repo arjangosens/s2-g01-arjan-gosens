@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.User;
 using System.Security.Claims;
@@ -15,11 +16,13 @@ namespace RecordBox_WebApp.Controllers
     {
         private readonly UserService _userService;
         private readonly NotificationHandler _notificationHandler;
+        private readonly AuthHandler _authHandler;
 
         public AuthController(IUserDal userDal)
         {
             _userService = new UserService(userDal);
             _notificationHandler = new NotificationHandler(this);
+            _authHandler = new AuthHandler(_userService, this);
         }
 
         [HttpGet]
@@ -36,12 +39,21 @@ namespace RecordBox_WebApp.Controllers
 
             if (ModelState.IsValid)
             {
-                if (_userService.GetByEmail(model.Email!) == null)
+                DataResult<User?> existingUserResult = _userService.GetByEmail(model.Email!);
+                if (existingUserResult.Data == null)
                 {
-                    User user = new(Guid.NewGuid(), model.FirstName!, model.LastName!, model.Email!, model.Password!);
-                    _userService.Register(user);
-                    _notificationHandler.ShowSuccessToast("User registered");
-                    actionResult = RedirectToAction("Login", "Auth");
+                    User user = new(Guid.NewGuid(), model.FirstName!, model.LastName!, model.Email!, Role.Member, model.Password!);
+                    Result registerResult = _userService.Register(user);
+
+                    if (registerResult.Success)
+                    {
+                        _notificationHandler.ShowSuccessToast("User registered");
+                        actionResult = RedirectToAction("Login", "Auth");
+                    }
+                    else
+                    {
+                        _notificationHandler.ShowErrorToast($"unable to register user: {registerResult.ErrorMessage ?? "Something went wrong"}");
+                    }
                 }
                 else
                 {
@@ -55,17 +67,24 @@ namespace RecordBox_WebApp.Controllers
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
-            LoginUserVM loginUserVM = new()
-            {
-                ReturnUrl = returnUrl
-            };
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            if (returnUrl != null)
+            if (ModelState.IsValid)
             {
-                _notificationHandler.ShowInfoToast("You must be logged in to do this");
+                LoginUserVM loginUserVM = new()
+                {
+                    ReturnUrl = returnUrl
+                };
+
+                if (returnUrl != null)
+                {
+                    _notificationHandler.ShowInfoToast("You must be logged in to do this");
+                }
+
+                actionResult = View(loginUserVM);
             }
 
-            return View(loginUserVM);
+            return actionResult;
         }
 
         [HttpPost]
@@ -76,20 +95,21 @@ namespace RecordBox_WebApp.Controllers
 
             if (ModelState.IsValid)
             {
-                loggedInUser = _userService.Login(model.Email!, model.Password!);
+                DataResult<User?> loginResult = _userService.Login(model.Email!, model.Password!);
+
+                if (loginResult.Success)
+                {
+                    loggedInUser = loginResult.Data;
+                }
+                else
+                {
+                    _notificationHandler.ShowErrorToast($"Unable to log in: {loginResult.ErrorMessage ?? "Something went wrong"}");
+                }
             }
 
             if (loggedInUser != null)
             {
-                List<Claim> claims =
-                    [
-                    new Claim(ClaimTypes.NameIdentifier, loggedInUser.UserId.ToString()),
-                    new Claim(ClaimTypes.Name, $"{loggedInUser.FirstName} {loggedInUser.LastName}")
-                    ];
-
-                ClaimsIdentity claimsIdentity = new(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
-
+                await _authHandler.SignIn(loggedInUser);
                 _notificationHandler.ShowSuccessToast($"Logged in as {loggedInUser.FirstName} {loggedInUser.LastName}");
 
                 if (!string.IsNullOrEmpty(model.ReturnUrl))
@@ -113,7 +133,7 @@ namespace RecordBox_WebApp.Controllers
         [Authorize]
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await _authHandler.SignOut();
             _notificationHandler.ShowSuccessToast("Logged out");
             return RedirectToAction("Index", "Artists");
         }

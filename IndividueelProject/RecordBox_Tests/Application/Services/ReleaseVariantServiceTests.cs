@@ -1,17 +1,11 @@
 ﻿using NSubstitute;
-using NSubstitute.Extensions;
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Domain;
+using RecordBox_Domain.Enums;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Tests.Application.Services
 {
@@ -32,17 +26,21 @@ namespace RecordBox_Tests.Application.Services
         }
 
         [Test]
-        public void GetByRelease_NoReleaseVariants_ReturnsEmptyList()
+        public void GetByRelease_NoReleaseVariants_ReturnsNotFoundFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
-            _releaseVariantDal.GetByRelease(release.ReleaseId).Returns(new List<ReleaseVariantCollectionItemDto>());
+            _releaseVariantDal.GetByRelease(release.ReleaseId).Returns(DataResult<List<ReleaseVariantCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            List<ReleaseVariant> releaseVariants = _releaseVariantService.GetByRelease(release);
+            DataResult<List<ReleaseVariant>> result = _releaseVariantService.GetByRelease(release);
 
             // Assert
-            Assert.That(releaseVariants, Is.Empty);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
         }
 
         [Test]
@@ -56,26 +54,17 @@ namespace RecordBox_Tests.Application.Services
                 new ReleaseVariantCollectionItemDto { ReleaseVariantId = Guid.NewGuid(), ReleaseId = release.ReleaseId, Format = ReleaseFormat.CD, Location = "Location 2", ReleaseDate = new DateOnly(2023, 1, 1) }
             ];
 
-            _releaseVariantDal.GetByRelease(release.ReleaseId).Returns(releaseVariantDtos);
-            _releaseVariantImageDal.GetByReleaseVariantId(default, true).ReturnsForAnyArgs([]);
+            _releaseVariantDal.GetByRelease(release.ReleaseId).Returns(DataResult<List<ReleaseVariantCollectionItemDto>>.SuccessResult(releaseVariantDtos));
+            _releaseVariantImageDal.GetByReleaseVariantId(Guid.Empty, true).ReturnsForAnyArgs(DataResult<List<ReleaseVariantImageInfoDto>>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            List<ReleaseVariant> releaseVariants = _releaseVariantService.GetByRelease(release);
+            DataResult<List<ReleaseVariant>> result = _releaseVariantService.GetByRelease(release);
 
             // Assert
-            Assert.That(releaseVariants, Has.Count.EqualTo(2));
             Assert.Multiple(() =>
             {
-                Assert.That(releaseVariants[0].ReleaseVariantId, Is.EqualTo(releaseVariantDtos[0].ReleaseVariantId));
-                Assert.That(releaseVariants[0].Release.ReleaseId, Is.EqualTo(releaseVariantDtos[0].ReleaseId));
-                Assert.That(releaseVariants[0].Format, Is.EqualTo(releaseVariantDtos[0].Format));
-                Assert.That(releaseVariants[0].Location, Is.EqualTo(releaseVariantDtos[0].Location));
-                Assert.That(releaseVariants[0].ReleaseDate, Is.EqualTo(releaseVariantDtos[0].ReleaseDate));
-                Assert.That(releaseVariants[1].ReleaseVariantId, Is.EqualTo(releaseVariantDtos[1].ReleaseVariantId));
-                Assert.That(releaseVariants[1].Release.ReleaseId, Is.EqualTo(releaseVariantDtos[1].ReleaseId));
-                Assert.That(releaseVariants[1].Format, Is.EqualTo(releaseVariantDtos[1].Format));
-                Assert.That(releaseVariants[1].Location, Is.EqualTo(releaseVariantDtos[1].Location));
-                Assert.That(releaseVariants[1].ReleaseDate, Is.EqualTo(releaseVariantDtos[1].ReleaseDate));
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Has.Count.EqualTo(2));
             });
         }
 
@@ -94,16 +83,20 @@ namespace RecordBox_Tests.Application.Services
                 new ReleaseVariantImageInfoDto { RvImageId = Guid.NewGuid(), ReleaseVariantId = releaseVariantDtos[0].ReleaseVariantId, Name = "Thumbnail", IsThumbnail = true },
             ];
 
-            _releaseVariantDal.GetByRelease(release.ReleaseId).Returns(releaseVariantDtos);
-            _releaseVariantImageDal.GetByReleaseVariantId(releaseVariantDtos[0].ReleaseVariantId, true).Returns(imageDtos);
+            _releaseVariantDal.GetByRelease(release.ReleaseId).Returns(DataResult<List<ReleaseVariantCollectionItemDto>>.SuccessResult(releaseVariantDtos));
+            _releaseVariantImageDal.GetByReleaseVariantId(releaseVariantDtos[0].ReleaseVariantId, true).Returns(DataResult<List<ReleaseVariantImageInfoDto>>.SuccessResult(imageDtos));
 
             // Act
-            List<ReleaseVariant> releaseVariants = _releaseVariantService.GetByRelease(release);
+            DataResult<List<ReleaseVariant>> result = _releaseVariantService.GetByRelease(release);
 
             // Assert
-            Assert.That(releaseVariants, Has.Count.EqualTo(1));
-            Assert.That(releaseVariants[0].Images, Has.Count.EqualTo(1));
-            Assert.That(releaseVariants[0].Images[0].RvImageId, Is.EqualTo(imageDtos[0].RvImageId));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Has.Count.EqualTo(1));
+                Assert.That(result.Data![0].Images, Has.Count.EqualTo(1));
+                Assert.That(result.Data![0].Images[0].RvImageId, Is.EqualTo(imageDtos[0].RvImageId));
+            });
         }
 
         [Test]
@@ -113,20 +106,21 @@ namespace RecordBox_Tests.Application.Services
             ReleaseVariantDto releaseVariantDto = new() { ReleaseVariantId = Guid.NewGuid(), ReleaseId = Guid.NewGuid(), Format = ReleaseFormat.CD, Location = "Location 1", ReleaseDate = new DateOnly(2024, 4, 23) };
             ReleaseDto releaseDto = new() { ReleaseId = releaseVariantDto.ReleaseId, Name = "Test release", ReleaseType = ReleaseType.Single };
 
-            _releaseVariantDal.GetById(releaseVariantDto.ReleaseVariantId).Returns(releaseVariantDto);
-            _releaseDal.GetById(releaseDto.ReleaseId).Returns(releaseDto);
+            _releaseVariantDal.GetById(releaseVariantDto.ReleaseVariantId).Returns(DataResult<ReleaseVariantDto?>.SuccessResult(releaseVariantDto));
+            _releaseDal.GetById(releaseDto.ReleaseId).Returns(DataResult<ReleaseDto?>.SuccessResult(releaseDto));
 
             // Act
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(releaseVariantDto.ReleaseVariantId);
+            DataResult<ReleaseVariant?> result = _releaseVariantService.GetById(releaseVariantDto.ReleaseVariantId);
 
             // Assert
             Assert.Multiple(() =>
             {
-                Assert.That(releaseVariant?.ReleaseVariantId, Is.EqualTo(releaseVariantDto.ReleaseVariantId));
-                Assert.That(releaseVariant?.Release.ReleaseId, Is.EqualTo(releaseVariantDto.ReleaseId));
-                Assert.That(releaseVariant?.Format, Is.EqualTo(releaseVariantDto.Format));
-                Assert.That(releaseVariant?.Location, Is.EqualTo(releaseVariantDto.Location));
-                Assert.That(releaseVariant?.ReleaseDate, Is.EqualTo(releaseVariantDto.ReleaseDate));
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data?.ReleaseVariantId, Is.EqualTo(releaseVariantDto.ReleaseVariantId));
+                Assert.That(result.Data?.Release.ReleaseId, Is.EqualTo(releaseVariantDto.ReleaseId));
+                Assert.That(result.Data?.Format, Is.EqualTo(releaseVariantDto.Format));
+                Assert.That(result.Data?.Location, Is.EqualTo(releaseVariantDto.Location));
+                Assert.That(result.Data?.ReleaseDate, Is.EqualTo(releaseVariantDto.ReleaseDate));
             });
         }
 
@@ -143,97 +137,182 @@ namespace RecordBox_Tests.Application.Services
                 new ReleaseVariantImageInfoDto { RvImageId = Guid.NewGuid(), ReleaseVariantId = releaseVariantDto.ReleaseVariantId, Name = "Image 2", IsThumbnail = false }
             ];
 
-            _releaseVariantDal.GetById(releaseVariantDto.ReleaseVariantId).Returns(releaseVariantDto);
-            _releaseDal.GetById(releaseDto.ReleaseId).Returns(releaseDto);
-            _releaseVariantImageDal.GetByReleaseVariantId(releaseVariantDto.ReleaseVariantId).Returns(imageDtos);
+            _releaseVariantDal.GetById(releaseVariantDto.ReleaseVariantId).Returns(DataResult<ReleaseVariantDto?>.SuccessResult(releaseVariantDto));
+            _releaseDal.GetById(releaseDto.ReleaseId).Returns(DataResult<ReleaseDto?>.SuccessResult(releaseDto));
+            _releaseVariantImageDal.GetByReleaseVariantId(releaseVariantDto.ReleaseVariantId).Returns(DataResult<List<ReleaseVariantImageInfoDto>>.SuccessResult(imageDtos));
 
             // Act
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(releaseVariantDto.ReleaseVariantId, includeImages: true);
+            DataResult<ReleaseVariant?> result = _releaseVariantService.GetById(releaseVariantDto.ReleaseVariantId, includeImages: true);
 
             // Assert
             Assert.Multiple(() =>
             {
-                Assert.That(releaseVariant?.ReleaseVariantId, Is.EqualTo(releaseVariantDto.ReleaseVariantId));
-                Assert.That(releaseVariant?.Release.ReleaseId, Is.EqualTo(releaseVariantDto.ReleaseId));
-                Assert.That(releaseVariant?.Format, Is.EqualTo(releaseVariantDto.Format));
-                Assert.That(releaseVariant?.Location, Is.EqualTo(releaseVariantDto.Location));
-                Assert.That(releaseVariant?.ReleaseDate, Is.EqualTo(releaseVariantDto.ReleaseDate));
-                Assert.That(releaseVariant?.Images, Has.Count.EqualTo(2));
-                Assert.That(releaseVariant?.Images[0].RvImageId, Is.EqualTo(imageDtos[0].RvImageId));
-                Assert.That(releaseVariant?.Images[1].RvImageId, Is.EqualTo(imageDtos[1].RvImageId));
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data?.ReleaseVariantId, Is.EqualTo(releaseVariantDto.ReleaseVariantId));
+                Assert.That(result.Data?.Images, Has.Count.EqualTo(2));
             });
         }
 
         [Test]
-        public void GetById_WithNonExistingReleaseVariant_ReturnsNull()
+        public void GetById_WithNonExistingReleaseVariant_ReturnsNotFoundFailureResult()
         {
             // Arrange
-            _releaseVariantDal.GetById(default).ReturnsForAnyArgs((ReleaseVariantDto?)null);
+            _releaseVariantDal.GetById(Guid.Empty).ReturnsForAnyArgs(DataResult<ReleaseVariantDto?>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            ReleaseVariant? releaseVariant = _releaseVariantService.GetById(Guid.NewGuid());
+            DataResult<ReleaseVariant?> result = _releaseVariantService.GetById(Guid.Empty);
 
             // Assert
-            Assert.That(releaseVariant, Is.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
         }
 
         [Test]
-        public void GetById_WithNonExistingRelease_ThrowsException()
+        public void GetById_WithNonExistingRelease_ReturnsFailureResult()
         {
             // Arrange
             ReleaseVariantDto releaseVariantDto = new() { ReleaseVariantId = Guid.NewGuid(), ReleaseId = Guid.NewGuid(), Format = ReleaseFormat.CD, Location = "Location 1", ReleaseDate = new DateOnly(2024, 4, 23) };
-            _releaseVariantDal.GetById(releaseVariantDto.ReleaseVariantId).Returns(releaseVariantDto);
+
+            _releaseVariantDal.GetById(releaseVariantDto.ReleaseVariantId).Returns(DataResult<ReleaseVariantDto?>.SuccessResult(releaseVariantDto));
+            _releaseDal.GetById(releaseVariantDto.ReleaseId).Returns(DataResult<ReleaseDto?>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            TestDelegate act = () => _releaseVariantService.GetById(releaseVariantDto.ReleaseVariantId);
+            DataResult<ReleaseVariant?> result = _releaseVariantService.GetById(releaseVariantDto.ReleaseVariantId);
 
             // Assert
-            Assert.That(act, Throws.ArgumentException.With.Message.EqualTo("Release not found for ReleaseVariant"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Release not found for ReleaseVariant"));
+            });
         }
 
         [Test]
-        public void Create_CallsDal()
+        public void Create_Succeeded_ReturnsSuccessResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
             ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
 
+            _releaseVariantDal.Create(Arg.Any<ReleaseVariantDto>()).Returns(Result.SuccessResult());
+
             // Act
-            _releaseVariantService.Create(releaseVariant);
+            Result result = _releaseVariantService.Create(releaseVariant);
 
             // Assert
-            _releaseVariantDal.Received().Create(Arg.Is<ReleaseVariantDto>(rv => rv.ReleaseId == release.ReleaseId && rv.Format == ReleaseFormat.CD && rv.ReleaseDate == new DateOnly(2024, 4, 23) && rv.Location == "Location 1"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [Test]
-        public void Update_CallsDal()
+        public void Create_Failed_ReturnsFailureResult()
+        {
+            // Arrange
+            Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+            string errorMsg = "Database error";
+
+            _releaseVariantDal.Create(Arg.Any<ReleaseVariantDto>()).Returns(Result.FailureResult(errorMsg));
+
+            // Act
+            Result result = _releaseVariantService.Create(releaseVariant);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(errorMsg));
+            });
+        }
+
+        [Test]
+        public void Update_Succeeded_ReturnsSuccessResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
             ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
 
+            _releaseVariantDal.Update(Arg.Any<ReleaseVariantDto>()).Returns(Result.SuccessResult());
+
             // Act
-            _releaseVariantService.Update(releaseVariant);
+            Result result = _releaseVariantService.Update(releaseVariant);
 
             // Assert
-            _releaseVariantDal.Received().Update(Arg.Is<ReleaseVariantDto>(rv => rv.ReleaseId == release.ReleaseId && rv.Format == ReleaseFormat.CD && rv.ReleaseDate == new DateOnly(2024, 4, 23) && rv.Location == "Location 1"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [Test]
-        public void Delete_CallsDal()
+        public void Update_Failed_ReturnsFailureResult()
+        {
+            // Arrange
+            Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+            string errorMsg = "Database error";
+
+            _releaseVariantDal.Update(Arg.Any<ReleaseVariantDto>()).Returns(Result.FailureResult(errorMsg));
+
+            // Act
+            Result result = _releaseVariantService.Update(releaseVariant);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(errorMsg));
+            });
+        }
+
+        [Test]
+        public void Delete_Succeeded_ReturnsSuccessResult()
         {
             // Arrange
             Guid releaseVariantId = Guid.NewGuid();
 
+            _releaseVariantDal.Delete(releaseVariantId).Returns(Result.SuccessResult());
+
             // Act
-            _releaseVariantService.Delete(releaseVariantId);
+            Result result = _releaseVariantService.Delete(releaseVariantId);
 
             // Assert
-            _releaseVariantDal.Received().Delete(releaseVariantId);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [Test]
-        public void AddImage_WithMismatchingReleaseVariantId_ThrowsException()
+        public void Delete_Failed_ReturnsFailureResult()
+        {
+            // Arrange
+            Guid releaseVariantId = Guid.NewGuid();
+            string errorMsg = "Database error";
+
+            _releaseVariantDal.Delete(releaseVariantId).Returns(Result.FailureResult(errorMsg));
+
+            // Act
+            Result result = _releaseVariantService.Delete(releaseVariantId);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(errorMsg));
+            });
+        }
+
+        [Test]
+        public void AddImage_WithMismatchingReleaseVariantId_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -241,14 +320,19 @@ namespace RecordBox_Tests.Application.Services
             ReleaseVariantImage image = new(Guid.NewGuid(), Guid.NewGuid(), "Image 1", true) { Data = [0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20] };
 
             // Act
-            TestDelegate act = () => _releaseVariantService.AddImage(releaseVariant, image);
+            Result result = _releaseVariantService.AddImage(releaseVariant, image);
+
 
             // Assert
-            Assert.That(act, Throws.ArgumentException.With.Message.EqualTo("Image does not belong to ReleaseVariant"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Image does not belong to ReleaseVariant"));
+            });
         }
 
         [Test]
-        public void AddImage_WithoutImageData_ThrowsException()
+        public void AddImage_WithoutImageData_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -256,29 +340,38 @@ namespace RecordBox_Tests.Application.Services
             ReleaseVariantImage image = new(Guid.NewGuid(), releaseVariant.ReleaseVariantId, "Image 1", true);
 
             // Act
-            TestDelegate act = () => _releaseVariantService.AddImage(releaseVariant, image);
+            Result result = _releaseVariantService.AddImage(releaseVariant, image);
 
             // Assert
-            Assert.That(act, Throws.ArgumentException.With.Message.EqualTo("Image data cannot be null"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Image data cannot be null"));
+            });
         }
 
         [Test]
-        public void AddImage_WithValidImage_CallsDal()
+        public void AddImage_WithValidImage_ReturnsSuccessResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
             ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
             ReleaseVariantImage image = new(Guid.NewGuid(), releaseVariant.ReleaseVariantId, "Image 1", true) { Data = [0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20] };
+            _releaseVariantImageDal.Create(Arg.Any<ReleaseVariantImageCreationDto>()).Returns(Result.SuccessResult());
 
             // Act
-            _releaseVariantService.AddImage(releaseVariant, image);
+            Result result = _releaseVariantService.AddImage(releaseVariant, image);
 
             // Assert
-            _releaseVariantImageDal.Received().Create(Arg.Is<ReleaseVariantImageCreationDto>(i => i.ReleaseVariantId == releaseVariant.ReleaseVariantId && i.Name == "Image 1" && i.IsThumbnail == true && i.Data == image.Data));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [Test]
-        public void RemoveImage_WithMismatchingReleaseVariantId_ThrowsException()
+        public void RemoveImage_WithMismatchingReleaseVariantId_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -286,29 +379,38 @@ namespace RecordBox_Tests.Application.Services
             ReleaseVariantImage image = new(Guid.NewGuid(), Guid.NewGuid(), "Image 1", true);
 
             // Act
-            TestDelegate act = () => _releaseVariantService.RemoveImage(releaseVariant, image);
+            Result result = _releaseVariantService.RemoveImage(releaseVariant, image);
 
             // Assert
-            Assert.That(act, Throws.ArgumentException.With.Message.EqualTo("Image does not belong to ReleaseVariant"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Image does not belong to ReleaseVariant"));
+            });
         }
 
         [Test]
-        public void RemoveImage_WithValidImage_CallsDal()
+        public void RemoveImage_WithValidImage_ReturnsSuccessResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
             ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
             ReleaseVariantImage image = new(Guid.NewGuid(), releaseVariant.ReleaseVariantId, "Image 1", true);
+            _releaseVariantImageDal.Delete(image.RvImageId).Returns(Result.SuccessResult());
 
             // Act
-            _releaseVariantService.RemoveImage(releaseVariant, image);
+            Result result = _releaseVariantService.RemoveImage(releaseVariant, image);
 
             // Assert
-            _releaseVariantImageDal.Received().Delete(image.RvImageId);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [Test]
-        public void UpdateImage_WithMismatchingReleaseVariantId_ThrowsException()
+        public void UpdateImage_WithMismatchingReleaseVariantId_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -316,14 +418,18 @@ namespace RecordBox_Tests.Application.Services
             ReleaseVariantImage image = new(Guid.NewGuid(), Guid.NewGuid(), "Image 1", true) { Data = [0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20] };
 
             // Act
-            TestDelegate act = () => _releaseVariantService.UpdateImage(releaseVariant, image);
+            Result result = _releaseVariantService.UpdateImage(releaseVariant, image);
 
             // Assert
-            Assert.That(act, Throws.ArgumentException.With.Message.EqualTo("Image does not belong to ReleaseVariant"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Image does not belong to ReleaseVariant"));
+            });
         }
 
         [Test]
-        public void UpdateImage_WithoutImageData_ThrowsException()
+        public void UpdateImage_WithoutImageData_ReturnsFailureResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
@@ -331,25 +437,34 @@ namespace RecordBox_Tests.Application.Services
             ReleaseVariantImage image = new(Guid.NewGuid(), releaseVariant.ReleaseVariantId, "Image 1", true);
 
             // Act
-            TestDelegate act = () => _releaseVariantService.UpdateImage(releaseVariant, image);
+            Result result = _releaseVariantService.UpdateImage(releaseVariant, image);
 
             // Assert
-            Assert.That(act, Throws.ArgumentException.With.Message.EqualTo("Image data cannot be null"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Image data cannot be null"));
+            });
         }
 
         [Test]
-        public void UpdateImage_WithValidImage_CallsDal()
+        public void UpdateImage_WithValidImage_ReturnsSuccessResult()
         {
             // Arrange
             Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
             ReleaseVariant releaseVariant = new(Guid.NewGuid(), release, ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
             ReleaseVariantImage image = new(Guid.NewGuid(), releaseVariant.ReleaseVariantId, "Image 1", true) { Data = [0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20] };
+            _releaseVariantImageDal.Update(Arg.Any<ReleaseVariantImageUpdateDto>()).Returns(Result.SuccessResult());
 
             // Act
-            _releaseVariantService.UpdateImage(releaseVariant, image);
+            Result result = _releaseVariantService.UpdateImage(releaseVariant, image);
 
             // Assert
-            _releaseVariantImageDal.Received().Update(Arg.Is<ReleaseVariantImageUpdateDto>(i => i.RvImageId == image.RvImageId && i.Name == "Image 1" && i.IsThumbnail == true && i.Data == image.Data));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
     }
 }

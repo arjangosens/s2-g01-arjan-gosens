@@ -5,12 +5,15 @@
 
 <div class="row mb-2">
     <div class="col d-flex flex-column justify-content-around bg-body artist-banner" style="background-image:url(@(Model.ImageUrl ?? "/img/artist-placeholder.jpg"));">
-        <div class="align-self-start flex-grow-1 mt-2">
-            <a asp-action="Edit" asp-route-id="@Model.ArtistId" class="btn btn-sm btn-light"><i class="fa-solid fa-pencil"></i></a>
-            <button disabled="@(Model.Releases.Count > 0 || Model.Appearances.Count > 0)" type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteArtistModal">
-                <i class="fa-solid fa-trash"></i>
-            </button>
 
+        <div class="align-self-start flex-grow-1 mt-2">
+            @if (Model.LoggedInUser?.Role == Role.Moderator || Model.LoggedInUser?.Role == Role.Admin)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.ArtistId" class="btn btn-sm btn-light"><i class="fa-solid fa-pencil"></i></a>
+                <button disabled="@(Model.Releases.Count > 0 || Model.Appearances.Count > 0)" type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteArtistModal">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            }
         </div>
         <div class="align-self-center">
             <h1 class="text-center text-white fw-bold p-2">@Model.Name</h1>
@@ -40,18 +43,25 @@
             <div class="col text-center">
                 <h2>Releases</h2>
 
-                <div class="d-flex flex-row">
-                    <hr class="flex-grow-1 me-2" />
-                    <a asp-controller="Releases" asp-action="Create" asp-route-id="@Model.ArtistId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
-                    <hr class="flex-grow-1 ms-2" />
-                </div>
+                @if (Model.LoggedInUser?.Role == Role.Moderator || Model.LoggedInUser?.Role == Role.Admin)
+                {
+                    <div class="d-flex flex-row">
+                        <hr class="flex-grow-1 me-2" />
+                        <a asp-controller="Releases" asp-action="Create" asp-route-id="@Model.ArtistId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+                        <hr class="flex-grow-1 ms-2" />
+                    </div>
+                }
+                else
+                {
+                    <hr />
+                }
 
 
                 @if (Model.Releases.Count > 0)
                 {
                     @foreach (ReleaseItemVM release in Model.Releases)
                     {
-                        <div class="card text-start d-flex flex-row mb-2">
+                        <div class="card text-start d-flex flex-row mb-2 zoom">
                             <img src="@(release.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="Release album cover">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between">
@@ -75,7 +85,7 @@
                     <h4>Appeared on</h4>
                     @foreach (ReleaseItemVM appearance in Model.Appearances)
                     {
-                        <div class="card text-start d-flex flex-row mb-2">
+                        <div class="card text-start d-flex flex-row mb-2 zoom">
                             <img src="@(appearance.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="Release album cover">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between">

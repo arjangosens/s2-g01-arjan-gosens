@@ -1,5 +1,7 @@
-﻿@{
+﻿@using System.Security.Claims
+@{
     string? userFullName = Context.User.Identity?.Name;
+    string? userRole = Context.User.FindFirstValue(ClaimTypes.Role);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -37,6 +39,13 @@
                                 <a class="nav-link" asp-area="" asp-controller="MyCollection" asp-action="Index">My collection</a>
                             </li>
                         }
+
+                        @if (userRole == nameof(Role.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Users" asp-action="Index">Users</a>
+                            </li>
+                        }
                     </ul>
                     <ul class="navbar-nav">
                         @*If user is logged in*@
@@ -47,6 +56,7 @@
                                     <i class="fa-solid fa-user"></i> @userFullName
                                 </div>
                                 <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="MyAccount" asp-action="Edit">My account</a></li>
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Auth" asp-action="Logout">Log out</a></li>
                                 </ul>
                             </li>

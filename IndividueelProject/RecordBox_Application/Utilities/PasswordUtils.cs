@@ -2,7 +2,7 @@
 {
     using BCrypt.Net;
 
-    public static class PasswordHandler
+    public static class PasswordUtils
     {
         public static string HashPassword(string password)
         {

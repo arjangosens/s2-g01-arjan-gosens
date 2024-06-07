@@ -2,6 +2,7 @@
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Mappers;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,22 +20,27 @@ namespace RecordBox_Application.Services
             _releaseVariantImageDal = releaseVariantImageDal;
         }
 
-        public byte[]? GetImageData(Guid rvImageId)
+        public DataResult<byte[]?> GetImageData(Guid rvImageId)
         {
             return _releaseVariantImageDal.GetImageData(rvImageId);
         }
 
-        public ReleaseVariantImage? GetInfo(Guid rvImageId)
+        public DataResult<ReleaseVariantImage?> GetInfo(Guid rvImageId)
         {
-            ReleaseVariantImage? releaseVariantImage = null;
-            ReleaseVariantImageInfoDto? releaseVariantImageInfoDto = _releaseVariantImageDal.GetInfoById(rvImageId);
+            DataResult<ReleaseVariantImage?> result;
+            DataResult<ReleaseVariantImageInfoDto?> releaseVariantImageInfoDto = _releaseVariantImageDal.GetInfoById(rvImageId);
 
-            if (releaseVariantImageInfoDto != null)
+            if (releaseVariantImageInfoDto.Success && releaseVariantImageInfoDto.Data != null)
             {
-                releaseVariantImage = ReleaseVariantImageMapper.ToDomain(releaseVariantImageInfoDto);
+                ReleaseVariantImage? releaseVariantImage = ReleaseVariantImageMapper.ToDomain(releaseVariantImageInfoDto.Data);
+                result = DataResult<ReleaseVariantImage?>.SuccessResult(releaseVariantImage);
+            }
+            else
+            {
+                result = DataResult<ReleaseVariantImage?>.FailureResult(releaseVariantImageInfoDto.ErrorMessage ?? ErrorMessage.GenericError);
             }
 
-            return releaseVariantImage;
+            return result;
         }
     }
 }

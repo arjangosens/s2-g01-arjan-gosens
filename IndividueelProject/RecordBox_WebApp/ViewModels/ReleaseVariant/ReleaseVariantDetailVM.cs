@@ -1,7 +1,9 @@
 ﻿using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Domain;
+using RecordBox_Domain.Enums;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
+using RecordBox_WebApp.ViewModels.User;
 
 namespace RecordBox_WebApp.ViewModels.ReleaseVariant
 {
@@ -20,5 +22,6 @@ namespace RecordBox_WebApp.ViewModels.ReleaseVariant
         public Guid? ThumbnailId { get; init; }
         public List<ReleaseVariantImageVM> Images { get; init; } = [];
         public bool? IsInUserCollection { get; init; }
+        public LoggedInUserVM? LoggedInUser { get; init; }
     }
 }

@@ -1,0 +1,14 @@
+﻿@model ServerErrorVM
+@{
+    ViewData["Title"] = "Server error";
+}
+
+<div class="row">
+    <div class="col text-center">
+        <h1 class="page-header text-danger">Server error</h1>
+        <hr />
+        <p>The server has encountered the following error whilst executing the operation:</p>
+        <p>@Model.Message</p>
+        <a class="btn btn-primary btn-lg" asp-action="Index" asp-controller="Artists">Back to Home</a>
+    </div>
+</div>

@@ -4,11 +4,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Application.Utilities;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_Tests.Application.Services
 {
@@ -28,38 +24,56 @@ namespace RecordBox_Tests.Application.Services
         public void Register_NewUser_CreatesUser()
         {
             // Arrange
-            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", "qwerty123");
-            _userDal.GetByEmail(user.Email).Returns((UserDto?)null);
-            _userDal.Create(Arg.Any<UserCreationDto>());
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member, "qwerty123");
+            _userDal.GetByEmail(user.Email).Returns(DataResult<UserDto?>.FailureResult(ErrorMessage.NotFound));
+            _userDal.Create(Arg.Any<UserCreationDto>()).Returns(Result.SuccessResult());
 
             // Act
-            _userService.Register(user);
+            Result result = _userService.Register(user);
 
             // Assert
-            _userDal.Received().Create(Arg.Any<UserCreationDto>());
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
         }
 
         [Test]
-        public void Register_UserWithExistingEmail_ThrowsArgumentException()
+        public void Register_UserWithExistingEmail_ReturnsFailureResult()
         {
             // Arrange
-            User user = new(Guid.NewGuid(), "John", "Doe", "j.doe@test.com", "qwerty123");
-            UserDto existingUserDto = new() { UserId = Guid.NewGuid(), Email = "j.doe@tes.com", FirstName = "Jane", LastName = "Doe" };
-            _userDal.GetByEmail(user.Email).Returns(existingUserDto);
+            User user = new(Guid.NewGuid(), "John", "Doe", "j.doe@test.com", Role.Member, "qwerty123");
+            UserDto existingUserDto = new() { UserId = Guid.NewGuid(), Email = "j.doe@tes.com", FirstName = "Jane", LastName = "Doe", Role = Role.Member };
+            _userDal.GetByEmail(user.Email).Returns(DataResult<UserDto?>.SuccessResult(existingUserDto));
 
-            // Act & Assert
-            Assert.Throws<ArgumentException>(() => _userService.Register(user));
+            // Act
+            Result result = _userService.Register(user);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("User with that email already exists"));
+            });
         }
 
         [Test]
-        public void Register_UserWithNullPassword_ThrowsArgumentNullException()
+        public void Register_UserWithNullPassword_ReturnsFailureResult()
         {
             // Arrange
-            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com");
-            _userDal.GetByEmail(user.Email).Returns((UserDto?)null);
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            _userDal.GetByEmail(user.Email).Returns(DataResult<UserDto?>.FailureResult(ErrorMessage.NotFound));
 
-            // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => _userService.Register(user));
+            // Act
+            Result result = _userService.Register(user);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Password is required"));
+            });
         }
 
         [Test]
@@ -67,28 +81,37 @@ namespace RecordBox_Tests.Application.Services
         {
             // Arrange
             string email = "j.doe@test.com";
-            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, FirstName = "Jane", LastName = "Doe" };
-            _userDal.GetByEmail(email).Returns(userDto);
+            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, FirstName = "Jane", LastName = "Doe", Role = Role.Member };
+            _userDal.GetByEmail(email).Returns(DataResult<UserDto?>.SuccessResult(userDto));
 
             // Act
-            User? user = _userService.GetByEmail(email);
+            DataResult<User?> result = _userService.GetByEmail(email);
 
             // Assert
-            Assert.That(user, Is.Not.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Is.Not.Null);
+                Assert.That(result.Data!.Email, Is.EqualTo(email));
+            });
         }
 
         [Test]
-        public void GetByEmail_NonExistingEmail_ReturnsNull()
+        public void GetByEmail_NonExistingEmail_ReturnNotFoundFailureResult()
         {
             // Arrange
             string email = "j.doe@test.com";
-            _userDal.GetByEmail(email).Returns((UserDto?)null);
+            _userDal.GetByEmail(email).Returns(DataResult<UserDto?>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            User? user = _userService.GetByEmail(email);
+            DataResult<User?> result = _userService.GetByEmail(email);
 
             // Assert
-            Assert.That(user, Is.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
         }
 
         [Test]
@@ -96,28 +119,37 @@ namespace RecordBox_Tests.Application.Services
         {
             // Arrange
             Guid userId = Guid.NewGuid();
-            UserDto userDto = new() { UserId = userId, Email = "j.doe@test.com", FirstName = "John", LastName = "Doe" };
-            _userDal.GetById(userId).Returns(userDto);
+            UserDto userDto = new() { UserId = userId, Email = "j.doe@test.com", FirstName = "John", LastName = "Doe", Role = Role.Member };
+            _userDal.GetById(userId).Returns(DataResult<UserDto?>.SuccessResult(userDto));
 
             // Act
-            User? user = _userService.GetById(userId);
+            DataResult<User?> result = _userService.GetById(userId);
 
             // Assert
-            Assert.That(user, Is.Not.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Is.Not.Null);
+                Assert.That(result.Data!.UserId, Is.EqualTo(userId));
+            });
         }
 
         [Test]
-        public void GetById_NonExistingId_ReturnsNull()
+        public void GetById_NonExistingId_ReturnsNotFoundFailureResult()
         {
             // Arrange
             Guid userId = Guid.NewGuid();
-            _userDal.GetById(userId).Returns((UserDto?)null);
+            _userDal.GetById(userId).Returns(DataResult<UserDto?>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            User? user = _userService.GetById(userId);
+            DataResult<User?> result = _userService.GetById(userId);
 
             // Assert
-            Assert.That(user, Is.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
         }
 
         [Test]
@@ -126,46 +158,60 @@ namespace RecordBox_Tests.Application.Services
             // Arrange
             string email = "john.doe@test.com";
             string password = "qwerty123";
-            string hashedPassword = PasswordHandler.HashPassword(password);
-            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, Password = hashedPassword, FirstName = "John", LastName = "Doe" };
-            _userDal.GetByEmail(email, true).Returns(userDto);
+            string hashedPassword = PasswordUtils.HashPassword(password);
+            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, Password = hashedPassword, FirstName = "John", LastName = "Doe", Role = Role.Member };
+            _userDal.GetByEmail(email, true).Returns(DataResult<UserDto?>.SuccessResult(userDto));
 
             // Act
-            User? user = _userService.Login(email, password);
+            DataResult<User?> result = _userService.Login(email, password);
 
             // Assert
-            Assert.That(user, Is.Not.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Is.Not.Null);
+                Assert.That(result.Data!.Email, Is.EqualTo(email));
+            });
         }
 
         [Test]
-        public void Login_WrongPassword_ReturnsNull()
+        public void Login_WrongPassword_ReturnsFailureResult ()
         {
             // Arrange
             string email = "john.doe@test.com";
             string password = "qwerty123";
-            string hashedPassword = PasswordHandler.HashPassword("password123");
-            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, Password = hashedPassword, FirstName = "John", LastName = "Doe" };
-            _userDal.GetByEmail(email, true).Returns(userDto);
+            string hashedPassword = PasswordUtils.HashPassword("password123");
+            UserDto userDto = new() { UserId = Guid.NewGuid(), Email = email, Password = hashedPassword, FirstName = "John", LastName = "Doe", Role = Role.Member };
+
+            _userDal.GetByEmail(email, true).Returns(DataResult<UserDto?>.SuccessResult(userDto));
 
             // Act
-            User? user = _userService.Login(email, password);
+            DataResult<User?> result = _userService.Login(email, password);
 
             // Assert
-            Assert.That(user, Is.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Invalid email or password"));
+            });
         }
 
         [Test]
-        public void Login_NonExistingEmail_ReturnsNull()
+        public void Login_NonExistingEmail_ReturnsFailureResult()
         {
             // Arrange
             string email = "john.doe@test.com";
-            _userDal.GetByEmail(email, true).Returns((UserDto?)null);
+            _userDal.GetByEmail(email, true).Returns(DataResult<UserDto?>.FailureResult(ErrorMessage.NotFound));
 
             // Act
-            User? user = _userService.Login(email, "qwerty123");
+            DataResult<User?> result = _userService.Login(email, "qwerty123");
 
             // Assert
-            Assert.That(user, Is.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Invalid email or password"));
+            });
         }
     }
 }

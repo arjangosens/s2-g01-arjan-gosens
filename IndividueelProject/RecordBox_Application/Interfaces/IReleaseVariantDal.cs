@@ -1,4 +1,5 @@
 ﻿using RecordBox_Application.DataTransferObjects.ReleaseVariant;
+using RecordBox_Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,14 +10,14 @@ namespace RecordBox_Application.Interfaces
 {
     public interface IReleaseVariantDal
     {
-        List<ReleaseVariantCollectionItemDto> GetByRelease(Guid releaseId);
-        ReleaseVariantDto? GetById(Guid id);
-        List<ReleaseVariantCollectionItemDto> GetByUser(Guid userId);
-        void Create(ReleaseVariantDto releaseVariant);
-        void Update(ReleaseVariantDto releaseVariant);
-        void Delete(Guid id);
-        void AddToCollection(Guid userId, Guid releaseVariantId);
-        void RemoveFromCollection(Guid userId, Guid releaseVariantId);
-        bool CheckIfInCollection(Guid userId, Guid releaseVariantId);
+        DataResult<List<ReleaseVariantCollectionItemDto>> GetByRelease(Guid releaseId);
+        DataResult<ReleaseVariantDto?> GetById(Guid id);
+        DataResult<List<ReleaseVariantCollectionItemDto>> GetByUser(Guid userId);
+        Result Create(ReleaseVariantDto releaseVariant);
+        Result Update(ReleaseVariantDto releaseVariant);
+        Result Delete(Guid id);
+        Result AddToCollection(Guid userId, Guid releaseVariantId);
+        Result RemoveFromCollection(Guid userId, Guid releaseVariantId);
+        DataResult<bool> CheckIfInCollection(Guid userId, Guid releaseVariantId);
     }
 }

@@ -1,4 +1,4 @@
-﻿using RecordBox_Domain;
+﻿using RecordBox_Domain.Enums;
 
 namespace RecordBox_WebApp.ViewModels.User
 {

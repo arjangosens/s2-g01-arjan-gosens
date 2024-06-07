@@ -14,11 +14,13 @@
 
 <div class="row justify-content-center">
     <div class="col-12 col-md-10 col-lg-8">
-
-        <a asp-action="Edit" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-pencil"></i></a>
-        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReleaseModal">
-            <i class="fa-solid fa-trash"></i>
-        </button>
+        @if (Model.LoggedInUser?.Role == Role.Admin || Model.LoggedInUser?.Role == Role.Moderator)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-pencil"></i></a>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReleaseModal">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        }
 
         <div class="row">
             <div class="col-12 col-md-6 col-lg-8">
@@ -26,17 +28,24 @@
                 <div class="row mb-2">
                     <div class="col text-center">
                         <h2>Variants</h2>
-                        <div class="d-flex flex-row">
-                            <hr class="flex-grow-1 me-2" />
-                            <a asp-controller="ReleaseVariants" asp-action="Create" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
-                            <hr class="flex-grow-1 ms-2" />
-                        </div>
+                        @if (Model.LoggedInUser?.Role == Role.Admin || Model.LoggedInUser?.Role == Role.Moderator)
+                        {
+                            <div class="d-flex flex-row">
+                                <hr class="flex-grow-1 me-2" />
+                                <a asp-controller="ReleaseVariants" asp-action="Create" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+                                <hr class="flex-grow-1 ms-2" />
+                            </div>
+                        }
+                        else
+                        {
+                            <hr />
+                        }
 
                         @if (Model.Variants.Count > 0)
                         {
                             @foreach (ReleaseVariantItemVM variant in Model.Variants)
                             {
-                                <div class="card text-start d-flex flex-row mb-2">
+                                <div class="card text-start d-flex flex-row mb-2 zoom">
                                     <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = variant.ThumbnailId})" class="release-card-img rounded-start" alt="Variant thumbnail">
                                     <div class="card-body">
                                         <div class="d-flex align-items-start">
@@ -46,7 +55,7 @@
                                                 <span class="badge bg-success ms-2">In collection</span>
                                             }
                                         </div>
-                                        
+
                                         <p>@variant.Location - @variant.ReleaseDate</p>
                                         <a asp-controller="ReleaseVariants" asp-action="Details" asp-route-id="@variant.ReleaseVariantId" class="stretched-link"></a>
                                     </div>
@@ -65,11 +74,18 @@
                 <div class="row mb-2">
                     <div class="col text-center">
                         <h2>Artists</h2>
-                        <div class="d-flex flex-row">
-                            <hr class="flex-grow-1 me-2" />
-                            <a asp-action="AddArtist" asp-route-id="@Model.ReleaseId" asp-route-banaan="'banaan'" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
-                            <hr class="flex-grow-1 ms-2" />
-                        </div>
+                        @if (Model.LoggedInUser?.Role == Role.Admin || Model.LoggedInUser?.Role == Role.Moderator)
+                        {
+                            <div class="d-flex flex-row">
+                                <hr class="flex-grow-1 me-2" />
+                                <a asp-action="AddArtist" asp-route-id="@Model.ReleaseId" class="btn btn-sm btn-outline-primary mb-2"><i class="fa-solid fa-plus"></i></a>
+                                <hr class="flex-grow-1 ms-2" />
+                            </div>
+                        }
+                        else
+                        {
+                            <hr />
+                        }
 
                         @if (Model.MainArtists.Count > 0)
                         {
@@ -80,9 +96,31 @@
                                         <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
                                         <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
                                         <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
-                                        @if (Model.MainArtists.Count > 1)
+                                        @if (Model.MainArtists.Count > 1 && (Model.LoggedInUser?.Role == Role.Moderator || Model.LoggedInUser?.Role == Role.Admin))
                                         {
-                                            <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger ms-2" data-bs-toggle="modal" data-bs-target="#removeArtistModal-@artist.ArtistId">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+
+                                            <!--Remove artist modal-->
+                                            <div class="modal fade text-start" id="removeArtistModal-@artist.ArtistId" tabindex="-1" aria-labelledby="removeArtistModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h1 class="modal-title fs-5" id="removeArtistModalLabel">Delete release?</h1>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>Are you sure that you want to remove the artist <b>"@artist.Name"</b> from the release?</p>
+                                                            <p class="text-danger">This action cannot be undone!</p>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                            <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-danger">Remove artist</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         }
                                     </li>
                                 }
@@ -103,7 +141,32 @@
                                         <img src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" class="artist-list-img rounded-circle" alt="Artist image">
                                         <span class="text-start flex-grow-1 ms-2">@artist.Name</span>
                                         <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-right"></i></a>
-                                        <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-sm btn-outline-danger ms-2"><i class="fa-solid fa-trash"></i></a>
+                                        @if (Model.LoggedInUser?.Role == Role.Admin || Model.LoggedInUser?.Role == Role.Moderator)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-danger ms-2" data-bs-toggle="modal" data-bs-target="#removeArtistModal-@artist.ArtistId">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+
+                                            <!--Remove artist modal-->
+                                            <div class="modal fade text-start" id="removeArtistModal-@artist.ArtistId" tabindex="-1" aria-labelledby="removeArtistModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h1 class="modal-title fs-5" id="removeArtistModalLabel">Delete release?</h1>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>Are you sure that you want to remove the artist <b>"@artist.Name"</b> from the release?</p>
+                                                            <p class="text-danger">This action cannot be undone!</p>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                            <a asp-action="RemoveArtist" asp-route-id="@Model.ReleaseId" asp-route-artistId="@artist.ArtistId" class="btn btn-danger">Remove artist</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
                                     </li>
                                 }
                             </ul>

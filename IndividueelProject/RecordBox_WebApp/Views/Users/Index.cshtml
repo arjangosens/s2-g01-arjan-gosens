@@ -1,0 +1,112 @@
+﻿@using Microsoft.AspNetCore.Http.Extensions
+@model UserOverviewVM
+@{
+    string currentUrl = Context.Request.GetEncodedUrl();
+    ViewData["Title"] = "Users";
+}
+
+<div class="row text-center">
+    <div class="col">
+        <h1 id="userHeader" class="page-header">Users</h1>
+        <div class="d-flex flex-row">
+            <hr class="flex-grow-1 me-2" />
+            <button class="btn btn-sm btn-outline-primary mb-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterUserOffcanvas" aria-controls="filterUserOffcanvas">
+                <i class="fa-solid fa-filter"></i>
+            </button>
+            <hr class="flex-grow-1 ms-2" />
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        @if (Model.Users.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-striped" aria-describedby="userHeader">
+                    <thead>
+                        <tr>
+                            <th scope="col">First name</th>
+                            <th scope="col">Last name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Role</th>
+                            <th scope="col"><i class="fa-solid fa-pencil"></i></th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-group-divider">
+                        @foreach (UserItemVM user in Model.Users)
+                        {
+                            <tr>
+                                <td>@user.FirstName</td>
+                                <td>@user.LastName</td>
+                                <td>@user.Email</td>
+                                <td>@user.Role</td>
+                                <td>
+                                    @if (user.UserId != Model.LoggedInUser?.UserId)
+                                    {
+                                        await Html.RenderPartialAsync("_ModifyRole", new ModifyRoleVM { User = user, SelectedRole = user.Role, ReturnUrl = currentUrl });
+                                    }
+                                </td>
+                            </tr>
+                        }
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center">
+                <p class="text-secondary text-center">No users were found...</p>
+                @if (Model.Filter != null)
+                {
+                    <a asp-action="Index" class="btn btn-danger text-center">Reset active filters</a>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!--Filter offcanvas-->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="filterUserOffcanvas" aria-labelledby="filterUserOffcanvasLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="filterUserOffcanvasLabel">Filter</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form asp-action="Index" method="get">
+            <!--Name-->
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="Name" value="@Model.Filter?.Name" />
+            </div>
+
+            <!--Email-->
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="text" class="form-control" id="email" name="email" placeholder="Email" value="@Model.Filter?.Email" />
+            </div>
+
+            <!--Role-->
+            <div class="mb-3">
+                <label for="role" class="form-label">Role</label>
+                <select class="form-select" id="role" name="role">
+                    <option value="">All</option>
+                    @foreach (var role in Enum.GetValues(typeof(Role)))
+                    {
+                        if (Model.Filter?.Role?.ToString() == role.ToString())
+                        {
+                            <option selected value="@role">@role</option>
+                        }
+                        else
+                        {
+                            <option value="@role">@role</option>
+                        }
+
+                    }
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a asp-action="Index" class="btn btn-danger">Reset</a>
+        </form>
+    </div>
+</div>
