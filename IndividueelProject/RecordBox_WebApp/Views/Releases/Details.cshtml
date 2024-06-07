@@ -45,7 +45,7 @@
                         {
                             @foreach (ReleaseVariantItemVM variant in Model.Variants)
                             {
-                                <div class="card text-start d-flex flex-row mb-2">
+                                <div class="card text-start d-flex flex-row mb-2 zoom">
                                     <img src="@Url.Action("ImageData", "ReleaseVariantImages", new {id = variant.ThumbnailId})" class="release-card-img rounded-start" alt="Variant thumbnail">
                                     <div class="card-body">
                                         <div class="d-flex align-items-start">

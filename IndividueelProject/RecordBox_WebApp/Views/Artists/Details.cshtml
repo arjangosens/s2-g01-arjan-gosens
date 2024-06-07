@@ -61,7 +61,7 @@
                 {
                     @foreach (ReleaseItemVM release in Model.Releases)
                     {
-                        <div class="card text-start d-flex flex-row mb-2">
+                        <div class="card text-start d-flex flex-row mb-2 zoom">
                             <img src="@(release.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="Release album cover">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between">
@@ -85,7 +85,7 @@
                     <h4>Appeared on</h4>
                     @foreach (ReleaseItemVM appearance in Model.Appearances)
                     {
-                        <div class="card text-start d-flex flex-row mb-2">
+                        <div class="card text-start d-flex flex-row mb-2 zoom">
                             <img src="@(appearance.ImageUrl ?? "/img/release-placeholder.jpg")" class="release-card-img rounded-start" alt="Release album cover">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between">

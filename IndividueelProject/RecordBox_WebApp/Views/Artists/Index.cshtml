@@ -27,7 +27,7 @@
         @foreach (ArtistItemVM artist in Model.Artists)
         {
             <div class="col-12 col-sm-6 col-md-4 col-xl-3 mb-4">
-                <div class="card shadow-sm">
+                <div class="card shadow-sm zoom">
                     <img class="card-img-top artist-card-img" src="@(artist.ImageUrl ?? "/img/artist-placeholder.jpg")" alt="Photo of artist">
                     <div class="card-body">
                         <h4 class="card-title text-nowrap overflow-x-hidden">@artist.Name</h4>
