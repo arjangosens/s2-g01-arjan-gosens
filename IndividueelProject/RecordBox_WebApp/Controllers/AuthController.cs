@@ -118,7 +118,7 @@ namespace RecordBox_WebApp.Controllers
                 }
                 else
                 {
-                    actionResult = RedirectToAction("Index", "Artists");
+                    actionResult = RedirectToAction("Index", "Releases");
                 }
             }
             else

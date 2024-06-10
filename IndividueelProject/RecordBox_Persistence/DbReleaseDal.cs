@@ -115,7 +115,50 @@ namespace RecordBox_Persistence
 
         public DataResult<List<ReleaseCollectionItemDto>> GetAll()
         {
-            throw new NotImplementedException();
+            DataResult<List<ReleaseCollectionItemDto>> result;
+            try
+            {
+                OpenConnection();
+
+                SqlCommand command = new("Release_GetAll", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                using SqlDataReader reader = command.ExecuteReader();
+                List<ReleaseCollectionItemDto> releases = [];
+
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        ReleaseType releaseType = (ReleaseType)reader.GetInt32("ReleaseType");
+                        string? imageUrl = reader.IsDBNull("ImageUrl") ? null : reader.GetString("ImageUrl");
+                        DateOnly? releaseDate = reader.IsDBNull("ReleaseDate") ? null : DateOnly.FromDateTime(reader.GetDateTime("ReleaseDate"));
+
+                        ReleaseCollectionItemDto release = new()
+                        {
+                            ReleaseId = reader.GetGuid("ReleaseId"),
+                            Name = reader.GetString("Name"),
+                            ReleaseType = releaseType,
+                            ImageUrl = imageUrl,
+                            ReleaseDate = releaseDate
+                        };
+
+                        releases.Add(release);
+                    }
+                }
+
+                CloseConnection();
+
+                result = GetListDataResult(releases);
+            }
+            catch (Exception ex)
+            {
+                result = DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ex.Message);
+            }
+
+            return result;
         }
 
         public DataResult<List<ReleaseCollectionItemDto>> GetByArtist(Guid artistId, bool? isMainArtist)

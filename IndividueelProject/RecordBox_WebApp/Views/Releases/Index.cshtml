@@ -1,0 +1,45 @@
+﻿@model ReleaseIndexVM
+@{
+    ViewData["Title"] = "Releases";
+}
+
+<div class="row text-center">
+    <div class="col">
+        <h1 class="page-header">Releases</h1>
+        <div class="d-flex flex-row">
+            <hr class="flex-grow-1 me-2" />
+            <button class="btn btn-sm btn-outline-primary mb-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterReleaseOffcanvas" aria-controls="filterReleaseOffcanvas">
+                <i class="fa-solid fa-filter"></i>
+            </button>
+            <hr class="flex-grow-1 ms-2" />
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    @if (Model.Releases.Count > 0)
+    {
+        @foreach (ReleaseItemVM release in Model.Releases)
+        {
+            <div class="col-6 col-sm-4 col-md-3 col-xl-2 mb-4">
+                <a asp-action="Details" asp-route-id="@release.ReleaseId">
+                    <img class="img-fluid border zoom" src="@(release.ImageUrl ?? "/img/release-placeholder.jpg" )" />
+                </a>
+
+                <h5 class="text-truncate mb-0">@release.Name</h5>
+                @foreach (ArtistItemVM artist in release.MainArtists)
+                {
+                    <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId">@artist.Name</a>
+                }
+                <br/>
+                <small>@release.ReleaseType • @(release.ReleaseDate != null ? release.ReleaseDate.ToString() : "No release date")</small>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col text-center">
+            <p class="text-secondary">No releases were found...</p>
+        </div>
+    }
+</div>

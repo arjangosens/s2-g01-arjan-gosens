@@ -32,6 +32,58 @@ namespace RecordBox_WebApp.Controllers
         }
 
         [AllowAnonymous]
+        public IActionResult Index()
+        {
+            DataResult<List<Release>> getAllReleasesResult = _releaseService.GetAll();
+            List<ReleaseItemVM> releases = [];
+
+            if (getAllReleasesResult.Success && getAllReleasesResult.Data != null)
+            {
+                foreach (Release release in getAllReleasesResult.Data)
+                {
+                    List<ArtistItemVM> mainArtists = [];
+                    DataResult<List<ArtistItemVM>> mainArtistsResult = GetReleaseArtists(release.ReleaseId, true);
+
+                    if (mainArtistsResult.Success && mainArtistsResult.Data != null)
+                    {
+                        mainArtists = mainArtistsResult.Data;
+                    }
+                    else
+                    {
+                        _notificationHandler.ShowErrorToast($"Unable to load main artists: {mainArtistsResult.ErrorMessage}");
+                    }
+
+
+                    releases.Add(new ReleaseItemVM()
+                    {
+                        ReleaseId = release.ReleaseId,
+                        Name = release.Name,
+                        ReleaseType = release.ReleaseType,
+                        ReleaseDate = release.ReleaseDate,
+                        Genre = release.Genre,
+                        ImageUrl = release.ImageUrl,
+                        MainArtists = mainArtists
+                    });
+                }
+            }
+            else
+            {
+                if (getAllReleasesResult.ErrorMessage != ErrorMessage.NotFound)
+                {
+                    _notificationHandler.ShowErrorToast($"Unable to load releases: {getAllReleasesResult.ErrorMessage}");
+                }
+            }
+
+            ReleaseIndexVM releaseIndexVM = new()
+            {
+                Releases = releases
+            };
+
+
+            return View(releaseIndexVM);
+        }
+
+        [AllowAnonymous]
         public IActionResult Details(Guid id)
         {
             IActionResult actionResult;
@@ -49,6 +101,32 @@ namespace RecordBox_WebApp.Controllers
                 if (getReleaseResult.Success && getReleaseResult.Data != null)
                 {
                     Release release = getReleaseResult.Data;
+
+
+                    List<ArtistItemVM> mainArtists = [];
+                    DataResult<List<ArtistItemVM>> getMainArtistsResult = GetReleaseArtists(release.ReleaseId, true);
+
+                    if (getMainArtistsResult.Success && getMainArtistsResult.Data != null)
+                    {
+                        mainArtists = getMainArtistsResult.Data;
+                    }
+                    else if (getMainArtistsResult.ErrorMessage != ErrorMessage.NotFound)
+                    {
+                        _notificationHandler.ShowErrorToast($"Unable to load main artists: {getMainArtistsResult.ErrorMessage}");
+                    }
+
+                    List<ArtistItemVM> featuredArtists = [];
+                    DataResult<List<ArtistItemVM>> getFeaturedArtistsResult = GetReleaseArtists(release.ReleaseId, false);
+
+                    if (getFeaturedArtistsResult.Success && getFeaturedArtistsResult.Data != null)
+                    {
+                        featuredArtists = getFeaturedArtistsResult.Data;
+                    }
+                    else if (getFeaturedArtistsResult.ErrorMessage != ErrorMessage.NotFound)
+                    {
+                        _notificationHandler.ShowErrorToast($"Unable to load featured artists: {getFeaturedArtistsResult.ErrorMessage}");
+                    }
+
                     ReleaseDetailVM releaseDetailVM = new()
                     {
                         ReleaseId = release.ReleaseId,
@@ -58,48 +136,10 @@ namespace RecordBox_WebApp.Controllers
                         Genre = release.Genre,
                         ImageUrl = release.ImageUrl,
                         Songs = release.Songs.ToList(),
+                        MainArtists = mainArtists,
+                        FeaturedArtists = featuredArtists,
                         LoggedInUser = _authHandler.GetLoggedInUserVM()
                     };
-
-                    DataResult<List<Artist>> getMainArtistsResult = _artistService.GetByRelease(release.ReleaseId, true);
-
-                    if (getMainArtistsResult.Success)
-                    {
-                        List<Artist> mainArtists = getMainArtistsResult.Data!;
-                        foreach (Artist artist in mainArtists)
-                        {
-                            releaseDetailVM.MainArtists.Add(new ArtistItemVM()
-                            {
-                                ArtistId = artist.ArtistId,
-                                Name = artist.Name,
-                                ImageUrl = artist.ImageUrl
-                            });
-                        }
-                    }
-                    else if (getMainArtistsResult.ErrorMessage != ErrorMessage.NotFound)
-                    {
-                        _notificationHandler.ShowErrorToast($"Unable to load main artists: {getMainArtistsResult.ErrorMessage}");
-                    }
-
-                    DataResult<List<Artist>> getFeaturedArtistsResult = _artistService.GetByRelease(release.ReleaseId, false);
-
-                    if (getFeaturedArtistsResult.Success)
-                    {
-                        List<Artist> featuredArtists = getFeaturedArtistsResult.Data!;
-                        foreach (Artist artist in featuredArtists)
-                        {
-                            releaseDetailVM.FeaturedArtists.Add(new ArtistItemVM()
-                            {
-                                ArtistId = artist.ArtistId,
-                                Name = artist.Name,
-                                ImageUrl = artist.ImageUrl
-                            });
-                        }
-                    }
-                    else if (getFeaturedArtistsResult.ErrorMessage != ErrorMessage.NotFound)
-                    {
-                        _notificationHandler.ShowErrorToast($"Unable to load featured artists: {getFeaturedArtistsResult.ErrorMessage}");
-                    }
 
                     DataResult<List<ReleaseVariant>> getVariantsByReleaseResult = _releaseVariantService.GetByRelease(release);
                     if (getVariantsByReleaseResult.Success && getVariantsByReleaseResult.Data != null)
@@ -324,18 +364,17 @@ namespace RecordBox_WebApp.Controllers
                 DataResult<Release?> releaseResult = _releaseService.GetById(id);
                 if (releaseResult.Success && releaseResult.Data != null)
                 {
-                    DataResult<List<Artist>> existingArtistsDataResult = _artistService.GetByRelease(id, null);
+                    DataResult<List<ArtistItemVM>> existingArtistsDataResult = GetReleaseArtists(id, null);
                     DataResult<List<Artist>> allArtistsDataResult = _artistService.GetAll();
 
                     List<ArtistItemVM> existingArtistItemVMs = [];
                     List<ArtistItemVM> availableArtistItemVMs = [];
 
-                    List<Artist> existingArtists = [];
                     List<Artist> allArtists = [];
 
-                    if (existingArtistsDataResult.Success)
+                    if (existingArtistsDataResult.Success && existingArtistsDataResult.Data != null)
                     {
-                        existingArtists = existingArtistsDataResult.Data!;
+                        existingArtistItemVMs = existingArtistsDataResult.Data;
                     }
                     else
                     {
@@ -356,16 +395,7 @@ namespace RecordBox_WebApp.Controllers
 
                     foreach (Artist artist in allArtists)
                     {
-                        if (existingArtists.Exists(a => a.ArtistId == artist.ArtistId))
-                        {
-                            existingArtistItemVMs.Add(new ArtistItemVM()
-                            {
-                                ArtistId = artist.ArtistId,
-                                Name = artist.Name,
-                                ImageUrl = artist.ImageUrl
-                            });
-                        }
-                        else
+                        if (!existingArtistItemVMs.Exists(a => a.ArtistId == artist.ArtistId))
                         {
                             availableArtistItemVMs.Add(new ArtistItemVM()
                             {
@@ -487,6 +517,35 @@ namespace RecordBox_WebApp.Controllers
             }
 
             return actionResult;
+        }
+        private DataResult<List<ArtistItemVM>> GetReleaseArtists(Guid releaseId, bool? isMainArtist)
+        {
+            DataResult<List<ArtistItemVM>> result;
+            DataResult<List<Artist>> getArtistsByReleaseResult = _artistService.GetByRelease(releaseId, isMainArtist);
+
+            if (getArtistsByReleaseResult.Success)
+            {
+                List<Artist> artists = getArtistsByReleaseResult.Data!;
+                List<ArtistItemVM> artistItemVMs = [];
+
+                foreach (Artist artist in artists)
+                {
+                    artistItemVMs.Add(new ArtistItemVM()
+                    {
+                        ArtistId = artist.ArtistId,
+                        Name = artist.Name,
+                        ImageUrl = artist.ImageUrl
+                    });
+                }
+
+                result = DataResult<List<ArtistItemVM>>.SuccessResult(artistItemVMs);
+            }
+            else
+            {
+                result = DataResult<List<ArtistItemVM>>.FailureResult(getArtistsByReleaseResult.ErrorMessage ?? ErrorMessage.GenericError);
+            }
+
+            return result;
         }
     }
 }

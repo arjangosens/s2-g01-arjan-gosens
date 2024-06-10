@@ -20,7 +20,7 @@
     <header class="fixed-top">
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm bg-primary border-bottom box-shadow mb-3" data-bs-theme="dark">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Artists" asp-action="Index">
+                <a class="navbar-brand" asp-area="" asp-controller="Releases" asp-action="Index">
                     <img src="/img/recordbox-logo.png" alt="RecordBox Logo" height="32">
                     RecordBox
                 </a>
@@ -30,6 +30,9 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Releases" asp-action="Index">Releases</a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Artists" asp-action="Index">Artists</a>
                         </li>
