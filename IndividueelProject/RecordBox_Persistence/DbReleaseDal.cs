@@ -125,10 +125,15 @@ namespace RecordBox_Persistence
                     CommandType = CommandType.StoredProcedure
                 };
 
+                string sortField = filterDto.SortField.ToString() ?? ReleaseSortField.Name.ToString();
+                string sortOrder = filterDto.SortOrderAsc ? "ASC" : "DESC";
+
                 AddSqlParameterIfExists(command, "@Name", filterDto.Name);
                 AddSqlParameterIfExists(command, "@ReleaseType", filterDto.ReleaseType);
                 AddSqlParameterIfExists(command, "@Genre", filterDto.Genre);
                 AddSqlParameterIfExists(command, "@ArtistId", filterDto.ArtistId);
+                AddSqlParameterIfExists(command, "@SortField", sortField);
+                AddSqlParameterIfExists(command, "@SortOrder", sortOrder);
 
                 using SqlDataReader reader = command.ExecuteReader();
                 List<ReleaseCollectionItemDto> releases = [];

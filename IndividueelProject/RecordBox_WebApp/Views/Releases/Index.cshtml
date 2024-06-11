@@ -23,7 +23,7 @@
         {
             <div class="col-6 col-sm-4 col-md-3 col-xl-2 mb-4">
                 <a asp-action="Details" asp-route-id="@release.ReleaseId">
-                    <img class="img-fluid border zoom" src="@(release.ImageUrl ?? "/img/release-placeholder.jpg" )" />
+                    <img class="img-fluid border zoom" src="@(release.ImageUrl ?? "/img/release-placeholder.jpg" )" alt="release image" />
                 </a>
 
                 <h5 class="text-truncate mb-0">@release.Name</h5>

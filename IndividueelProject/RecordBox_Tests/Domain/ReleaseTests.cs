@@ -42,7 +42,7 @@ namespace RecordBox_Tests.Domain
             Assert.Multiple(() =>
             {
 
-                Assert.That(release.Songs.Count, Is.EqualTo(1));
+                Assert.That(release.Songs, Has.Count.EqualTo(1));
                 Assert.That(result.Success, Is.False);
                 Assert.That(result.ErrorMessage, Is.EqualTo("Song already exists in release"));
             });
