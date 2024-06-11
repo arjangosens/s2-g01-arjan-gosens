@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using RecordBox_WebApp.Handlers;
 using RecordBox_Application.Utilities;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Filters;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -62,73 +63,56 @@ namespace RecordBox_WebApp.Controllers
             return View(artistOverviewVM);
         }
 
+        [ValidateModelState]
         [AllowAnonymous]
         public IActionResult Details(Guid id)
         {
-            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
+            IActionResult actionResult;
+            DataResult<Artist?> artistResult = _artistService.GetById(id);
 
-            if (ModelState.IsValid)
+            if (artistResult.Success && artistResult.Data != null)
             {
-                DataResult<Artist?> artistResult = _artistService.GetById(id);
+                Artist artist = artistResult.Data;
 
-                if (artistResult.Success && artistResult.Data != null)
+                List<ReleaseItemVM> releases = [];
+                DataResult<List<ReleaseItemVM>> releasesResult = GetReleaseVMsOfArtist(artist.ArtistId, true);
+
+                if (releasesResult.Success && releasesResult.Data != null)
                 {
-                    Artist artist = artistResult.Data;
-                    ArtistDetailVM artistDetailVM = new()
-                    {
-                        ArtistId = artist.ArtistId,
-                        Name = artist.Name,
-                        Description = artist.Description,
-                        ImageUrl = artist.ImageUrl,
-                        LoggedInUser = _authHandler.GetLoggedInUserVM()
-                    };
-
-                    DataResult<List<Release>> releasesResult = _releaseService.GetByArtist(artist.ArtistId, true);
-                    if (releasesResult.Success && releasesResult.Data != null)
-                    {
-                        foreach (Release release in releasesResult.Data)
-                        {
-                            artistDetailVM.Releases.Add(new ReleaseItemVM()
-                            {
-                                ReleaseId = release.ReleaseId,
-                                Name = release.Name,
-                                ReleaseType = release.ReleaseType,
-                                ImageUrl = release.ImageUrl,
-                                ReleaseDate = release.ReleaseDate
-                            });
-                        }
-                    }
-                    else if (!releasesResult.Success && releasesResult.ErrorMessage != "No items found")
-                    {
-                        _notificationHandler.ShowWarningToast($"No releases found for artist: {releasesResult.ErrorMessage ?? "Something went wrong"}");
-                    }
-
-                    DataResult<List<Release>> appearancesResult = _releaseService.GetByArtist(artist.ArtistId, false);
-                    if (appearancesResult.Success && appearancesResult.Data != null)
-                    {
-                        foreach (Release appearance in appearancesResult.Data)
-                        {
-                            artistDetailVM.Appearances.Add(new ReleaseItemVM()
-                            {
-                                ReleaseId = appearance.ReleaseId,
-                                Name = appearance.Name,
-                                ReleaseType = appearance.ReleaseType,
-                                ImageUrl = appearance.ImageUrl,
-                                ReleaseDate = appearance.ReleaseDate
-                            });
-                        }
-                    }
-                    else if (!releasesResult.Success && releasesResult.ErrorMessage != "No items found")
-                    {
-                        _notificationHandler.ShowWarningToast($"No appearances found for artist: {appearancesResult.ErrorMessage ?? "Something went wrong"}");
-                    }
-
-                    actionResult = View(artistDetailVM);
+                    releases = releasesResult.Data;
                 }
-                else
+                else if (releasesResult.ErrorMessage != ErrorMessage.GenericError)
                 {
-                    actionResult = _errorHandler.GetErrorActionResult(artistResult);
+                    _notificationHandler.ShowWarningToast($"No releases found for artist: {releasesResult.ErrorMessage ?? "Something went wrong"}");
                 }
+
+                List<ReleaseItemVM> appearances = [];
+                DataResult<List<ReleaseItemVM>> appearancesResult = GetReleaseVMsOfArtist(artist.ArtistId, false);
+                if (appearancesResult.Success && appearancesResult.Data != null)
+                {
+                    appearances = appearancesResult.Data;
+                }
+                else if (appearancesResult.ErrorMessage != ErrorMessage.GenericError)
+                {
+                    _notificationHandler.ShowWarningToast($"No appearances found for artist: {appearancesResult.ErrorMessage ?? "Something went wrong"}");
+                }
+
+                ArtistDetailVM artistDetailVM = new()
+                {
+                    ArtistId = artist.ArtistId,
+                    Name = artist.Name,
+                    Description = artist.Description,
+                    ImageUrl = artist.ImageUrl,
+                    LoggedInUser = _authHandler.GetLoggedInUserVM(),
+                    Releases = releases,
+                    Appearances = appearances
+                };
+
+                actionResult = View(artistDetailVM);
+            }
+            else
+            {
+                actionResult = _errorHandler.GetErrorActionResult(artistResult);
             }
 
             return actionResult;
@@ -145,125 +129,151 @@ namespace RecordBox_WebApp.Controllers
             return View("Modify", modifyArtistVM);
         }
 
+        [ValidateModelState]
         [HttpGet]
         public IActionResult Edit(Guid id)
         {
-            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
-            if (ModelState.IsValid)
+            IActionResult actionResult;
+            DataResult<Artist?> artistResult = _artistService.GetById(id);
+
+            if (artistResult.Success && artistResult.Data != null)
             {
-                DataResult<Artist?> artistResult = _artistService.GetById(id);
-
-                if (artistResult.Success && artistResult.Data != null)
+                Artist artist = artistResult.Data;
+                ModifyArtistVM modifyArtistVM = new()
                 {
-                    Artist artist = artistResult.Data;
-                    ModifyArtistVM modifyArtistVM = new()
-                    {
-                        Title = "Modify Artist",
-                        ArtistId = artist.ArtistId,
-                        Name = artist.Name,
-                        Description = artist.Description,
-                        ImageUrl = artist.ImageUrl
-                    };
+                    Title = "Modify Artist",
+                    ArtistId = artist.ArtistId,
+                    Name = artist.Name,
+                    Description = artist.Description,
+                    ImageUrl = artist.ImageUrl
+                };
 
-                    actionResult = View("Modify", modifyArtistVM);
-                }
-                else
-                {
-                    actionResult = _errorHandler.GetErrorActionResult(artistResult);
-                }
+                actionResult = View("Modify", modifyArtistVM);
             }
+            else
+            {
+                actionResult = _errorHandler.GetErrorActionResult(artistResult);
+            }
+
 
             return actionResult;
         }
 
+        [ValidateModelState]
         [HttpPost]
         public IActionResult Save(ModifyArtistVM model)
         {
-            IActionResult actionResult = BadRequest();
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            if (ModelState.IsValid)
+            if (model.ArtistId != null)
             {
-                if (model.ArtistId != null)
-                {
-                    Artist artist = new(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
-                    Result updateResult = _artistService.Update(artist);
+                Artist artist = new(model.ArtistId.Value, model.Name!, model.Description, model.ImageUrl);
+                Result updateResult = _artistService.Update(artist);
 
-                    if (updateResult.Success)
-                    {
-                        _notificationHandler.ShowSuccessToast("Artist updated");
-                        actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
-                    }
-                    else
-                    {
-                        _notificationHandler.ShowErrorToast($"Unable to update artist: {updateResult.ErrorMessage}");
-                    }
+                if (updateResult.Success)
+                {
+                    _notificationHandler.ShowSuccessToast("Artist updated");
+                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
                 }
                 else
                 {
-                    Artist artist = new(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
-                    Result createResult = _artistService.Create(artist);
-                    if (createResult.Success)
-                    {
-                        _notificationHandler.ShowSuccessToast("Artist created");
-                        actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
-                    }
-                    else
-                    {
-                        _notificationHandler.ShowErrorToast($"Unable to create artist: {createResult.ErrorMessage}");
-                    }
+                    _notificationHandler.ShowErrorToast($"Unable to update artist: {updateResult.ErrorMessage}");
+                }
+            }
+            else
+            {
+                Artist artist = new(Guid.NewGuid(), model.Name!, model.Description, model.ImageUrl);
+                Result createResult = _artistService.Create(artist);
+                if (createResult.Success)
+                {
+                    _notificationHandler.ShowSuccessToast("Artist created");
+                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
+                }
+                else
+                {
+                    _notificationHandler.ShowErrorToast($"Unable to create artist: {createResult.ErrorMessage}");
                 }
             }
 
             return actionResult;
         }
 
+        [ValidateModelState]
         public IActionResult Delete(Guid id)
         {
-            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
-            if (ModelState.IsValid)
+            IActionResult actionResult;
+            DataResult<Artist?> getByIdResult = _artistService.GetById(id);
+
+            if (getByIdResult.Success && getByIdResult.Data != null)
             {
-                DataResult<Artist?> getByIdResult = _artistService.GetById(id);
-
-                if (getByIdResult.Success && getByIdResult.Data != null)
+                Artist? artist = getByIdResult.Data;
+                DataResult<List<Release>> releasesResult = _releaseService.GetByArtist(artist.ArtistId, true);
+                if (releasesResult.Success && releasesResult.Data != null)
                 {
-                    Artist? artist = getByIdResult.Data;
-                    DataResult<List<Release>> releasesResult = _releaseService.GetByArtist(artist.ArtistId, true);
-                    if (releasesResult.Success && releasesResult.Data != null)
+                    foreach (Release release in releasesResult.Data)
                     {
-                        foreach (Release release in releasesResult.Data)
-                        {
-                            artist.AddReleaseAsMainArtist(release);
-                        }
+                        artist.AddReleaseAsMainArtist(release);
                     }
-
-                    DataResult<List<Release>> appearancesResult = _releaseService.GetByArtist(artist.ArtistId, false);
-                    if (appearancesResult.Success && appearancesResult.Data != null)
-                    {
-                        foreach (Release appearance in appearancesResult.Data)
-                        {
-                            artist.AddReleaseAsFeaturedArtist(appearance);
-                        }
-                    }
-
-                    Result deleteResult = _artistService.Delete(artist);
-
-                    if (deleteResult.Success)
-                    {
-                        _notificationHandler.ShowSuccessToast("Artist deleted");
-                        actionResult = RedirectToAction("Index");
-                    }
-                    else
-                    {
-                        _notificationHandler.ShowErrorToast($"Unable to delete artist: {deleteResult.ErrorMessage}");
-                        actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
-                    }
-                } else
-                {
-                    actionResult = _errorHandler.GetErrorActionResult(getByIdResult);
                 }
+
+                DataResult<List<Release>> appearancesResult = _releaseService.GetByArtist(artist.ArtistId, false);
+                if (appearancesResult.Success && appearancesResult.Data != null)
+                {
+                    foreach (Release appearance in appearancesResult.Data)
+                    {
+                        artist.AddReleaseAsFeaturedArtist(appearance);
+                    }
+                }
+
+                Result deleteResult = _artistService.Delete(artist);
+
+                if (deleteResult.Success)
+                {
+                    _notificationHandler.ShowSuccessToast("Artist deleted");
+                    actionResult = RedirectToAction("Index");
+                }
+                else
+                {
+                    _notificationHandler.ShowErrorToast($"Unable to delete artist: {deleteResult.ErrorMessage}");
+                    actionResult = RedirectToAction("Details", new { id = artist.ArtistId });
+                }
+            }
+            else
+            {
+                actionResult = _errorHandler.GetErrorActionResult(getByIdResult);
             }
 
             return actionResult;
+        }
+
+        private DataResult<List<ReleaseItemVM>> GetReleaseVMsOfArtist(Guid artistId, bool? isMainArtist)
+        {
+            DataResult<List<ReleaseItemVM>> result;
+            DataResult<List<Release>> releasesResult = _releaseService.GetByArtist(artistId, isMainArtist);
+
+            if (releasesResult.Success && releasesResult.Data != null)
+            {
+                List<ReleaseItemVM> releaseVMs = [];
+                foreach (Release release in releasesResult.Data)
+                {
+                    releaseVMs.Add(new ReleaseItemVM()
+                    {
+                        ReleaseId = release.ReleaseId,
+                        Name = release.Name,
+                        ReleaseType = release.ReleaseType,
+                        ImageUrl = release.ImageUrl,
+                        ReleaseDate = release.ReleaseDate
+                    });
+                }
+
+                result = DataResult<List<ReleaseItemVM>>.SuccessResult(releaseVMs);
+            }
+            else
+            {
+                result = DataResult<List<ReleaseItemVM>>.FailureResult(releasesResult.ErrorMessage ?? ErrorMessage.GenericError);
+            }
+
+            return result;
         }
     }
 }

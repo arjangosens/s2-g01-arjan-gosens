@@ -65,15 +65,11 @@ namespace RecordBox_Application.Services
 
                     if (includeImages)
                     {
-                        images = [];
-                        DataResult<List<ReleaseVariantImageInfoDto>> imageDtos = _releaseVariantImageDal.GetByReleaseVariantId(id);
+                        DataResult<List<ReleaseVariantImage>> getImagesResult = GetImages(id);
 
-                        if (imageDtos.Success && imageDtos.Data != null)
+                        if (getImagesResult.Success && getImagesResult.Data != null)
                         {
-                            foreach (ReleaseVariantImageInfoDto imageDto in imageDtos.Data)
-                            {
-                                images.Add(imageDto.ToDomain());
-                            }
+                            images = getImagesResult.Data;
                         }
                     }
 
@@ -255,6 +251,28 @@ namespace RecordBox_Application.Services
             }
 
             return thumbnail;
+        }
+
+        private DataResult<List<ReleaseVariantImage>> GetImages(Guid releaseVariantId)
+        {
+            DataResult<List<ReleaseVariantImage>> result;
+            List<ReleaseVariantImage> images = [];
+            DataResult<List<ReleaseVariantImageInfoDto>> imageDtos = _releaseVariantImageDal.GetByReleaseVariantId(releaseVariantId);
+
+            if (imageDtos.Success && imageDtos.Data != null)
+            {
+                foreach (ReleaseVariantImageInfoDto imageDto in imageDtos.Data)
+                {
+                    images.Add(imageDto.ToDomain());
+                }
+                result = DataResult<List<ReleaseVariantImage>>.SuccessResult(images);
+            }
+            else
+            {
+                result = DataResult<List<ReleaseVariantImage>>.FailureResult(imageDtos.ErrorMessage ?? "Something went wrong");
+            }
+
+            return result;
         }
     }
 }
