@@ -18,7 +18,7 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult BadRequestError()
         {
-            return View();
+            return View("BadRequest");
         }
 
         public IActionResult ServerError(string? message)

@@ -2,7 +2,7 @@
 using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Application.Interfaces;
-using RecordBox_Application.Mappers;
+using RecordBox_Application.MapperExtensions;
 using RecordBox_Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -36,7 +36,7 @@ namespace RecordBox_Application.Services
                 foreach (ReleaseVariantCollectionItemDto dto in getReleaseVariantsResult.Data)
                 {
                     ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
-                    releaseVariants.Add(ReleaseVariantMapper.ToDomain(dto, release, thumbnail));
+                    releaseVariants.Add(dto.ToDomain(release, thumbnail));
                 }
                 result = DataResult<List<ReleaseVariant>>.SuccessResult(releaseVariants);
             }
@@ -60,7 +60,7 @@ namespace RecordBox_Application.Services
 
                 if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
                 {
-                    Release? release = ReleaseMapper.ToDomain(getReleaseByIdResult.Data);
+                    Release? release = getReleaseByIdResult.Data.ToDomain();
                     List<ReleaseVariantImage>? images = null;
 
                     if (includeImages)
@@ -72,14 +72,14 @@ namespace RecordBox_Application.Services
                         {
                             foreach (ReleaseVariantImageInfoDto imageDto in imageDtos.Data)
                             {
-                                images.Add(ReleaseVariantImageMapper.ToDomain(imageDto));
+                                images.Add(imageDto.ToDomain());
                             }
                         }
                     }
 
                     try
                     {
-                        ReleaseVariant releaseVariant = ReleaseVariantMapper.ToDomain(releaseVariantDto, release, images);
+                        ReleaseVariant releaseVariant = releaseVariantDto.ToDomain(release, images);
                         result = DataResult<ReleaseVariant?>.SuccessResult(releaseVariant);
                     }
                     catch (ArgumentException e)
@@ -116,9 +116,9 @@ namespace RecordBox_Application.Services
 
                     if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
                     {
-                        Release release = ReleaseMapper.ToDomain(getReleaseByIdResult.Data);
+                        Release release = getReleaseByIdResult.Data.ToDomain();
                         ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
-                        releaseVariants.Add(ReleaseVariantMapper.ToDomain(dto, release, thumbnail));
+                        releaseVariants.Add(dto.ToDomain(release, thumbnail));
                     }
                     else
                     {
@@ -146,12 +146,12 @@ namespace RecordBox_Application.Services
 
         public Result Create(ReleaseVariant releaseVariant)
         {
-            return _releaseVariantDal.Create(ReleaseVariantMapper.ToReleaseVariantDto(releaseVariant));
+            return _releaseVariantDal.Create(releaseVariant.ToReleaseVariantDto());
         }
 
         public Result Update(ReleaseVariant releaseVariant)
         {
-            return _releaseVariantDal.Update(ReleaseVariantMapper.ToReleaseVariantDto(releaseVariant));
+            return _releaseVariantDal.Update(releaseVariant.ToReleaseVariantDto());
         }
 
         public Result Delete(Guid id)
@@ -172,7 +172,7 @@ namespace RecordBox_Application.Services
             }
             else
             {
-                result = _releaseVariantImageDal.Create(ReleaseVariantImageMapper.ToCreationDto(image));
+                result = _releaseVariantImageDal.Create(image.ToCreationDto());
             }
 
             return result;
@@ -206,7 +206,7 @@ namespace RecordBox_Application.Services
             }
             else
             {
-                result = _releaseVariantImageDal.Update(ReleaseVariantImageMapper.ToUpdateDto(image));
+                result = _releaseVariantImageDal.Update(image.ToUpdateDto());
             }
 
             return result;
@@ -250,7 +250,7 @@ namespace RecordBox_Application.Services
 
                 if (imageDto != null)
                 {
-                    thumbnail = ReleaseVariantImageMapper.ToDomain(imageDto);
+                    thumbnail = imageDto.ToDomain();
                 }
             }
 

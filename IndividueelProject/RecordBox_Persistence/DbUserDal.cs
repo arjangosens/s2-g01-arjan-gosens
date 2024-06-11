@@ -235,13 +235,5 @@ namespace RecordBox_Persistence
                 Role = (Role)reader.GetInt32("Role")
             };
         }
-
-        private static void AddSqlParameterIfExists(SqlCommand command, string parameterName, object? value)
-        {
-            if (value != null && value.ToString() != "")
-            {
-                command.Parameters.Add(new SqlParameter(parameterName, value));
-            }
-        }
     }
 }

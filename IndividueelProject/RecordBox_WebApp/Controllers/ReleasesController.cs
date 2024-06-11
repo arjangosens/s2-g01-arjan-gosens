@@ -32,55 +32,91 @@ namespace RecordBox_WebApp.Controllers
         }
 
         [AllowAnonymous]
-        public IActionResult Index()
+        public IActionResult Index(ReleaseFilterVM releaseFilter)
         {
-            DataResult<List<Release>> getAllReleasesResult = _releaseService.GetAll();
-            List<ReleaseItemVM> releases = [];
-
-            if (getAllReleasesResult.Success && getAllReleasesResult.Data != null)
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
+            if (ModelState.IsValid)
             {
-                foreach (Release release in getAllReleasesResult.Data)
-                {
-                    List<ArtistItemVM> mainArtists = [];
-                    DataResult<List<ArtistItemVM>> mainArtistsResult = GetReleaseArtists(release.ReleaseId, true);
 
-                    if (mainArtistsResult.Success && mainArtistsResult.Data != null)
+                DataResult<List<Release>> getAllReleasesResult = _releaseService.GetAll(
+                    name: releaseFilter.Name,
+                    releaseType: releaseFilter.ReleaseType,
+                    genre: releaseFilter.Genre,
+                    artistId: releaseFilter.ArtistId,
+                    sortField: releaseFilter.SortField,
+                    sortOrderAsc: releaseFilter.SortOrderAsc
+                    );
+
+                List<ReleaseItemVM> releases = [];
+                List<ArtistItemVM> allArtists = [];
+
+                if (getAllReleasesResult.Success && getAllReleasesResult.Data != null)
+                {
+                    DataResult<List<Artist>> allArtistsResult = _artistService.GetAll();
+
+                    if (allArtistsResult.Success && allArtistsResult.Data != null)
                     {
-                        mainArtists = mainArtistsResult.Data;
+                        foreach (Artist artist in allArtistsResult.Data)
+                        {
+                            allArtists.Add(new ArtistItemVM()
+                            {
+                                ArtistId = artist.ArtistId,
+                                Name = artist.Name,
+                                ImageUrl = artist.ImageUrl
+                            });
+                        }
                     }
                     else
                     {
-                        _notificationHandler.ShowErrorToast($"Unable to load main artists: {mainArtistsResult.ErrorMessage}");
+                        _notificationHandler.ShowErrorToast($"Unable to load artists: {allArtistsResult.ErrorMessage}");
                     }
 
-
-                    releases.Add(new ReleaseItemVM()
+                    foreach (Release release in getAllReleasesResult.Data)
                     {
-                        ReleaseId = release.ReleaseId,
-                        Name = release.Name,
-                        ReleaseType = release.ReleaseType,
-                        ReleaseDate = release.ReleaseDate,
-                        Genre = release.Genre,
-                        ImageUrl = release.ImageUrl,
-                        MainArtists = mainArtists
-                    });
+                        List<ArtistItemVM> mainArtists = [];
+                        DataResult<List<ArtistItemVM>> mainArtistsResult = GetReleaseArtists(release.ReleaseId, true);
+
+                        if (mainArtistsResult.Success && mainArtistsResult.Data != null)
+                        {
+                            mainArtists = mainArtistsResult.Data;
+                        }
+                        else
+                        {
+                            _notificationHandler.ShowErrorToast($"Unable to load main artists: {mainArtistsResult.ErrorMessage}");
+                        }
+
+                        releases.Add(new ReleaseItemVM()
+                        {
+                            ReleaseId = release.ReleaseId,
+                            Name = release.Name,
+                            ReleaseType = release.ReleaseType,
+                            ReleaseDate = release.ReleaseDate,
+                            Genre = release.Genre,
+                            ImageUrl = release.ImageUrl,
+                            MainArtists = mainArtists,
+                        });
+                    }
                 }
-            }
-            else
-            {
-                if (getAllReleasesResult.ErrorMessage != ErrorMessage.NotFound)
+                else
                 {
-                    _notificationHandler.ShowErrorToast($"Unable to load releases: {getAllReleasesResult.ErrorMessage}");
+                    if (getAllReleasesResult.ErrorMessage != ErrorMessage.NotFound)
+                    {
+                        _notificationHandler.ShowErrorToast($"Unable to load releases: {getAllReleasesResult.ErrorMessage}");
+                    }
                 }
+
+                ReleaseIndexVM releaseIndexVM = new()
+                {
+                    Releases = releases,
+                    Artists = allArtists,
+                    Filter = releaseFilter
+                };
+
+
+                actionResult = View(releaseIndexVM);
             }
 
-            ReleaseIndexVM releaseIndexVM = new()
-            {
-                Releases = releases
-            };
-
-
-            return View(releaseIndexVM);
+            return actionResult;
         }
 
         [AllowAnonymous]

@@ -113,7 +113,7 @@ namespace RecordBox_Persistence
             return result;
         }
 
-        public DataResult<List<ReleaseCollectionItemDto>> GetAll()
+        public DataResult<List<ReleaseCollectionItemDto>> GetAll(ReleaseFilterDto filterDto)
         {
             DataResult<List<ReleaseCollectionItemDto>> result;
             try
@@ -124,6 +124,11 @@ namespace RecordBox_Persistence
                 {
                     CommandType = CommandType.StoredProcedure
                 };
+
+                AddSqlParameterIfExists(command, "@Name", filterDto.Name);
+                AddSqlParameterIfExists(command, "@ReleaseType", filterDto.ReleaseType);
+                AddSqlParameterIfExists(command, "@Genre", filterDto.Genre);
+                AddSqlParameterIfExists(command, "@ArtistId", filterDto.ArtistId);
 
                 using SqlDataReader reader = command.ExecuteReader();
                 List<ReleaseCollectionItemDto> releases = [];

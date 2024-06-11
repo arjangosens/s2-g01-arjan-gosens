@@ -2,13 +2,9 @@
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
-using RecordBox_Application.Mappers;
+using RecordBox_Application.MapperExtensions;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_Application.Services
 {
@@ -23,17 +19,27 @@ namespace RecordBox_Application.Services
             _artistDal = artistDal;
         }
 
-        public DataResult<List<Release>> GetAll()
+        public DataResult<List<Release>> GetAll(string? name = null, ReleaseType? releaseType = null, string? genre = null, Guid? artistId = null, ReleaseSortField sortField = ReleaseSortField.Name, bool sortOrderAsc = true)
         {
             DataResult<List<Release>> result;
+            ReleaseFilterDto filterDto = new()
+            {
+                Name = name,
+                ReleaseType = releaseType,
+                Genre = genre,
+                ArtistId = artistId,
+                SortField = sortField,
+                SortOrderAsc = sortOrderAsc
+            };
+
             List<Release> releases = [];
-            DataResult<List<ReleaseCollectionItemDto>> getAllReleasesResult = _releaseDal.GetAll();
+            DataResult<List<ReleaseCollectionItemDto>> getAllReleasesResult = _releaseDal.GetAll(filterDto);
 
             if (getAllReleasesResult.Success && getAllReleasesResult.Data != null)
             {
                 foreach (ReleaseCollectionItemDto releaseDTO in getAllReleasesResult.Data)
                 {
-                    releases.Add(ReleaseMapper.ToDomain(releaseDTO));
+                    releases.Add(releaseDTO.ToDomain());
                 }
 
                 result = DataResult<List<Release>>.SuccessResult(releases);
@@ -56,7 +62,7 @@ namespace RecordBox_Application.Services
                 List<Release> releases = [];
                 foreach (ReleaseCollectionItemDto releaseDTO in getByArtistResult.Data)
                 {
-                    releases.Add(ReleaseMapper.ToDomain(releaseDTO));
+                    releases.Add(releaseDTO.ToDomain());
                 }
 
                 result = DataResult<List<Release>>.SuccessResult(releases);
@@ -76,7 +82,7 @@ namespace RecordBox_Application.Services
 
             if (getByIdResult.Success && getByIdResult.Data != null)
             {
-                Release release = ReleaseMapper.ToDomain(getByIdResult.Data);
+                Release release = getByIdResult.Data.ToDomain();
                 result = DataResult<Release?>.SuccessResult(release);
             }
             else
@@ -89,13 +95,13 @@ namespace RecordBox_Application.Services
 
         public Result Create(Release release, Guid artistId)
         {
-            ReleaseCreationDto dto = ReleaseMapper.ToReleaseCreationDTO(release, artistId);
+            ReleaseCreationDto dto = release.ToReleaseCreationDTO(artistId);
             return _releaseDal.Create(dto);
         }
 
         public Result Update(Release release)
         {
-            ReleaseDto dto = ReleaseMapper.ToReleaseDTO(release);
+            ReleaseDto dto = release.ToReleaseDTO();
             return _releaseDal.Update(dto);
         }
 

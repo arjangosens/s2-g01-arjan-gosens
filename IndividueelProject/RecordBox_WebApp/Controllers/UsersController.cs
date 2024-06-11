@@ -26,33 +26,41 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult Index(UserFilterVM userFilter)
         {
-            UserOverviewVM userOverviewVM = new()
-            {
-                Filter = userFilter,
-                LoggedInUser = _authHandler.GetLoggedInUserVM()
-            };
+            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            DataResult<List<User>> getAllUsersResult = _userService.GetAll(userFilter?.Name, userFilter?.Email, userFilter?.Role);
-
-            if (getAllUsersResult.Success && getAllUsersResult.Data != null)
+            if (ModelState.IsValid)
             {
-                foreach (User user in getAllUsersResult.Data)
+                UserOverviewVM userOverviewVM = new()
                 {
-                    userOverviewVM.Users.Add(new UserItemVM()
+                    Filter = userFilter,
+                    LoggedInUser = _authHandler.GetLoggedInUserVM()
+                };
+
+                DataResult<List<User>> getAllUsersResult = _userService.GetAll(userFilter?.Name, userFilter?.Email, userFilter?.Role);
+
+                if (getAllUsersResult.Success && getAllUsersResult.Data != null)
+                {
+                    foreach (User user in getAllUsersResult.Data)
                     {
-                        UserId = user.UserId,
-                        Email = user.Email,
-                        Role = user.Role,
-                        FirstName = user.FirstName,
-                        LastName = user.LastName
-                    });
+                        userOverviewVM.Users.Add(new UserItemVM()
+                        {
+                            UserId = user.UserId,
+                            Email = user.Email,
+                            Role = user.Role,
+                            FirstName = user.FirstName,
+                            LastName = user.LastName
+                        });
+                    }
                 }
-            } else
-            {
-                _notificationHandler.ShowWarningToast(getAllUsersResult.ErrorMessage ?? "No users found");
+                else
+                {
+                    _notificationHandler.ShowWarningToast(getAllUsersResult.ErrorMessage ?? "No users found");
+                }
+
+                actionResult = View(userOverviewVM);
             }
 
-            return View(userOverviewVM);
+            return actionResult;
         }
 
         [HttpPost]

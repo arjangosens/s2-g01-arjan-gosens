@@ -1,13 +1,7 @@
 ﻿using RecordBox_Application.DataTransferObjects.Artist;
-using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.Interfaces;
-using RecordBox_Application.Mappers;
+using RecordBox_Application.MapperExtensions;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Application.Services
 {
@@ -30,7 +24,7 @@ namespace RecordBox_Application.Services
                 List<Artist> artists = [];
                 foreach (ArtistDto artistDTO in getAllResult.Data!)
                 {
-                    artists.Add(ArtistMapper.ToDomain(artistDTO));
+                    artists.Add(artistDTO.ToDomain());
                 }
 
                 result = DataResult<List<Artist>>.SuccessResult(artists);
@@ -54,7 +48,7 @@ namespace RecordBox_Application.Services
 
                 foreach (ArtistDto artistDTO in artistsDTOs)
                 {
-                    artists.Add(ArtistMapper.ToDomain(artistDTO));
+                    artists.Add(artistDTO.ToDomain());
                 }
 
                 result = DataResult<List<Artist>>.SuccessResult(artists);
@@ -74,7 +68,7 @@ namespace RecordBox_Application.Services
 
             if (getByIdResult.Success)
             {
-                Artist? artist = ArtistMapper.ToDomain(getByIdResult.Data!);
+                Artist? artist = getByIdResult.Data!.ToDomain();
                 result = DataResult<Artist?>.SuccessResult(artist);
             }
             else
@@ -88,7 +82,7 @@ namespace RecordBox_Application.Services
         public Result Create(Artist artist)
         {
             Result result;
-            ArtistDto artistDTO = ArtistMapper.ToArtistDTO(artist);
+            ArtistDto artistDTO = artist.ToArtistDTO();
             Result createResult = _artistDal.Create(artistDTO);
 
             if (createResult.Success)
@@ -106,7 +100,7 @@ namespace RecordBox_Application.Services
         public Result Update(Artist artist)
         {
             Result result;
-            ArtistDto artistDTO = ArtistMapper.ToArtistDTO(artist);
+            ArtistDto artistDTO = artist.ToArtistDTO();
             Result updateResult = _artistDal.Update(artistDTO);
 
             if (updateResult.Success)

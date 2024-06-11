@@ -28,7 +28,8 @@ namespace RecordBox_Tests.Application.Services
         public void GetAll_NoReleases_ReturnsNotFoundFailureResult()
         {
             // Arrange
-            _releaseDal.GetAll().Returns(DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
+            ReleaseFilterDto filterDto = new();
+            _releaseDal.GetAll(filterDto).Returns(DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
 
             // Act
             DataResult<List<Release>> result = _releaseService.GetAll();
@@ -46,13 +47,14 @@ namespace RecordBox_Tests.Application.Services
         public void GetAll_WithExistingReleases_ReturnsReleases()
         {
             // Arrange
+            ReleaseFilterDto filterDto = new();
             List<ReleaseCollectionItemDto> releaseDtos =
             [
                 new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 1", ReleaseType = ReleaseType.Single },
                 new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 2", ReleaseType = ReleaseType.Album }
             ];
 
-            _releaseDal.GetAll().Returns(DataResult<List<ReleaseCollectionItemDto>>.SuccessResult(releaseDtos));
+            _releaseDal.GetAll(filterDto).Returns(DataResult<List<ReleaseCollectionItemDto>>.SuccessResult(releaseDtos));
 
             // Act
             DataResult<List<Release>> result = _releaseService.GetAll();

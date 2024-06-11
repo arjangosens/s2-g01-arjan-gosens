@@ -6,7 +6,7 @@ namespace RecordBox_Application.Interfaces
 {
     public interface IReleaseDal
     {
-        DataResult<List<ReleaseCollectionItemDto>> GetAll();
+        DataResult<List<ReleaseCollectionItemDto>> GetAll(ReleaseFilterDto filterDto);
         DataResult<List<ReleaseCollectionItemDto>> GetByArtist(Guid artistId, bool? isMainArtist);
         DataResult<ReleaseDto?> GetById(Guid id);
         Result Create(ReleaseCreationDto release);

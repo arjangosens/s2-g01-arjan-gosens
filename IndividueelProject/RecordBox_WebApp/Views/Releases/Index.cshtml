@@ -31,7 +31,7 @@
                 {
                     <a asp-controller="Artists" asp-action="Details" asp-route-id="@artist.ArtistId">@artist.Name</a>
                 }
-                <br/>
+                <br />
                 <small>@release.ReleaseType • @(release.ReleaseDate != null ? release.ReleaseDate.ToString() : "No release date")</small>
             </div>
         }
@@ -42,4 +42,96 @@
             <p class="text-secondary">No releases were found...</p>
         </div>
     }
+</div>
+
+<!--Filter offcanvas-->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="filterReleaseOffcanvas" aria-labelledby="filterReleaseOffcanvasLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="filterReleaseOffcanvasLabel">Filter</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form asp-action="Index" method="get">
+            <!--Name-->
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="Name" value="@Model.Filter?.Name" />
+            </div>
+
+            <!--Artist-->
+            <div class="mb-3">
+                <label for="artistId" class="form-label">Artist</label>
+                <select class="form-select" id="artist" name="artistId">
+                    <option value="">All</option>
+                    @foreach (ArtistItemVM artist in Model.Artists)
+                    {
+                        if (Model.Filter?.ArtistId != null && artist.ArtistId == Model.Filter.ArtistId)
+                        {
+                            <option selected value="@artist.ArtistId">@artist.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@artist.ArtistId">@artist.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!--Genre-->
+            <div class="mb-3">
+                <label for="genre" class="form-label">Genre</label>
+                <input type="text" class="form-control" id="genre" name="genre" placeholder="Genre" value="@Model.Filter?.Genre" />
+            </div>
+
+            <!--Release type-->
+            <div class="mb-3">
+                <label for="releaseType" class="form-label">Release type</label>
+                <select class="form-select" id="releaseType" name="releaseType">
+                    <option value="">All</option>
+                    @foreach (var releaseType in Enum.GetValues(typeof(ReleaseType)))
+                    {
+                        if (Model.Filter?.ReleaseType?.ToString() == releaseType.ToString())
+                        {
+                            <option selected value="@releaseType">@releaseType</option>
+                        }
+                        else
+                        {
+                            <option value="@releaseType">@releaseType</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!--Sort on field radio buttons-->
+            <div class="mb-3">
+                <label class="form-label">Sort on</label>
+                <hr class="mt-0 mb-1" />
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="sortField" id="sortField-@ReleaseSortField.Name" value="@ReleaseSortField.Name" @(Model.Filter?.SortField == ReleaseSortField.Name ? "checked" : "")>
+                    <label class="form-check-label" for="sortField-@ReleaseSortField.Name">Name</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="sortField" id="sortField-@ReleaseSortField.ReleaseDate" value="@ReleaseSortField.ReleaseDate" @(Model.Filter?.SortField == ReleaseSortField.ReleaseDate ? "checked" : "")>
+                    <label class="form-check-label" for="sortField-@ReleaseSortField.ReleaseDate">Release date</label>
+                </div>
+            </div>
+
+            <!--Sort order-->
+            <div class="mb-3">
+                <label class="form-label">Sort order</label>
+                <hr class="mt-0 mb-1" />
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="sortOrderAsc" id="sortOrderAsc-Ascending" value="true" @(Model.Filter?.SortOrderAsc == true ? "checked" : "")>
+                    <label class="form-check-label" for="sortOrderAsc-Ascending">Ascending</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="sortOrderAsc" id="sortOrderAsc-Descending" value="false" @(Model.Filter?.SortOrderAsc == false ? "checked" : "")>
+                    <label class="form-check-label" for="sortOrderAsc-Descending">Descending</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a asp-action="Index" class="btn btn-danger">Reset</a>
+        </form>
+    </div>
 </div>

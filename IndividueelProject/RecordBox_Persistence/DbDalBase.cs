@@ -85,5 +85,13 @@ namespace RecordBox_Persistence
 
             return result;
         }
+
+        protected static void AddSqlParameterIfExists(SqlCommand command, string parameterName, object? value)
+        {
+            if (value != null && value.ToString() != "")
+            {
+                command.Parameters.Add(new SqlParameter(parameterName, value));
+            }
+        }
     }
 }

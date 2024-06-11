@@ -1,12 +1,17 @@
 ﻿using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Domain.Entities;
 
-namespace RecordBox_Application.Mappers
+namespace RecordBox_Application.MapperExtensions
 {
-    public static class ReleaseVariantMapper
+    public static class ReleaseVariantMapperExtensions
     {
-        public static ReleaseVariant ToDomain(ReleaseVariantCollectionItemDto dto, Release release, ReleaseVariantImage? thumbnail)
+        public static ReleaseVariant ToDomain(this ReleaseVariantCollectionItemDto dto, Release release, ReleaseVariantImage? thumbnail)
         {
+            if (dto.ReleaseId != release.ReleaseId)
+            {
+                throw new ArgumentException("ReleaseId does not match the ReleaseId of the Release object");
+            }
+
             ReleaseVariant releaseVariant = new(dto.ReleaseVariantId, release, dto.Format, dto.ReleaseDate, dto.Location);
 
             if (thumbnail != null)
@@ -17,7 +22,7 @@ namespace RecordBox_Application.Mappers
             return releaseVariant;
         }
 
-        public static ReleaseVariant ToDomain(ReleaseVariantDto dto, Release release, List<ReleaseVariantImage>? images = null)
+        public static ReleaseVariant ToDomain(this ReleaseVariantDto dto, Release release, List<ReleaseVariantImage>? images = null)
         {
             if (dto.ReleaseId != release.ReleaseId)
             {
@@ -44,7 +49,7 @@ namespace RecordBox_Application.Mappers
             return releaseVariant;
         }
 
-        public static ReleaseVariantDto ToReleaseVariantDto(ReleaseVariant releaseVariant)
+        public static ReleaseVariantDto ToReleaseVariantDto(this ReleaseVariant releaseVariant)
         {
             return new ReleaseVariantDto
             {

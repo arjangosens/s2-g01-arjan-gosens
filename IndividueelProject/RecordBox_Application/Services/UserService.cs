@@ -1,6 +1,6 @@
 ﻿using RecordBox_Application.DataTransferObjects.User;
 using RecordBox_Application.Interfaces;
-using RecordBox_Application.Mappers;
+using RecordBox_Application.MapperExtensions;
 using RecordBox_Application.Utilities;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
@@ -31,7 +31,7 @@ namespace RecordBox_Application.Services
             else
             {
                 user.Password = PasswordUtils.HashPassword(user.Password);
-                UserCreationDto dto = UserMapper.ToUserCreationDto(user);
+                UserCreationDto dto = user.ToUserCreationDto();
                 result = _userDal.Create(dto);
             }
 
@@ -55,7 +55,7 @@ namespace RecordBox_Application.Services
             {
                 foreach (UserCollectionItemDto dto in getAllUsersResult.Data!)
                 {
-                    users.Add(UserMapper.ToDomain(dto));
+                    users.Add(dto.ToDomain());
                 }
 
                 result = DataResult<List<User>>.SuccessResult(users);
@@ -75,7 +75,7 @@ namespace RecordBox_Application.Services
 
             if (getUserByEmailResult.Success && getUserByEmailResult.Data != null)
             {
-                result = DataResult<User?>.SuccessResult(UserMapper.ToDomain(getUserByEmailResult.Data));
+                result = DataResult<User?>.SuccessResult(getUserByEmailResult.Data.ToDomain());
             }
             else
             {
@@ -92,7 +92,7 @@ namespace RecordBox_Application.Services
 
             if (getUserByIdResult.Success && getUserByIdResult.Data != null)
             {
-                result = DataResult<User?>.SuccessResult(UserMapper.ToDomain(getUserByIdResult.Data));
+                result = DataResult<User?>.SuccessResult(getUserByIdResult.Data.ToDomain());
             }
             else
             {
@@ -109,7 +109,7 @@ namespace RecordBox_Application.Services
 
             if (getByEmailResult.Success && getByEmailResult.Data != null && PasswordUtils.VerifyPassword(password, getByEmailResult.Data.Password!))
             {
-                result = DataResult<User?>.SuccessResult(UserMapper.ToDomain(getByEmailResult.Data));
+                result = DataResult<User?>.SuccessResult(getByEmailResult.Data.ToDomain());
             }
             else
             {
@@ -137,7 +137,7 @@ namespace RecordBox_Application.Services
                 user.Password = PasswordUtils.HashPassword(user.Password);
             }
 
-           return _userDal.Update(UserMapper.ToUpdateUserDto(user));
+            return _userDal.Update(user.ToUpdateUserDto());
         }
     }
 }
