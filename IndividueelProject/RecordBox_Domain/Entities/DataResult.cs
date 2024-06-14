@@ -12,6 +12,11 @@ namespace RecordBox_Domain.Entities
         public T? Data { get; set; }
         public string? ErrorMessage { get; set; }
 
+        public bool IsSuccessWithData()
+        {
+            return Success && !ReferenceEquals(Data, default(T));
+        }
+
         public static DataResult<T> SuccessResult(T data)
         {
             return new DataResult<T> { Success = true, Data = data };

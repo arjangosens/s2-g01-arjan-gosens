@@ -4,6 +4,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Filters;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels;
 using RecordBox_WebApp.ViewModels.User;
@@ -24,43 +25,38 @@ namespace RecordBox_WebApp.Controllers
             _notificationHandler = new NotificationHandler(this);
         }
 
+        [ValidateModelState]
         public IActionResult Index(UserFilterVM userFilter)
         {
-            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
 
-            if (ModelState.IsValid)
+            UserOverviewVM userOverviewVM = new()
             {
-                UserOverviewVM userOverviewVM = new()
-                {
-                    Filter = userFilter,
-                    LoggedInUser = _authHandler.GetLoggedInUserVM()
-                };
+                Filter = userFilter,
+                LoggedInUser = _authHandler.GetLoggedInUserVM()
+            };
 
-                DataResult<List<User>> getAllUsersResult = _userService.GetAll(userFilter?.Name, userFilter?.Email, userFilter?.Role);
+            DataResult<List<User>> getAllUsersResult = _userService.GetAll(userFilter?.Name, userFilter?.Email, userFilter?.Role);
 
-                if (getAllUsersResult.Success && getAllUsersResult.Data != null)
+            if (getAllUsersResult.IsSuccessWithData())
+            {
+                foreach (User user in getAllUsersResult.Data!)
                 {
-                    foreach (User user in getAllUsersResult.Data)
+                    userOverviewVM.Users.Add(new UserItemVM()
                     {
-                        userOverviewVM.Users.Add(new UserItemVM()
-                        {
-                            UserId = user.UserId,
-                            Email = user.Email,
-                            Role = user.Role,
-                            FirstName = user.FirstName,
-                            LastName = user.LastName
-                        });
-                    }
+                        UserId = user.UserId,
+                        Email = user.Email,
+                        Role = user.Role,
+                        FirstName = user.FirstName,
+                        LastName = user.LastName
+                    });
                 }
-                else
-                {
-                    _notificationHandler.ShowWarningToast(getAllUsersResult.ErrorMessage ?? "No users found");
-                }
-
-                actionResult = View(userOverviewVM);
+            }
+            else
+            {
+                _notificationHandler.ShowWarningToast(getAllUsersResult.ErrorMessage ?? "No users found");
             }
 
-            return actionResult;
+            return View(userOverviewVM);
         }
 
         [HttpPost]
@@ -79,9 +75,9 @@ namespace RecordBox_WebApp.Controllers
             {
                 DataResult<User?> getUserByIdResult = _userService.GetById(id);
 
-                if (getUserByIdResult.Success && getUserByIdResult.Data != null)
+                if (getUserByIdResult.IsSuccessWithData())
                 {
-                    User? user = getUserByIdResult.Data;
+                    User user = getUserByIdResult.Data!;
                     Result updateRoleResult = _userService.UpdateRole(user, (Role)model.SelectedRole!);
 
                     if (updateRoleResult.Success)
@@ -95,7 +91,7 @@ namespace RecordBox_WebApp.Controllers
                 }
                 else
                 {
-                    _notificationHandler.ShowErrorToast(getUserByIdResult.ErrorMessage ?? "User not found");
+                    _notificationHandler.ShowErrorToast(getUserByIdResult.ErrorMessage ?? ErrorMessage.GenericError);
                 }
             }
 

@@ -20,6 +20,7 @@ namespace RecordBox_WebApp.Controllers
         private readonly NotificationHandler _notificationHandler;
         private readonly AuthHandler _authHandler;
         private readonly ErrorHandler _errorHandler;
+        private readonly ReleaseHandler _releaseHandler;
 
         public ArtistsController(IArtistDal artistDal, IReleaseDal releaseDal, IUserDal userDal)
         {
@@ -28,6 +29,7 @@ namespace RecordBox_WebApp.Controllers
             _notificationHandler = new NotificationHandler(this);
             _authHandler = new AuthHandler(new UserService(userDal), this);
             _errorHandler = new ErrorHandler(this);
+            _releaseHandler = new ReleaseHandler(_releaseService);
         }
 
         [AllowAnonymous]
@@ -70,31 +72,31 @@ namespace RecordBox_WebApp.Controllers
             IActionResult actionResult;
             DataResult<Artist?> artistResult = _artistService.GetById(id);
 
-            if (artistResult.Success && artistResult.Data != null)
+            if (artistResult.IsSuccessWithData())
             {
-                Artist artist = artistResult.Data;
+                Artist artist = artistResult.Data!;
 
                 List<ReleaseItemVM> releases = [];
-                DataResult<List<ReleaseItemVM>> releasesResult = GetReleaseVMsOfArtist(artist.ArtistId, true);
+                DataResult<List<ReleaseItemVM>> releasesResult = _releaseHandler.GetReleaseVMsOfArtist(artist.ArtistId, true);
 
-                if (releasesResult.Success && releasesResult.Data != null)
+                if (releasesResult.IsSuccessWithData())
                 {
-                    releases = releasesResult.Data;
+                    releases = releasesResult.Data!;
                 }
-                else if (releasesResult.ErrorMessage != ErrorMessage.GenericError)
+                else if (releasesResult.ErrorMessage != ErrorMessage.NotFound)
                 {
-                    _notificationHandler.ShowWarningToast($"No releases found for artist: {releasesResult.ErrorMessage ?? "Something went wrong"}");
+                    _notificationHandler.ShowWarningToast($"No releases found for artist: {releasesResult.ErrorMessage ?? ErrorMessage.GenericError}");
                 }
 
                 List<ReleaseItemVM> appearances = [];
-                DataResult<List<ReleaseItemVM>> appearancesResult = GetReleaseVMsOfArtist(artist.ArtistId, false);
-                if (appearancesResult.Success && appearancesResult.Data != null)
+                DataResult<List<ReleaseItemVM>> appearancesResult = _releaseHandler.GetReleaseVMsOfArtist(artist.ArtistId, false);
+                if (appearancesResult.IsSuccessWithData())
                 {
-                    appearances = appearancesResult.Data;
+                    appearances = appearancesResult.Data!;
                 }
-                else if (appearancesResult.ErrorMessage != ErrorMessage.GenericError)
+                else if (appearancesResult.ErrorMessage != ErrorMessage.NotFound)
                 {
-                    _notificationHandler.ShowWarningToast($"No appearances found for artist: {appearancesResult.ErrorMessage ?? "Something went wrong"}");
+                    _notificationHandler.ShowWarningToast($"No appearances found for artist: {appearancesResult.ErrorMessage ?? ErrorMessage.GenericError}");
                 }
 
                 ArtistDetailVM artistDetailVM = new()
@@ -204,22 +206,22 @@ namespace RecordBox_WebApp.Controllers
             IActionResult actionResult;
             DataResult<Artist?> getByIdResult = _artistService.GetById(id);
 
-            if (getByIdResult.Success && getByIdResult.Data != null)
+            if (getByIdResult.IsSuccessWithData())
             {
-                Artist? artist = getByIdResult.Data;
+                Artist? artist = getByIdResult.Data!;
                 DataResult<List<Release>> releasesResult = _releaseService.GetByArtist(artist.ArtistId, true);
-                if (releasesResult.Success && releasesResult.Data != null)
+                if (releasesResult.IsSuccessWithData())
                 {
-                    foreach (Release release in releasesResult.Data)
+                    foreach (Release release in releasesResult.Data!)
                     {
                         artist.AddReleaseAsMainArtist(release);
                     }
                 }
 
                 DataResult<List<Release>> appearancesResult = _releaseService.GetByArtist(artist.ArtistId, false);
-                if (appearancesResult.Success && appearancesResult.Data != null)
+                if (appearancesResult.IsSuccessWithData())
                 {
-                    foreach (Release appearance in appearancesResult.Data)
+                    foreach (Release appearance in appearancesResult.Data!)
                     {
                         artist.AddReleaseAsFeaturedArtist(appearance);
                     }
@@ -244,36 +246,6 @@ namespace RecordBox_WebApp.Controllers
             }
 
             return actionResult;
-        }
-
-        private DataResult<List<ReleaseItemVM>> GetReleaseVMsOfArtist(Guid artistId, bool? isMainArtist)
-        {
-            DataResult<List<ReleaseItemVM>> result;
-            DataResult<List<Release>> releasesResult = _releaseService.GetByArtist(artistId, isMainArtist);
-
-            if (releasesResult.Success && releasesResult.Data != null)
-            {
-                List<ReleaseItemVM> releaseVMs = [];
-                foreach (Release release in releasesResult.Data)
-                {
-                    releaseVMs.Add(new ReleaseItemVM()
-                    {
-                        ReleaseId = release.ReleaseId,
-                        Name = release.Name,
-                        ReleaseType = release.ReleaseType,
-                        ImageUrl = release.ImageUrl,
-                        ReleaseDate = release.ReleaseDate
-                    });
-                }
-
-                result = DataResult<List<ReleaseItemVM>>.SuccessResult(releaseVMs);
-            }
-            else
-            {
-                result = DataResult<List<ReleaseItemVM>>.FailureResult(releasesResult.ErrorMessage ?? ErrorMessage.GenericError);
-            }
-
-            return result;
         }
     }
 }
