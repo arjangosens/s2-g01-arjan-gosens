@@ -4,6 +4,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Extensions;
 using RecordBox_WebApp.Filters;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.User;
@@ -134,7 +135,7 @@ namespace RecordBox_WebApp.Controllers
             {
                 DataResult<List<ReleaseVariant>> getCollectionResult = _releaseVariantService.GetByUser(loggedInUser.UserId);
 
-                if (!getCollectionResult.IsSuccessWithData())
+                if (getCollectionResult.IsSuccessWithData())
                 {
                     foreach (ReleaseVariant rv in getCollectionResult.Data!)
                     {
@@ -148,14 +149,14 @@ namespace RecordBox_WebApp.Controllers
 
                     if (removedResult.Success)
                     {
-                        _notificationHandler.ShowSuccessToast("Release variant has been removed to your collection");
+                        _notificationHandler.ShowSuccessToast("Release variant has been removed from your collection");
                     }
                     else
                     {
                         _notificationHandler.ShowErrorToast(removedResult.ErrorMessage ?? ErrorMessage.GenericError);
                     }
 
-                    actionResult = returnUrl != null ? Redirect(returnUrl) : RedirectToAction("Details", "ReleaseVariants", new { id });
+                    actionResult = this.TryRedirectToReturnUrl(returnUrl, RedirectToAction("Details", "ReleaseVariants", new { id }));
                 }
                 else
                 {

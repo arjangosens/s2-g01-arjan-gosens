@@ -4,6 +4,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Extensions;
 using RecordBox_WebApp.Filters;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels;
@@ -62,7 +63,7 @@ namespace RecordBox_WebApp.Controllers
         [HttpPost]
         public IActionResult ModifyRole(Guid id, ModifyRoleVM model)
         {
-            IActionResult actionResult = RedirectToAction("Index");
+            IActionResult actionResult;
             if (!ModelState.IsValid)
             {
                 _notificationHandler.ShowErrorToast("Unable to change user role due to invalid data");
@@ -95,10 +96,7 @@ namespace RecordBox_WebApp.Controllers
                 }
             }
 
-            if (!string.IsNullOrEmpty(model.ReturnUrl))
-            {
-                actionResult = Redirect(model.ReturnUrl);
-            }
+            actionResult = this.TryRedirectToReturnUrl(model.ReturnUrl, RedirectToAction("Index"));
 
             return actionResult;
         }

@@ -53,23 +53,23 @@ namespace RecordBox_Application.Services
             DataResult<ReleaseVariant?> result;
             DataResult<ReleaseVariantDto?> getReleaseVariantResult = _releaseVariantDal.GetById(id);
 
-            if (getReleaseVariantResult.Success && getReleaseVariantResult.Data != null)
+            if (getReleaseVariantResult.IsSuccessWithData())
             {
-                ReleaseVariantDto releaseVariantDto = getReleaseVariantResult.Data;
+                ReleaseVariantDto releaseVariantDto = getReleaseVariantResult.Data!;
                 DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(releaseVariantDto.ReleaseId);
 
-                if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
+                if (getReleaseByIdResult.IsSuccessWithData())
                 {
-                    Release? release = getReleaseByIdResult.Data.ToDomain();
+                    Release? release = getReleaseByIdResult.Data!.ToDomain();
                     List<ReleaseVariantImage>? images = null;
 
                     if (includeImages)
                     {
                         DataResult<List<ReleaseVariantImage>> getImagesResult = GetImages(id);
 
-                        if (getImagesResult.Success && getImagesResult.Data != null)
+                        if (getImagesResult.IsSuccessWithData())
                         {
-                            images = getImagesResult.Data;
+                            images = getImagesResult.Data!;
                         }
                     }
 

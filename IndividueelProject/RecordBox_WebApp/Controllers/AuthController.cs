@@ -6,6 +6,7 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Extensions;
 using RecordBox_WebApp.Filters;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.User;
@@ -105,15 +106,7 @@ namespace RecordBox_WebApp.Controllers
             {
                 await _authHandler.SignIn(loggedInUser);
                 _notificationHandler.ShowSuccessToast($"Logged in as {loggedInUser.FirstName} {loggedInUser.LastName}");
-
-                if (!string.IsNullOrEmpty(model.ReturnUrl))
-                {
-                    actionResult = Redirect(model.ReturnUrl);
-                }
-                else
-                {
-                    actionResult = RedirectToAction("Index", "Releases");
-                }
+                actionResult = this.TryRedirectToReturnUrl(model.ReturnUrl, RedirectToAction("Index", "Releases"));
             }
             else
             {
