@@ -346,7 +346,7 @@ namespace RecordBox_Tests.Application.Services
             Assert.Multiple(() =>
             {
                 Assert.That(result.Success, Is.False);
-                Assert.That(result.ErrorMessage, Is.EqualTo("Image data cannot be null"));
+                Assert.That(result.ErrorMessage, Is.EqualTo("Data is required"));
             });
         }
 
@@ -443,7 +443,7 @@ namespace RecordBox_Tests.Application.Services
             Assert.Multiple(() =>
             {
                 Assert.That(result.Success, Is.False);
-                Assert.That(result.ErrorMessage, Is.EqualTo("Image data cannot be null"));
+                Assert.That(result.ErrorMessage, Is.EqualTo("Data is required"));
             });
         }
 
