@@ -71,7 +71,6 @@ namespace RecordBox_Tests.Application.MapperExtensions
         {
             // Arrange
             ValidationResult validationResult = new();
-            string data = "Hello world!";
             validationResult.Errors.Add(new ValidationFailure("property", "error message"));
 
             // Act
