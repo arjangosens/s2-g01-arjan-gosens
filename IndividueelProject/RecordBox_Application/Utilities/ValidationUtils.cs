@@ -70,5 +70,47 @@ namespace RecordBox_Application.Utilities
 
             return validationResult;
         }
+
+        public static ValidationResult ValidateReleaseVariants(List<ReleaseVariant> releaseVariants)
+        {
+            ReleaseVariantValidator validator = new();
+            ValidationResult validationResult = new(new List<ValidationFailure> { new ValidationFailure("ReleaseVariants", "ReleaseVariants list is empty") });
+
+            foreach (ReleaseVariant releaseVariant in releaseVariants)
+            {
+                validationResult = validator.Validate(releaseVariant);
+
+                if (!validationResult.IsValid)
+                {
+                    break;
+                }
+            }
+
+            return validationResult;
+        }
+
+        public static ValidationResult ValidateRVImage(ReleaseVariantImage image, bool requireData = false)
+        {
+            ReleaseVariantImageValidator validator = new(requireData);
+            return validator.Validate(image);
+        }
+
+        public static ValidationResult ValidateRVImages(List<ReleaseVariantImage> images, bool requireData = false)
+        {
+            ReleaseVariantImageValidator validator = new ReleaseVariantImageValidator(requireData);
+            ValidationResult validationResult = new(new List<ValidationFailure> { new ValidationFailure("Images", "Images list is empty") });
+
+            foreach (ReleaseVariantImage image in images)
+            {
+                validationResult = validator.Validate(image);
+
+                if (!validationResult.IsValid)
+                {
+                    break;
+                }
+            }
+
+            return validationResult;
+        }
     }
 }

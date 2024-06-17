@@ -1,9 +1,13 @@
-﻿using RecordBox_Application.DataTransferObjects.Release;
+﻿using FluentValidation.Results;
+using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.MapperExtensions;
+using RecordBox_Application.Utilities;
+using RecordBox_Application.Validators;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,32 +21,45 @@ namespace RecordBox_Application.Services
         private readonly IReleaseVariantDal _releaseVariantDal;
         private readonly IReleaseDal _releaseDal;
         private readonly IReleaseVariantImageDal _releaseVariantImageDal;
+        private readonly ReleaseVariantValidator _releaseVariantValidator;
 
         public ReleaseVariantService(IReleaseVariantDal releaseVariantDal, IReleaseDal releaseDal, IReleaseVariantImageDal rvImageDal)
         {
             _releaseVariantDal = releaseVariantDal;
             _releaseDal = releaseDal;
             _releaseVariantImageDal = rvImageDal;
+            _releaseVariantValidator = new ReleaseVariantValidator();
         }
 
         public DataResult<List<ReleaseVariant>> GetByRelease(Release release)
         {
             DataResult<List<ReleaseVariant>> result;
-            List<ReleaseVariant> releaseVariants = [];
-            DataResult<List<ReleaseVariantCollectionItemDto>> getReleaseVariantsResult = _releaseVariantDal.GetByRelease(release.ReleaseId);
 
-            if (getReleaseVariantsResult.Success && getReleaseVariantsResult.Data != null)
+            ValidationResult releaseValidationResult = new ReleaseValidator().Validate(release);
+
+            if (releaseValidationResult.IsValid)
             {
-                foreach (ReleaseVariantCollectionItemDto dto in getReleaseVariantsResult.Data)
+                List<ReleaseVariant> releaseVariants = [];
+                DataResult<List<ReleaseVariantCollectionItemDto>> getReleaseVariantsResult = _releaseVariantDal.GetByRelease(release.ReleaseId);
+
+                if (getReleaseVariantsResult.Success && getReleaseVariantsResult.Data != null)
                 {
-                    ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
-                    releaseVariants.Add(dto.ToDomain(release, thumbnail));
+                    foreach (ReleaseVariantCollectionItemDto dto in getReleaseVariantsResult.Data)
+                    {
+                        ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
+                        releaseVariants.Add(dto.ToDomain(release, thumbnail));
+                    }
+
+                    result = ValidationUtils.ValidateReleaseVariants(releaseVariants).ToDataResult(releaseVariants)!;
                 }
-                result = DataResult<List<ReleaseVariant>>.SuccessResult(releaseVariants);
+                else
+                {
+                    result = DataResult<List<ReleaseVariant>>.FailureResult(getReleaseVariantsResult.ErrorMessage ?? ErrorMessage.GenericError);
+                }
             }
             else
             {
-                result = DataResult<List<ReleaseVariant>>.FailureResult(getReleaseVariantsResult.ErrorMessage ?? "Something went wrong");
+                result = DataResult<List<ReleaseVariant>>.FailureResult(releaseValidationResult.ToString());
             }
 
             return result;
@@ -56,11 +73,11 @@ namespace RecordBox_Application.Services
             if (getReleaseVariantResult.IsSuccessWithData())
             {
                 ReleaseVariantDto releaseVariantDto = getReleaseVariantResult.Data!;
-                DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(releaseVariantDto.ReleaseId);
+                DataResult<Release?> getReleaseByIdResult = GetReleaseById(releaseVariantDto.ReleaseId);
 
                 if (getReleaseByIdResult.IsSuccessWithData())
                 {
-                    Release? release = getReleaseByIdResult.Data!.ToDomain();
+                    Release? release = getReleaseByIdResult.Data!;
                     List<ReleaseVariantImage>? images = null;
 
                     if (includeImages)
@@ -76,7 +93,7 @@ namespace RecordBox_Application.Services
                     try
                     {
                         ReleaseVariant releaseVariant = releaseVariantDto.ToDomain(release, images);
-                        result = DataResult<ReleaseVariant?>.SuccessResult(releaseVariant);
+                        result = _releaseVariantValidator.Validate(releaseVariant).ToDataResult(releaseVariant)!;
                     }
                     catch (ArgumentException e)
                     {
@@ -90,7 +107,7 @@ namespace RecordBox_Application.Services
             }
             else
             {
-                result = DataResult<ReleaseVariant?>.FailureResult(getReleaseVariantResult.ErrorMessage ?? "Something went wrong");
+                result = DataResult<ReleaseVariant?>.FailureResult(getReleaseVariantResult.ErrorMessage ?? ErrorMessage.GenericError);
             }
 
             return result;
@@ -101,20 +118,19 @@ namespace RecordBox_Application.Services
             DataResult<List<ReleaseVariant>> result;
             DataResult<List<ReleaseVariantCollectionItemDto>> releaseVariantDTOs = _releaseVariantDal.GetByUser(userId);
 
-            if (releaseVariantDTOs.Success && releaseVariantDTOs.Data != null)
+            if (releaseVariantDTOs.IsSuccessWithData())
             {
                 List<ReleaseVariant> releaseVariants = [];
                 bool isReleaseNotFound = false;
 
-                foreach (ReleaseVariantCollectionItemDto dto in releaseVariantDTOs.Data)
+                foreach (ReleaseVariantCollectionItemDto dto in releaseVariantDTOs.Data!)
                 {
-                    DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(dto.ReleaseId);
+                    DataResult<Release?> getReleaseByIdResult = GetReleaseById(dto.ReleaseId);
 
-                    if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
+                    if (getReleaseByIdResult.IsSuccessWithData())
                     {
-                        Release release = getReleaseByIdResult.Data.ToDomain();
                         ReleaseVariantImage? thumbnail = GetThumbnail(dto.ReleaseVariantId);
-                        releaseVariants.Add(dto.ToDomain(release, thumbnail));
+                        releaseVariants.Add(dto.ToDomain(getReleaseByIdResult.Data!, thumbnail));
                     }
                     else
                     {
@@ -125,7 +141,7 @@ namespace RecordBox_Application.Services
 
                 if (!isReleaseNotFound)
                 {
-                    result = DataResult<List<ReleaseVariant>>.SuccessResult(releaseVariants);
+                    result = ValidationUtils.ValidateReleaseVariants(releaseVariants).ToDataResult(releaseVariants)!;
                 }
                 else
                 {
@@ -134,7 +150,7 @@ namespace RecordBox_Application.Services
             }
             else
             {
-                result = DataResult<List<ReleaseVariant>>.FailureResult(releaseVariantDTOs.ErrorMessage ?? "Something went wrong");
+                result = DataResult<List<ReleaseVariant>>.FailureResult(releaseVariantDTOs.ErrorMessage ?? ErrorMessage.GenericError);
             }
 
             return result;
@@ -142,12 +158,26 @@ namespace RecordBox_Application.Services
 
         public Result Create(ReleaseVariant releaseVariant)
         {
-            return _releaseVariantDal.Create(releaseVariant.ToReleaseVariantDto());
+            Result result = _releaseVariantValidator.Validate(releaseVariant).ToResult();
+
+            if (result.Success)
+            {
+                result = _releaseVariantDal.Create(releaseVariant.ToReleaseVariantDto());
+            }
+
+            return result;
         }
 
         public Result Update(ReleaseVariant releaseVariant)
         {
-            return _releaseVariantDal.Update(releaseVariant.ToReleaseVariantDto());
+            Result result = _releaseVariantValidator.Validate(releaseVariant).ToResult();
+
+            if (result.Success)
+            {
+                result = _releaseVariantDal.Update(releaseVariant.ToReleaseVariantDto());
+            }
+
+            return result;
         }
 
         public Result Delete(Guid id)
@@ -158,13 +188,20 @@ namespace RecordBox_Application.Services
         public Result AddImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
         {
             Result result;
-            if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
+            Result imageValidationResult = ValidationUtils.ValidateRVImage(image, requireData: true).ToResult();
+            Result releaseValidationResult = _releaseVariantValidator.Validate(releaseVariant).ToResult();
+
+            if (!imageValidationResult.Success)
+            {
+                result = imageValidationResult;
+            }
+            else if (!releaseValidationResult.Success)
+            {
+                result = releaseValidationResult;
+            }
+            else if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
             {
                 result = Result.FailureResult("Image does not belong to ReleaseVariant");
-            }
-            else if (image.Data == null)
-            {
-                result = Result.FailureResult("Image data cannot be null");
             }
             else
             {
@@ -177,7 +214,18 @@ namespace RecordBox_Application.Services
         public Result RemoveImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
         {
             Result result;
-            if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
+            Result imageValidationResult = ValidationUtils.ValidateRVImage(image).ToResult();
+            Result releaseValidationResult = _releaseVariantValidator.Validate(releaseVariant).ToResult();
+
+            if (!imageValidationResult.Success)
+            {
+                result = imageValidationResult;
+            }
+            else if (!releaseValidationResult.Success)
+            {
+                result = releaseValidationResult;
+            }
+            else if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
             {
                 result = Result.FailureResult("Image does not belong to ReleaseVariant");
             }
@@ -192,13 +240,20 @@ namespace RecordBox_Application.Services
         public Result UpdateImage(ReleaseVariant releaseVariant, ReleaseVariantImage image)
         {
             Result result;
-            if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
+            Result imageValidationResult = ValidationUtils.ValidateRVImage(image, requireData: true).ToResult();
+            Result releaseValidationResult = _releaseVariantValidator.Validate(releaseVariant).ToResult();
+
+            if (!imageValidationResult.Success)
+            {
+                result = imageValidationResult;
+            }
+            else if (!releaseValidationResult.Success)
+            {
+                result = releaseValidationResult;
+            }
+            else if (image.ReleaseVariantId != releaseVariant.ReleaseVariantId)
             {
                 result = Result.FailureResult("Image does not belong to ReleaseVariant");
-            }
-            else if (image.Data == null)
-            {
-                result = Result.FailureResult("Image data cannot be null");
             }
             else
             {
@@ -213,7 +268,15 @@ namespace RecordBox_Application.Services
             Result result = user.AddToCollection(releaseVariant);
             if (result.Success)
             {
-                result = _releaseVariantDal.AddToCollection(user.UserId, releaseVariant.ReleaseVariantId);
+                result = ValidationUtils.ValidateUser(user).ToResult();
+                if (result.Success)
+                {
+                    result = _releaseVariantValidator.Validate(releaseVariant).ToResult();
+                    if (result.Success)
+                    {
+                        result = _releaseVariantDal.AddToCollection(user.UserId, releaseVariant.ReleaseVariantId);
+                    }
+                }
             }
 
             return result;
@@ -224,7 +287,15 @@ namespace RecordBox_Application.Services
             Result result = user.RemoveFromCollection(releaseVariant);
             if (result.Success)
             {
-                result = _releaseVariantDal.RemoveFromCollection(user.UserId, releaseVariant.ReleaseVariantId);
+                result = ValidationUtils.ValidateUser(user).ToResult();
+                if (result.Success)
+                {
+                    result = _releaseVariantValidator.Validate(releaseVariant).ToResult();
+                    if (result.Success)
+                    {
+                        result = _releaseVariantDal.RemoveFromCollection(user.UserId, releaseVariant.ReleaseVariantId);
+                    }
+                }
             }
 
             return result;
@@ -232,7 +303,17 @@ namespace RecordBox_Application.Services
 
         public DataResult<bool> CheckIfInCollection(User user, ReleaseVariant releaseVariant)
         {
-            return _releaseVariantDal.CheckIfInCollection(user.UserId, releaseVariant.ReleaseVariantId);
+            DataResult<bool> result = ValidationUtils.ValidateUser(user).ToDataResult(false)!;
+            if (result.Success)
+            {
+                result = _releaseVariantValidator.Validate(releaseVariant).ToDataResult(false)!;
+                if (result.Success)
+                {
+                    result = _releaseVariantDal.CheckIfInCollection(user.UserId, releaseVariant.ReleaseVariantId);
+                }
+            }
+
+            return result;
         }
 
         private ReleaseVariantImage? GetThumbnail(Guid releaseVariantId)
@@ -253,6 +334,24 @@ namespace RecordBox_Application.Services
             return thumbnail;
         }
 
+        private DataResult<Release?> GetReleaseById(Guid releaseId)
+        {
+            DataResult<Release?> result;
+            DataResult<ReleaseDto?> getReleaseByIdResult = _releaseDal.GetById(releaseId);
+
+            if (getReleaseByIdResult.IsSuccessWithData())
+            {
+                Release release = getReleaseByIdResult.Data!.ToDomain();
+                result = new ReleaseValidator().Validate(release).ToDataResult(release)!;
+            }
+            else
+            {
+                result = DataResult<Release?>.FailureResult(getReleaseByIdResult.ErrorMessage ?? ErrorMessage.GenericError);
+            }
+
+            return result;
+        }
+
         private DataResult<List<ReleaseVariantImage>> GetImages(Guid releaseVariantId)
         {
             DataResult<List<ReleaseVariantImage>> result;
@@ -265,11 +364,11 @@ namespace RecordBox_Application.Services
                 {
                     images.Add(imageDto.ToDomain());
                 }
-                result = DataResult<List<ReleaseVariantImage>>.SuccessResult(images);
+                result = ValidationUtils.ValidateRVImages(images).ToDataResult(images)!;
             }
             else
             {
-                result = DataResult<List<ReleaseVariantImage>>.FailureResult(imageDtos.ErrorMessage ?? "Something went wrong");
+                result = DataResult<List<ReleaseVariantImage>>.FailureResult(imageDtos.ErrorMessage ?? ErrorMessage.GenericError);
             }
 
             return result;
