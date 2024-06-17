@@ -275,7 +275,7 @@ namespace RecordBox_WebApp.Controllers
                     actionResult = _errorHandler.GetErrorActionResult(result);
                 }
             }
-            else
+            else if (model.InitialArtistId != null)
             {
                 Guid releaseId = Guid.NewGuid();
                 Guid artistId = (Guid)model.InitialArtistId;
@@ -302,6 +302,10 @@ namespace RecordBox_WebApp.Controllers
                 {
                     actionResult = _errorHandler.GetErrorActionResult(result);
                 }
+            }
+            else
+            {
+                actionResult = _errorHandler.GetErrorActionResult(Result.FailureResult("No initial artist was given"));
             }
 
             return actionResult;
