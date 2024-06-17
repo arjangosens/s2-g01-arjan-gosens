@@ -3,6 +3,8 @@ using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.MapperExtensions;
+using RecordBox_Application.Utilities;
+using RecordBox_Application.Validators;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
 
@@ -12,11 +14,13 @@ namespace RecordBox_Application.Services
     {
         private readonly IReleaseDal _releaseDal;
         private readonly IArtistDal _artistDal;
+        private readonly ReleaseValidator _releaseValidator;
 
         public ReleaseService(IReleaseDal releaseDal, IArtistDal artistDal)
         {
             _releaseDal = releaseDal;
             _artistDal = artistDal;
+            _releaseValidator = new ReleaseValidator();
         }
 
         public DataResult<List<Release>> GetAll(string? name = null, ReleaseType? releaseType = null, string? genre = null, Guid? artistId = null, ReleaseSortField sortField = ReleaseSortField.Name, bool sortOrderAsc = true)
@@ -35,18 +39,18 @@ namespace RecordBox_Application.Services
             List<Release> releases = [];
             DataResult<List<ReleaseCollectionItemDto>> getAllReleasesResult = _releaseDal.GetAll(filterDto);
 
-            if (getAllReleasesResult.Success && getAllReleasesResult.Data != null)
+            if (getAllReleasesResult.IsSuccessWithData())
             {
-                foreach (ReleaseCollectionItemDto releaseDTO in getAllReleasesResult.Data)
+                foreach (ReleaseCollectionItemDto releaseDTO in getAllReleasesResult.Data!)
                 {
                     releases.Add(releaseDTO.ToDomain());
                 }
 
-                result = DataResult<List<Release>>.SuccessResult(releases);
+                result = ValidationUtils.ValidateReleases(releases).ToDataResult(releases)!;
             }
             else
             {
-                result = DataResult<List<Release>>.FailureResult(getAllReleasesResult.ErrorMessage ?? "Something went wrong");
+                result = DataResult<List<Release>>.FailureResult(getAllReleasesResult.ErrorMessage ?? ErrorMessage.GenericError);
             }
 
             return result;
@@ -57,19 +61,19 @@ namespace RecordBox_Application.Services
             DataResult<List<Release>> result;
             DataResult<List<ReleaseCollectionItemDto>> getByArtistResult = _releaseDal.GetByArtist(artistId, isMainArtist);
 
-            if (getByArtistResult.Success && getByArtistResult.Data != null)
+            if (getByArtistResult.IsSuccessWithData())
             {
                 List<Release> releases = [];
-                foreach (ReleaseCollectionItemDto releaseDTO in getByArtistResult.Data)
+                foreach (ReleaseCollectionItemDto releaseDTO in getByArtistResult.Data!)
                 {
                     releases.Add(releaseDTO.ToDomain());
                 }
 
-                result = DataResult<List<Release>>.SuccessResult(releases);
+                result = ValidationUtils.ValidateReleases(releases).ToDataResult(releases)!;
             }
             else
             {
-                result = DataResult<List<Release>>.FailureResult(getByArtistResult.ErrorMessage ?? "Something went wrong");
+                result = DataResult<List<Release>>.FailureResult(getByArtistResult.ErrorMessage ?? ErrorMessage.GenericError);
             }
 
             return result;
@@ -80,14 +84,14 @@ namespace RecordBox_Application.Services
             DataResult<Release?> result;
             DataResult<ReleaseDto?> getByIdResult = _releaseDal.GetById(id);
 
-            if (getByIdResult.Success && getByIdResult.Data != null)
+            if (getByIdResult.IsSuccessWithData())
             {
-                Release release = getByIdResult.Data.ToDomain();
-                result = DataResult<Release?>.SuccessResult(release);
+                Release release = getByIdResult.Data!.ToDomain();
+                result = _releaseValidator.Validate(release).ToDataResult(release);
             }
             else
             {
-                result = DataResult<Release?>.FailureResult(getByIdResult.ErrorMessage ?? "Something went wrong");
+                result = DataResult<Release?>.FailureResult(getByIdResult.ErrorMessage ?? ErrorMessage.GenericError);
             }
 
             return result;
@@ -95,14 +99,26 @@ namespace RecordBox_Application.Services
 
         public Result Create(Release release, Guid artistId)
         {
-            ReleaseCreationDto dto = release.ToReleaseCreationDTO(artistId);
-            return _releaseDal.Create(dto);
+            Result result = _releaseValidator.Validate(release).ToResult();
+            if (result.Success)
+            {
+                ReleaseCreationDto dto = release.ToReleaseCreationDTO(artistId);
+                result = _releaseDal.Create(dto);
+            }
+
+            return result;
         }
 
         public Result Update(Release release)
         {
-            ReleaseDto dto = release.ToReleaseDTO();
-            return _releaseDal.Update(dto);
+            Result result = _releaseValidator.Validate(release).ToResult();
+            if (result.Success)
+            {
+                ReleaseDto dto = release.ToReleaseDTO();
+                result = _releaseDal.Update(dto);
+            }
+
+            return result;
         }
 
         public Result Delete(Guid id)
@@ -137,15 +153,15 @@ namespace RecordBox_Application.Services
 
         public Result RemoveArtist(Release release, Artist artist)
         {
-            Result result;
-            Result removeArtistResult = release.RemoveArtist(artist);
-            if (removeArtistResult.Success)
+            Result result = release.RemoveArtist(artist);
+            if (result.Success)
             {
-                result = _releaseDal.RemoveArtist(release.ReleaseId, artist.ArtistId);
-            }
-            else
-            {
-                result = removeArtistResult;
+                result = _releaseValidator.Validate(release).ToResult();
+
+                if (result.Success)
+                {
+                    result = _releaseDal.RemoveArtist(release.ReleaseId, artist.ArtistId);
+                }
             }
 
             return result;

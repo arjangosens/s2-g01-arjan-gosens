@@ -24,6 +24,7 @@ namespace RecordBox_WebApp.ViewModels.Release
 
         public Guid? InitialArtistId { get; init; }
 
+        [Url(ErrorMessage = "Invalid URL")]
         public string? ImageUrl { get; init; }
 
         public string? Genre { get; init; }

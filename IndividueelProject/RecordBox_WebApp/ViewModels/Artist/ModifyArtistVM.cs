@@ -18,6 +18,7 @@ namespace RecordBox_WebApp.ViewModels.Artist
 
         public string? Description { get; init; }
 
+        [Url(ErrorMessage = "Invalid URL")]
         public string? ImageUrl { get; init; }
     }
 }

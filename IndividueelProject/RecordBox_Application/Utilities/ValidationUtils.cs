@@ -52,5 +52,23 @@ namespace RecordBox_Application.Utilities
 
             return validationResult;
         }
+
+        public static ValidationResult ValidateReleases(List<Release> releases)
+        {
+            ReleaseValidator validator = new();
+            ValidationResult validationResult = new(new List<ValidationFailure> { new ValidationFailure("Releases", "Releases list is empty") });
+
+            foreach (Release release in releases)
+            {
+                validationResult = validator.Validate(release);
+
+                if (!validationResult.IsValid)
+                {
+                    break;
+                }
+            }
+
+            return validationResult;
+        }
     }
 }

@@ -26,6 +26,7 @@
                 <label asp-for="ReleaseType" class="form-label">Release type <small class="text-danger">(required)</small></label>
                 <select class="form-select" asp-for="ReleaseType" asp-items="Html.GetEnumSelectList<ReleaseType>()">
                 </select>
+                <span asp-validation-for="ReleaseType" class="text-danger"></span>
             </div>
 
             <!--Genre-->
@@ -46,12 +47,14 @@
             <div class="mb-3">
                 <label asp-for="ImageUrl" class="form-label">Image URL</label>
                 <input asp-for="ImageUrl" placeholder="https://www.example.com/image.jpg" type="text" class="form-control" />
+                <span asp-validation-for="ImageUrl" class="text-danger"></span>
             </div>
 
             <!--Songs-->
             <div class="mb-4">
                 <label asp-for="Songs" class="form-label">Songs <small class="text-info">(one per line)</small></label>
                 <textarea asp-for="Songs" placeholder="Songs" type="text" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Songs" class="text-danger"></span>
             </div>
 
             <input type="submit" value="Submit" class="btn btn-primary" />

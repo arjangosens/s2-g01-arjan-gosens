@@ -23,6 +23,7 @@ namespace RecordBox_Domain.Entities
         public IReadOnlyList<string> Songs { get { return _songs; } }
         public IReadOnlyList<Artist> MainArtists { get { return _mainArtists; } }
         public IReadOnlyList<Artist> FeaturedArtists { get { return _featuredArtists; } }
+        public IReadOnlyList<Artist> AllArtists { get { return [.. _mainArtists, .. _featuredArtists]; } }
         public IReadOnlyList<ReleaseVariant> Variants { get { return _variants; } }
 
         public Release(Guid releaseId, string name, ReleaseType releaseType)

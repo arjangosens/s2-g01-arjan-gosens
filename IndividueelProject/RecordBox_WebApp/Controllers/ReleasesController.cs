@@ -234,18 +234,21 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        [ValidateModelState]
         [HttpPost]
         public IActionResult Save(ModifyReleaseVM model)
         {
-            IActionResult actionResult = View("Modify", model);
+            IActionResult actionResult;
             List<string> songs = new();
             if (!string.IsNullOrEmpty(model.Songs))
             {
                 songs = model.Songs.Split(',').ToList();
             }
 
-            if (model.ReleaseId != null)
+            if (!ModelState.IsValid)
+            {
+                actionResult = View("Modify", model);
+            }
+            else if (model.ReleaseId != null)
             {
                 Guid releaseId = (Guid)model.ReleaseId;
                 Release release = new Release(releaseId, model.Name!, model.ReleaseType)
@@ -260,11 +263,19 @@ namespace RecordBox_WebApp.Controllers
                     release.AddSong(song);
                 }
 
-                _releaseService.Update(release);
-                _notificationHandler.ShowSuccessToast("Release updated");
-                actionResult = RedirectToAction("Details", new { id = releaseId });
+                Result result = _releaseService.Update(release);
+
+                if (result.Success)
+                {
+                    _notificationHandler.ShowSuccessToast("Release updated");
+                    actionResult = RedirectToAction("Details", new { id = releaseId });
+                }
+                else
+                {
+                    actionResult = _errorHandler.GetErrorActionResult(result);
+                }
             }
-            else if (model.InitialArtistId != null)
+            else
             {
                 Guid releaseId = Guid.NewGuid();
                 Guid artistId = (Guid)model.InitialArtistId;
@@ -281,9 +292,16 @@ namespace RecordBox_WebApp.Controllers
                     release.AddSong(song);
                 }
 
-                _releaseService.Create(release, artistId);
-                _notificationHandler.ShowSuccessToast("Release created");
-                actionResult = RedirectToAction("Details", new { id = releaseId });
+                Result result = _releaseService.Create(release, artistId);
+                if (result.Success)
+                {
+                    _notificationHandler.ShowSuccessToast("Release created");
+                    actionResult = RedirectToAction("Details", new { id = releaseId });
+                }
+                else
+                {
+                    actionResult = _errorHandler.GetErrorActionResult(result);
+                }
             }
 
             return actionResult;
