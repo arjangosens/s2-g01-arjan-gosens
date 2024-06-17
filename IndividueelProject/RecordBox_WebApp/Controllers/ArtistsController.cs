@@ -32,15 +32,17 @@ namespace RecordBox_WebApp.Controllers
             _releaseHandler = new ReleaseHandler(_releaseService);
         }
 
+        [ValidateModelState]
         [AllowAnonymous]
-        public IActionResult Index()
+        public IActionResult Index(ArtistFilterVM artistFilter)
         {
             ArtistOverviewVM artistOverviewVM = new()
             {
-                LoggedInUser = _authHandler.GetLoggedInUserVM()
+                LoggedInUser = _authHandler.GetLoggedInUserVM(),
+                Filter = artistFilter
             };
 
-            DataResult<List<Artist>> getAllArtistsResult = _artistService.GetAll();
+            DataResult<List<Artist>> getAllArtistsResult = _artistService.GetAll(name: artistFilter.Name, sortField: artistFilter.SortField, sortOrderAsc: artistFilter.SortOrderAsc);
             if (getAllArtistsResult.Success)
             {
                 List<Artist> artists = getAllArtistsResult.Data!;

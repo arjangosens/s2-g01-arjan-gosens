@@ -11,5 +11,6 @@ namespace RecordBox_WebApp.ViewModels.Artist
     {
         public List<ArtistItemVM> Artists { get; init; } = [];
         public LoggedInUserVM? LoggedInUser { get; init; }
+        public ArtistFilterVM? Filter { get; init; }
     }
 }

@@ -4,6 +4,7 @@ using RecordBox_Application.MapperExtensions;
 using RecordBox_Application.Utilities;
 using RecordBox_Application.Validators;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_Application.Services
 {
@@ -18,10 +19,18 @@ namespace RecordBox_Application.Services
             _artistValidator = new ArtistValidator();
         }
 
-        public DataResult<List<Artist>> GetAll()
+        public DataResult<List<Artist>> GetAll(string? name = null, ArtistSortField sortField = ArtistSortField.Name, bool sortOrderAsc = true)
         {
             DataResult<List<Artist>> result;
-            DataResult<List<ArtistDto>> getAllResult = _artistDal.GetAll();
+
+            ArtistFilterDto filterDto = new()
+            {
+                Name = name,
+                SortField = sortField,
+                SortOrderAsc = sortOrderAsc
+            };
+
+            DataResult<List<ArtistDto>> getAllResult = _artistDal.GetAll(filterDto);
 
             if (getAllResult.Success)
             {

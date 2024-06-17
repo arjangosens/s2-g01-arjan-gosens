@@ -3,6 +3,7 @@ using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Domain;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -76,7 +77,7 @@ namespace RecordBox_Persistence
             return result;
         }
 
-        public DataResult<List<ArtistDto>> GetAll()
+        public DataResult<List<ArtistDto>> GetAll(ArtistFilterDto filterDto)
         {
             DataResult<List<ArtistDto>> result;
             try
@@ -87,6 +88,13 @@ namespace RecordBox_Persistence
                 {
                     CommandType = CommandType.StoredProcedure
                 };
+
+                string sortField = filterDto.SortField.ToString() ?? ArtistSortField.Name.ToString();
+                string sortOrder = filterDto.SortOrderAsc ? "ASC" : "DESC";
+
+                AddSqlParameterIfExists(command, "@Name", filterDto.Name);
+                AddSqlParameterIfExists(command, "@SortField", sortField);
+                AddSqlParameterIfExists(command, "@SortOrder", sortOrder);
 
                 using SqlDataReader reader = command.ExecuteReader();
                 List<ArtistDto> artists = [];
