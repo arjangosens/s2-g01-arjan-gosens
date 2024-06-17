@@ -13,7 +13,7 @@ namespace RecordBox_Application.Utilities
     {
         public static ValidationResult ValidateUser(User user, bool requirePassword = false)
         {
-            UserValidator validator = new UserValidator(requirePassword);
+            UserValidator validator = new(requirePassword);
             return validator.Validate(user);
         }
 
@@ -25,6 +25,24 @@ namespace RecordBox_Application.Utilities
             foreach (User user in users)
             {
                 validationResult = validator.Validate(user);
+
+                if (!validationResult.IsValid)
+                {
+                    break;
+                }
+            }
+
+            return validationResult;
+        }
+
+        public static ValidationResult ValidateArtists(List<Artist> artists)
+        {
+            ArtistValidator validator = new();
+            ValidationResult validationResult = new(new List<ValidationFailure> { new ValidationFailure("Artists", "Artists list is empty") });
+
+            foreach (Artist artist in artists)
+            {
+                validationResult = validator.Validate(artist);
 
                 if (!validationResult.IsValid)
                 {

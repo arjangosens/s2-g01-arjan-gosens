@@ -1,6 +1,8 @@
 ﻿using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.MapperExtensions;
+using RecordBox_Application.Utilities;
+using RecordBox_Application.Validators;
 using RecordBox_Domain.Entities;
 
 namespace RecordBox_Application.Services
@@ -8,10 +10,12 @@ namespace RecordBox_Application.Services
     public class ArtistService
     {
         private readonly IArtistDal _artistDal;
+        private readonly ArtistValidator _artistValidator;
 
         public ArtistService(IArtistDal artistDal)
         {
             _artistDal = artistDal;
+            _artistValidator = new ArtistValidator();
         }
 
         public DataResult<List<Artist>> GetAll()
@@ -27,7 +31,7 @@ namespace RecordBox_Application.Services
                     artists.Add(artistDTO.ToDomain());
                 }
 
-                result = DataResult<List<Artist>>.SuccessResult(artists);
+                result = ValidationUtils.ValidateArtists(artists).ToDataResult(artists)!;
             }
             else
             {
@@ -51,7 +55,7 @@ namespace RecordBox_Application.Services
                     artists.Add(artistDTO.ToDomain());
                 }
 
-                result = DataResult<List<Artist>>.SuccessResult(artists);
+                result = ValidationUtils.ValidateArtists(artists).ToDataResult(artists)!;
             }
             else
             {
@@ -69,7 +73,7 @@ namespace RecordBox_Application.Services
             if (getByIdResult.Success)
             {
                 Artist? artist = getByIdResult.Data!.ToDomain();
-                result = DataResult<Artist?>.SuccessResult(artist);
+                result = _artistValidator.Validate(artist).ToDataResult(artist);
             }
             else
             {
@@ -81,17 +85,11 @@ namespace RecordBox_Application.Services
 
         public Result Create(Artist artist)
         {
-            Result result;
-            ArtistDto artistDTO = artist.ToArtistDTO();
-            Result createResult = _artistDal.Create(artistDTO);
-
-            if (createResult.Success)
+            Result result = _artistValidator.Validate(artist).ToResult();
+            if (result.Success)
             {
-                result = Result.SuccessResult();
-            }
-            else
-            {
-                result = Result.FailureResult(createResult.ErrorMessage!);
+                ArtistDto artistDTO = artist.ToArtistDTO();
+                result = _artistDal.Create(artistDTO);
             }
 
             return result;
@@ -99,17 +97,11 @@ namespace RecordBox_Application.Services
 
         public Result Update(Artist artist)
         {
-            Result result;
-            ArtistDto artistDTO = artist.ToArtistDTO();
-            Result updateResult = _artistDal.Update(artistDTO);
-
-            if (updateResult.Success)
+            Result result = _artistValidator.Validate(artist).ToResult();
+            if (result.Success)
             {
-                result = Result.SuccessResult();
-            }
-            else
-            {
-                result = Result.FailureResult(updateResult.ErrorMessage!);
+                ArtistDto artistDTO = artist.ToArtistDTO();
+                result = _artistDal.Update(artistDTO);
             }
 
             return result;
@@ -117,23 +109,17 @@ namespace RecordBox_Application.Services
 
         public Result Delete(Artist artist)
         {
-            Result result;
-            if (artist.CanBeDeleted())
+            Result result = _artistValidator.Validate(artist).ToResult();
+            if (result.Success)
             {
-                Result deleteResult = _artistDal.Delete(artist.ArtistId);
-
-                if (deleteResult.Success)
+                if (artist.CanBeDeleted())
                 {
-                    result = Result.SuccessResult();
+                    result = _artistDal.Delete(artist.ArtistId);
                 }
                 else
                 {
-                    result = Result.FailureResult(deleteResult.ErrorMessage!);
+                    result = Result.FailureResult("Artist cannot be deleted");
                 }
-            }
-            else
-            {
-                result = Result.FailureResult("Artist cannot be deleted");
             }
 
             return result;

@@ -12,15 +12,33 @@ namespace RecordBox_Application.Validators
     {
         public UserValidator(bool requirePassword = false)
         {
-            RuleFor(user => user.FirstName).NotEmpty().WithMessage("First name is required");
-            RuleFor(user => user.LastName).NotEmpty().WithMessage("Last name is required");
-            RuleFor(user => user.Email).NotEmpty().WithMessage("Email is required").EmailAddress().WithMessage("Email is not a valid email address");
-            RuleFor(user => user.Role).IsInEnum().WithMessage("Role is required");
-            RuleFor(user => user.UserId).NotEqual(Guid.Empty).WithMessage("UserId is required");
+            RuleFor(user => user.FirstName)
+                .NotEmpty()
+                .WithMessage("First name is required");
+
+            RuleFor(user => user.LastName)
+                .NotEmpty()
+                .WithMessage("Last name is required");
+
+            RuleFor(user => user.Email)
+                .NotEmpty()
+                .WithMessage("Email is required")
+                .EmailAddress()
+                .WithMessage("Email is not a valid email address");
+
+            RuleFor(user => user.Role)
+                .IsInEnum()
+                .WithMessage("Role is required");
+
+            RuleFor(user => user.UserId)
+                .NotEqual(Guid.Empty)
+                .WithMessage("UserId is required");
 
             When(_ => requirePassword, () =>
             {
-                RuleFor(user => user.Password).NotEmpty().WithMessage("Password is required");
+                RuleFor(user => user.Password)
+                .NotEmpty()
+                .WithMessage("Password is required");
             });
         }
     }

@@ -1,9 +1,7 @@
-﻿using FluentValidation.Results;
-using RecordBox_Application.DataTransferObjects.User;
+﻿using RecordBox_Application.DataTransferObjects.User;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.MapperExtensions;
 using RecordBox_Application.Utilities;
-using RecordBox_Application.Validators;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
 

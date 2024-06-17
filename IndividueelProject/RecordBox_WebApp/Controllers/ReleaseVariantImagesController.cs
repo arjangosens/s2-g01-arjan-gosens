@@ -194,7 +194,7 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
-        private byte[]? ExtractImageData(IFormFile? imgData)
+        private static byte[]? ExtractImageData(IFormFile? imgData)
         {
             byte[]? imgDataByteArray = null;
             if (imgData != null)
