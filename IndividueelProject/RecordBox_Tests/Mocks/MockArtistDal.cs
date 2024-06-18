@@ -1,11 +1,6 @@
 ﻿using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Tests.Mocks
 {

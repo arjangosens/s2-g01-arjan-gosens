@@ -1,7 +1,7 @@
 ﻿using RecordBox_Application.DataTransferObjects.Release;
+using RecordBox_Application.MapperExtensions;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
-using RecordBox_Application.MapperExtensions;
 
 namespace RecordBox_Tests.Application.MapperExtensions
 {

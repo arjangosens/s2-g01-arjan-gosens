@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using RecordBox_Application.DataTransferObjects.Artist;
+﻿using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.MapperExtensions;
 using RecordBox_Domain.Entities;
 

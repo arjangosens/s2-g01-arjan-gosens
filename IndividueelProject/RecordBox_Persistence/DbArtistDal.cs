@@ -1,16 +1,10 @@
 ﻿using Microsoft.Data.SqlClient;
 using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
-using RecordBox_Domain;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
-using System.Xml;
 
 namespace RecordBox_Persistence
 {
@@ -186,7 +180,8 @@ namespace RecordBox_Persistence
 
                 result = GetListDataResult(artists);
 
-            } catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 result = DataResult<List<ArtistDto>>.FailureResult(ex.Message);
             }
@@ -218,9 +213,10 @@ namespace RecordBox_Persistence
 
                 result = Result.SuccessResult();
 
-            } catch (Exception ex)
+            }
+            catch (Exception ex)
             {
-                   result = Result.FailureResult(ex.Message);
+                result = Result.FailureResult(ex.Message);
             }
 
             return result;

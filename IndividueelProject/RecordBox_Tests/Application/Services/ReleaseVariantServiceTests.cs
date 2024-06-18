@@ -4,8 +4,8 @@ using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Domain.Enums;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_Tests.Application.Services
 {

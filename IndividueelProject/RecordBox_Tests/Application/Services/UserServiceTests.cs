@@ -175,7 +175,7 @@ namespace RecordBox_Tests.Application.Services
         }
 
         [Test]
-        public void Login_WrongPassword_ReturnsFailureResult ()
+        public void Login_WrongPassword_ReturnsFailureResult()
         {
             // Arrange
             string email = "john.doe@test.com";

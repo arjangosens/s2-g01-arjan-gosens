@@ -1,6 +1,4 @@
-﻿using RecordBox_Domain;
-using RecordBox_Domain.Enums;
-using RecordBox_WebApp.ViewModels.Release;
+﻿using RecordBox_Domain.Enums;
 
 namespace RecordBox_WebApp.ViewModels.ReleaseVariant
 {

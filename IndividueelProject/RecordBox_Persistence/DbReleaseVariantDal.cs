@@ -3,12 +3,8 @@ using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Application.Interfaces;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Persistence
 {

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace RecordBox_Application.DataTransferObjects.ReleaseVariantImage
+﻿namespace RecordBox_Application.DataTransferObjects.ReleaseVariantImage
 {
     public record ReleaseVariantImageInfoDto
     {

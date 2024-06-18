@@ -1,15 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
+using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Filters;
+using RecordBox_WebApp.Handlers;
+using RecordBox_WebApp.ViewModels;
 using RecordBox_WebApp.ViewModels.Artist;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
-using RecordBox_Domain.Entities;
-using Microsoft.AspNetCore.Authorization;
-using RecordBox_WebApp.Handlers;
-using RecordBox_Domain.Enums;
-using RecordBox_WebApp.Filters;
-using RecordBox_WebApp.ViewModels;
 
 namespace RecordBox_WebApp.Controllers
 {

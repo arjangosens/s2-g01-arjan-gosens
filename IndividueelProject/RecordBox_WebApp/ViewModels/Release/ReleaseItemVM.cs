@@ -1,10 +1,5 @@
 ﻿using RecordBox_Domain.Enums;
 using RecordBox_WebApp.ViewModels.Artist;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_WebApp.ViewModels.Release
 {

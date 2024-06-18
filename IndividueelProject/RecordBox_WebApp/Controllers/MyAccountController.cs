@@ -60,7 +60,7 @@ namespace RecordBox_WebApp.Controllers
                 {
                     User user = new(loggedInUser.UserId, model.FirstName!, model.LastName!, model.Email!, loggedInUser.Role);
 
-                    if ( !String.IsNullOrEmpty(model.NewPassword))
+                    if (!String.IsNullOrEmpty(model.NewPassword))
                     {
                         user.Password = model.NewPassword;
                     }
