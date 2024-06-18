@@ -11,6 +11,30 @@ namespace RecordBox_Tests.Domain
     public class ArtistTests
     {
         [Test]
+        public void Constructor_SetsProperties()
+        {
+            // Arrange
+            Guid artistId = Guid.NewGuid();
+            string name = "Test Artist";
+            string description = "Test description";
+            string imageUrl = "https://test.com/image.jpg";
+
+            // Act
+            Artist artist = new(artistId, name, description, imageUrl);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(artist.ArtistId, Is.EqualTo(artistId));
+                Assert.That(artist.Name, Is.EqualTo(name));
+                Assert.That(artist.Description, Is.EqualTo(description));
+                Assert.That(artist.ImageUrl, Is.EqualTo(imageUrl));
+                Assert.That(artist.ReleasesAsMainArtist, Is.Empty);
+                Assert.That(artist.ReleasesAsFeaturedArtist, Is.Empty);
+            });
+        }
+
+        [Test]
         public void CanBeDeleted_WithoutReleases_ReturnsTrue()
         {
             // Arrange

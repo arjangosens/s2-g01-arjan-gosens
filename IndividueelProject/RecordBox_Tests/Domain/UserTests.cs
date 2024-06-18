@@ -12,6 +12,59 @@ namespace RecordBox_Tests.Domain
     public class UserTests
     {
         [Test]
+        public void ConstructorWithPassword_SetsAllProperties()
+        {
+            // Arrange
+            Guid userId = Guid.NewGuid();
+            string firstName = "John";
+            string lastName = "Doe";
+            string email = "john.doe@test.com";
+            Role role = Role.Member;
+            string password = "qwerty123";
+
+            // Act
+            User user = new(userId, firstName, lastName, email, role, password);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(user.UserId, Is.EqualTo(userId));
+                Assert.That(user.FirstName, Is.EqualTo(firstName));
+                Assert.That(user.LastName, Is.EqualTo(lastName));
+                Assert.That(user.Email, Is.EqualTo(email));
+                Assert.That(user.Role, Is.EqualTo(role));
+                Assert.That(user.Password, Is.EqualTo(password));
+                Assert.That(user.CollectedVariants, Is.Empty);
+            });
+        }
+
+        [Test]
+        public void ConstructorWithoutPassword_SetsAllProperties()
+        {
+            // Arrange
+            Guid userId = Guid.NewGuid();
+            string firstName = "John";
+            string lastName = "Doe";
+            string email = "john.doe@test.com";
+            Role role = Role.Member;
+
+            // Act
+            User user = new(userId, firstName, lastName, email, role);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(user.UserId, Is.EqualTo(userId));
+                Assert.That(user.FirstName, Is.EqualTo(firstName));
+                Assert.That(user.LastName, Is.EqualTo(lastName));
+                Assert.That(user.Email, Is.EqualTo(email));
+                Assert.That(user.Role, Is.EqualTo(role));
+                Assert.That(user.Password, Is.Null);
+                Assert.That(user.CollectedVariants, Is.Empty);
+            });
+        }
+
+        [Test]
         public void AddToCollection_WithNewReleaseVariant_AddsReleaseVariant()
         {
             // Arrange

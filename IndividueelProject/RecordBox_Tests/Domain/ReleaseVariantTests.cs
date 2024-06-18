@@ -11,6 +11,30 @@ namespace RecordBox_Tests.Domain
     public class ReleaseVariantTests
     {
         [Test]
+        public void Constructor_SetsProperties()
+        {
+            // Arrange
+            Guid releaseVariantId = Guid.NewGuid();
+            Release release = new(Guid.NewGuid(), "Test release", ReleaseType.Single);
+            ReleaseFormat format = ReleaseFormat.LP;
+            DateOnly releaseDate = new(2021, 1, 1);
+            string location = "Test location";
+
+            // Act
+            ReleaseVariant releaseVariant = new(releaseVariantId, release, format, releaseDate, location);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(releaseVariant.ReleaseVariantId, Is.EqualTo(releaseVariantId));
+                Assert.That(releaseVariant.Release, Is.EqualTo(release));
+                Assert.That(releaseVariant.Format, Is.EqualTo(format));
+                Assert.That(releaseVariant.ReleaseDate, Is.EqualTo(releaseDate));
+                Assert.That(releaseVariant.Location, Is.EqualTo(location));
+            });
+        }
+
+        [Test]
         public void AddImage_WithNewImage_AddsImage()
         {
             // Arrange

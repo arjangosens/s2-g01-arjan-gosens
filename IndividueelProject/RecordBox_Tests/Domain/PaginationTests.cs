@@ -10,6 +10,24 @@ namespace RecordBox_Tests.Domain
     public class PaginationTests
     {
         [Test]
+        public void Constructor_SetsProperties()
+        {
+            // Arrange
+            int totalItems = 100;
+            int itemsPerPage = 20;
+
+            // Act
+            Pagination pagination = new(totalItems, itemsPerPage);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(pagination.TotalItems, Is.EqualTo(totalItems));
+                Assert.That(pagination.ItemsPerPage, Is.EqualTo(itemsPerPage));
+            });
+        }
+
+        [Test]
         public void TotalPages_WhenTotalItemsIsZero_ReturnsZero()
         {
             // Arrange
