@@ -19,6 +19,10 @@
 <div class="row">
     @if (Model.Releases.Count > 0)
     {
+        <div class="d-flex justify-content-center">
+            <partial name="_Pagination" model="Model.Filter?.Pagination" />
+        </div>
+
         @foreach (ReleaseItemVM release in Model.Releases)
         {
             <div class="col-6 col-sm-4 col-md-3 col-xl-2 mb-4">
@@ -35,6 +39,9 @@
                 <small>@release.ReleaseType • @(release.ReleaseDate != null ? release.ReleaseDate.ToString() : "No release date")</small>
             </div>
         }
+        <div class="d-flex justify-content-center">
+            <partial name="_Pagination" model="Model.Filter?.Pagination" />
+        </div>
     }
     else
     {

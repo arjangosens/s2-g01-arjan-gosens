@@ -2,13 +2,14 @@
 
 namespace RecordBox_WebApp.ViewModels.Release
 {
-    public record ReleaseFilterVM
+    public class ReleaseFilterVM
     {
-        public string? Name { get; init; }
-        public ReleaseType? ReleaseType { get; init; }
-        public string? Genre { get; init; }
-        public Guid? ArtistId { get; init; }
-        public ReleaseSortField SortField { get; init; } = ReleaseSortField.Name;
-        public bool SortOrderAsc { get; init; } = true;
+        public string? Name { get; set; }
+        public ReleaseType? ReleaseType { get; set; }
+        public string? Genre { get; set; }
+        public Guid? ArtistId { get; set; }
+        public ReleaseSortField SortField { get; set; } = ReleaseSortField.Name;
+        public bool SortOrderAsc { get; set; } = true;
+        public PaginationVM Pagination { get; set; } = new PaginationVM();
     }
 }

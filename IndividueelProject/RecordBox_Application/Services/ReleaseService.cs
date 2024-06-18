@@ -1,4 +1,5 @@
 ﻿using RecordBox_Application.DataTransferObjects.Artist;
+using RecordBox_Application.DataTransferObjects.Common;
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
@@ -23,7 +24,7 @@ namespace RecordBox_Application.Services
             _releaseValidator = new ReleaseValidator();
         }
 
-        public DataResult<List<Release>> GetAll(string? name = null, ReleaseType? releaseType = null, string? genre = null, Guid? artistId = null, ReleaseSortField sortField = ReleaseSortField.Name, bool sortOrderAsc = true)
+        public DataResult<List<Release>> GetAll(string? name = null, ReleaseType? releaseType = null, string? genre = null, Guid? artistId = null, ReleaseSortField sortField = ReleaseSortField.Name, bool sortOrderAsc = true, int pageNumber = 1, int itemsPerPage = 20)
         {
             DataResult<List<Release>> result;
             ReleaseFilterDto filterDto = new()
@@ -36,8 +37,14 @@ namespace RecordBox_Application.Services
                 SortOrderAsc = sortOrderAsc
             };
 
+            PaginationDto paginationDto = new()
+            {
+                PageNumber = pageNumber,
+                ItemsPerPage = itemsPerPage
+            };
+
             List<Release> releases = [];
-            DataResult<List<ReleaseCollectionItemDto>> getAllReleasesResult = _releaseDal.GetAll(filterDto);
+            DataResult<List<ReleaseCollectionItemDto>> getAllReleasesResult = _releaseDal.GetAll(filterDto, paginationDto);
 
             if (getAllReleasesResult.IsSuccessWithData())
             {
@@ -51,6 +58,34 @@ namespace RecordBox_Application.Services
             else
             {
                 result = DataResult<List<Release>>.FailureResult(getAllReleasesResult.ErrorMessage ?? ErrorMessage.GenericError);
+            }
+
+            return result;
+        }
+
+        public DataResult<Pagination> GetAllPaginationInfo(string? name = null, ReleaseType? releaseType = null, string? genre = null, Guid? artistId = null, ReleaseSortField sortField = ReleaseSortField.Name, bool sortOrderAsc = true, int itemsPerPage = 20)
+        {
+            DataResult<Pagination> result;
+            ReleaseFilterDto filterDto = new()
+            {
+                Name = name,
+                ReleaseType = releaseType,
+                Genre = genre,
+                ArtistId = artistId,
+                SortField = sortField,
+                SortOrderAsc = sortOrderAsc
+            };
+
+            DataResult<int> getAllCount = _releaseDal.GetAllCount(filterDto);
+
+            if (getAllCount.IsSuccessWithData())
+            {
+                Pagination pagination = new(getAllCount.Data!, itemsPerPage);
+                result = DataResult<Pagination>.SuccessResult(pagination);
+            }
+            else
+            {
+                result = DataResult<Pagination>.FailureResult(getAllCount.ErrorMessage ?? ErrorMessage.GenericError);
             }
 
             return result;

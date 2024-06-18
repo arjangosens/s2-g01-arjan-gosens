@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 using RecordBox_WebApp.Handlers;
 using RecordBox_Domain.Enums;
 using RecordBox_WebApp.Filters;
+using RecordBox_WebApp.ViewModels;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -37,15 +38,33 @@ namespace RecordBox_WebApp.Controllers
 
         [ValidateModelState]
         [AllowAnonymous]
-        public IActionResult Index(ReleaseFilterVM releaseFilter)
+        public IActionResult Index(ReleaseFilterVM releaseFilter, int? page)
         {
+            Pagination pagination = new(0, 18);
+            DataResult<Pagination> paginationInfoResult = _releaseService.GetAllPaginationInfo(
+                name: releaseFilter.Name,
+                releaseType: releaseFilter.ReleaseType,
+                genre: releaseFilter.Genre,
+                artistId: releaseFilter.ArtistId,
+                sortField: releaseFilter.SortField,
+                sortOrderAsc: releaseFilter.SortOrderAsc,
+                itemsPerPage: pagination.ItemsPerPage
+                );
+
+            if (paginationInfoResult.IsSuccessWithData())
+            {
+                pagination = paginationInfoResult.Data!;
+            }
+
             DataResult<List<Release>> getAllReleasesResult = _releaseService.GetAll(
                 name: releaseFilter.Name,
                 releaseType: releaseFilter.ReleaseType,
                 genre: releaseFilter.Genre,
                 artistId: releaseFilter.ArtistId,
                 sortField: releaseFilter.SortField,
-                sortOrderAsc: releaseFilter.SortOrderAsc
+                sortOrderAsc: releaseFilter.SortOrderAsc,
+                itemsPerPage: pagination.ItemsPerPage,
+                pageNumber: page ?? 1
                 );
 
             List<ReleaseItemVM> releases = [];
@@ -94,6 +113,16 @@ namespace RecordBox_WebApp.Controllers
             {
                 _notificationHandler.ShowErrorToast($"Unable to load releases: {getAllReleasesResult.ErrorMessage}");
             }
+
+            PaginationVM paginationVM = new()
+            {
+                Page = page ?? 1,
+                PageSize = pagination.ItemsPerPage,
+                TotalPages = pagination.TotalPages,
+                TotalItems = pagination.TotalItems
+            };
+
+            releaseFilter.Pagination = paginationVM;
 
             ReleaseIndexVM releaseIndexVM = new()
             {

@@ -1,10 +1,10 @@
 ﻿using NSubstitute;
 using RecordBox_Application.DataTransferObjects.Artist;
+using RecordBox_Application.DataTransferObjects.Common;
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Domain;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
 
@@ -29,7 +29,8 @@ namespace RecordBox_Tests.Application.Services
         {
             // Arrange
             ReleaseFilterDto filterDto = new();
-            _releaseDal.GetAll(filterDto).Returns(DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
+            PaginationDto paginationDto = new();
+            _releaseDal.GetAll(filterDto, paginationDto).Returns(DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
 
             // Act
             DataResult<List<Release>> result = _releaseService.GetAll();
@@ -48,13 +49,14 @@ namespace RecordBox_Tests.Application.Services
         {
             // Arrange
             ReleaseFilterDto filterDto = new();
+            PaginationDto paginationDto = new();
             List<ReleaseCollectionItemDto> releaseDtos =
             [
                 new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 1", ReleaseType = ReleaseType.Single },
                 new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 2", ReleaseType = ReleaseType.Album }
             ];
 
-            _releaseDal.GetAll(filterDto).Returns(DataResult<List<ReleaseCollectionItemDto>>.SuccessResult(releaseDtos));
+            _releaseDal.GetAll(filterDto, paginationDto).Returns(DataResult<List<ReleaseCollectionItemDto>>.SuccessResult(releaseDtos));
 
             // Act
             DataResult<List<Release>> result = _releaseService.GetAll();

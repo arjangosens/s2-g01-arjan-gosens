@@ -1,4 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
+using RecordBox_Application.DataTransferObjects.Common;
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
@@ -113,7 +114,34 @@ namespace RecordBox_Persistence
             return result;
         }
 
-        public DataResult<List<ReleaseCollectionItemDto>> GetAll(ReleaseFilterDto filterDto)
+        public DataResult<int> GetAllCount(ReleaseFilterDto filterDto)
+        {
+            DataResult<int> result;
+            try
+            {
+                OpenConnection();
+
+                SqlCommand command = new("Release_GetAllCount", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                AddFilterParams(command, filterDto);
+
+                int count = (int)command.ExecuteScalar();
+                CloseConnection();
+
+                result = DataResult<int>.SuccessResult(count);
+            }
+            catch (Exception ex)
+            {
+                result = DataResult<int>.FailureResult(ex.Message);
+            }
+
+            return result;
+        }
+
+        public DataResult<List<ReleaseCollectionItemDto>> GetAll(ReleaseFilterDto filterDto, PaginationDto paginationDto)
         {
             DataResult<List<ReleaseCollectionItemDto>> result;
             try
@@ -125,15 +153,10 @@ namespace RecordBox_Persistence
                     CommandType = CommandType.StoredProcedure
                 };
 
-                string sortField = filterDto.SortField.ToString() ?? ReleaseSortField.Name.ToString();
-                string sortOrder = filterDto.SortOrderAsc ? "ASC" : "DESC";
+                AddFilterParams(command, filterDto, includeSort: true);
 
-                AddSqlParameterIfExists(command, "@Name", filterDto.Name);
-                AddSqlParameterIfExists(command, "@ReleaseType", filterDto.ReleaseType);
-                AddSqlParameterIfExists(command, "@Genre", filterDto.Genre);
-                AddSqlParameterIfExists(command, "@ArtistId", filterDto.ArtistId);
-                AddSqlParameterIfExists(command, "@SortField", sortField);
-                AddSqlParameterIfExists(command, "@SortOrder", sortOrder);
+                command.Parameters.Add(new SqlParameter("@PageNumber", paginationDto.PageNumber));
+                command.Parameters.Add(new SqlParameter("@RowsPerPage", paginationDto.ItemsPerPage));
 
                 using SqlDataReader reader = command.ExecuteReader();
                 List<ReleaseCollectionItemDto> releases = [];
@@ -344,6 +367,23 @@ namespace RecordBox_Persistence
             }
 
             return result;
+        }
+
+        private static void AddFilterParams(SqlCommand command, ReleaseFilterDto filterDto, bool includeSort = false)
+        {
+            AddSqlParameterIfExists(command, "@Name", filterDto.Name);
+            AddSqlParameterIfExists(command, "@ReleaseType", filterDto.ReleaseType);
+            AddSqlParameterIfExists(command, "@Genre", filterDto.Genre);
+            AddSqlParameterIfExists(command, "@ArtistId", filterDto.ArtistId);
+
+            if (includeSort)
+            {
+                string sortField = filterDto.SortField.ToString() ?? ReleaseSortField.Name.ToString();
+                string sortOrder = filterDto.SortOrderAsc ? "ASC" : "DESC";
+
+                command.Parameters.Add(new SqlParameter("@SortField", sortField));
+                command.Parameters.Add(new SqlParameter("@SortOrder", sortOrder));
+            }
         }
     }
 }

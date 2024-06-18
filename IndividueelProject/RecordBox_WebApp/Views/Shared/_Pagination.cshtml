@@ -1,0 +1,32 @@
+﻿@using Microsoft.AspNetCore.WebUtilities
+@model PaginationVM
+@{
+    Dictionary<string, string> queryStringDict = Context.Request.Query
+        .Where(kv => kv.Key.ToLower() != "page")
+        .ToDictionary(kv => kv.Key, kv => kv.Value.ToString());
+
+    string CreatePageLink(int page)
+    {
+        queryStringDict["page"] = page.ToString();
+        return QueryHelpers.AddQueryString(Context.Request.Path, queryStringDict!);
+    }
+}
+
+<nav aria-label="Pagination">
+    <ul class="pagination">
+        <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+            <a class="page-link" href="@CreatePageLink(Model.Page - 1)">Previous</a>
+        </li>
+
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            <li class="page-item @(Model.Page == i ? "active" : "")">
+                <a class="page-link" href="@CreatePageLink(i)">@i</a>
+            </li>
+        }
+
+        <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+            <a class="page-link" href="@CreatePageLink(Model.Page + 1)">Next</a>
+        </li>
+    </ul>
+</nav>

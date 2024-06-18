@@ -51,12 +51,6 @@ namespace RecordBox_Tests.Mocks
             return (Result)_results[nameof(Delete)];
         }
 
-        public DataResult<List<ArtistDto>> GetAll()
-        {
-            _isCalled[nameof(GetAll)] = true;
-            return (DataResult<List<ArtistDto>>)_results[nameof(GetAll)];
-        }
-
         public DataResult<ArtistDto?> GetById(Guid id)
         {
             _isCalled[nameof(GetById)] = true;
@@ -76,6 +70,13 @@ namespace RecordBox_Tests.Mocks
             _isCalled[nameof(Update)] = true;
             _parameters[nameof(Update)] = artist;
             return (Result)_results[nameof(Update)];
+        }
+
+        public DataResult<List<ArtistDto>> GetAll(ArtistFilterDto filterDto)
+        {
+            _isCalled[nameof(GetAll)] = true;
+            _parameters[nameof(GetAll)] = filterDto;
+            return (DataResult<List<ArtistDto>>)_results[nameof(GetAll)];
         }
     }
 }
