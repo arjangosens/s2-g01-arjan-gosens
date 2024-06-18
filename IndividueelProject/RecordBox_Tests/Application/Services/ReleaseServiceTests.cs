@@ -70,6 +70,48 @@ namespace RecordBox_Tests.Application.Services
             });
         }
 
+        [Test]
+        public void GetAllPaginationInfo_ReturnsPaginationInfo()
+        {
+            // Arrange
+            ReleaseFilterDto filterDto = new();
+            int itemsPerPage = 20;
+            _releaseDal.GetAllCount(filterDto).Returns(DataResult<int>.SuccessResult(100));
+
+            // Act
+            DataResult<Pagination> result = _releaseService.GetAllPaginationInfo();
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+                Assert.That(result.Data, Is.Not.Null);
+                Assert.That(result.Data!.TotalItems, Is.EqualTo(100));
+                Assert.That(result.Data.ItemsPerPage, Is.EqualTo(itemsPerPage));
+                Assert.That(result.Data.TotalPages, Is.EqualTo(5));
+            });
+        }
+
+        [Test]
+        public void GetAllPaginationInfo_Failure_ReturnsFailureResult()
+        {
+            // Arrange
+            ReleaseFilterDto filterDto = new();
+            _releaseDal.GetAllCount(filterDto).Returns(DataResult<int>.FailureResult(ErrorMessage.NotFound));
+
+            // Act
+            DataResult<Pagination> result = _releaseService.GetAllPaginationInfo();
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+                Assert.That(result.Data, Is.Null);
+            });
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         [TestCase(null)]
