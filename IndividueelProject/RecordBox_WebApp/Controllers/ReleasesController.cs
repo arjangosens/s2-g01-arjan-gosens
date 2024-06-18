@@ -41,13 +41,19 @@ namespace RecordBox_WebApp.Controllers
         public IActionResult Index(ReleaseFilterVM releaseFilter, int? page)
         {
             Pagination pagination = new(0, 18);
+
+            ReleaseFilter releaseFilterObj = new()
+            {
+                Name = releaseFilter.Name,
+                ReleaseType = releaseFilter.ReleaseType,
+                Genre = releaseFilter.Genre,
+                ArtistId = releaseFilter.ArtistId,
+                SortField = releaseFilter.SortField,
+                SortOrderAsc = releaseFilter.SortOrderAsc
+            };
+
             DataResult<Pagination> paginationInfoResult = _releaseService.GetAllPaginationInfo(
-                name: releaseFilter.Name,
-                releaseType: releaseFilter.ReleaseType,
-                genre: releaseFilter.Genre,
-                artistId: releaseFilter.ArtistId,
-                sortField: releaseFilter.SortField,
-                sortOrderAsc: releaseFilter.SortOrderAsc,
+                releaseFilter: releaseFilterObj,
                 itemsPerPage: pagination.ItemsPerPage
                 );
 
@@ -56,17 +62,7 @@ namespace RecordBox_WebApp.Controllers
                 pagination = paginationInfoResult.Data!;
             }
 
-            DataResult<List<Release>> getAllReleasesResult = _releaseService.GetAll(
-                name: releaseFilter.Name,
-                releaseType: releaseFilter.ReleaseType,
-                genre: releaseFilter.Genre,
-                artistId: releaseFilter.ArtistId,
-                sortField: releaseFilter.SortField,
-                sortOrderAsc: releaseFilter.SortOrderAsc,
-                itemsPerPage: pagination.ItemsPerPage,
-                pageNumber: page ?? 1
-                );
-
+            DataResult<List<Release>> getAllReleasesResult = _releaseService.GetAll(releaseFilterObj, itemsPerPage: pagination.ItemsPerPage, pageNumber: page ?? 1);
             List<ReleaseItemVM> releases = [];
             List<ArtistItemVM> allArtists = [];
 

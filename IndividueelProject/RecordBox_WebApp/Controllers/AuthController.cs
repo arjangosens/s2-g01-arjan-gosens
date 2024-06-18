@@ -42,7 +42,7 @@ namespace RecordBox_WebApp.Controllers
             if (ModelState.IsValid)
             {
                 DataResult<User?> existingUserResult = _userService.GetByEmail(model.Email!);
-                if (existingUserResult.Data == null)
+                if (!existingUserResult.IsSuccessWithData())
                 {
                     User user = new(Guid.NewGuid(), model.FirstName!, model.LastName!, model.Email!, Role.Member, model.Password!);
                     Result registerResult = _userService.Register(user);

@@ -24,7 +24,9 @@ namespace RecordBox_Application.Validators
                 .NotEmpty()
                 .WithMessage("Email is required")
                 .EmailAddress()
-                .WithMessage("Email is not a valid email address");
+                .WithMessage("Email is not a valid email address")
+                .MaximumLength(320)
+                .WithMessage("Email is too long");
 
             RuleFor(user => user.Role)
                 .IsInEnum()

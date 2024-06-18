@@ -12,6 +12,7 @@ namespace RecordBox_WebApp.ViewModels.User
 
         [Required(ErrorMessage = "Email is required")]
         [EmailAddress(ErrorMessage = "Invalid email address")]
+        [MaxLength(320, ErrorMessage = "Email is too long")]
         public string? Email { get; init; }
 
         [Required(ErrorMessage = "Password is required")]
