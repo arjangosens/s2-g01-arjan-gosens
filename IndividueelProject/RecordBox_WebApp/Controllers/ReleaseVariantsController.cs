@@ -8,7 +8,6 @@ using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.ReleaseVariant;
 using RecordBox_WebApp.ViewModels.ReleaseVariantImage;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace RecordBox_WebApp.Controllers
 {
