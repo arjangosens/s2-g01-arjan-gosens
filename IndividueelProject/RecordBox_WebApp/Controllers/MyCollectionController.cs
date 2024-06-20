@@ -103,13 +103,8 @@ namespace RecordBox_WebApp.Controllers
                 else if (!checkIfInCollectionResult.Data)
                 {
                     _releaseVariantService.AddToCollection(loggedInUser, releaseVariant);
-                    _notificationHandler.ShowSuccessToast("Release variant has been added to your collection");
                 }
-                else
-                {
-                    _notificationHandler.ShowErrorToast("Release variant is already in your collection");
-                }
-
+                _notificationHandler.ShowSuccessOrErrorToast(!checkIfInCollectionResult.Data, "Release variant has been added to your collection", "Release variant is already in your collection");
                 actionResult = RedirectToAction("Details", "ReleaseVariants", new { id });
             }
             else
@@ -146,16 +141,7 @@ namespace RecordBox_WebApp.Controllers
                     }
 
                     Result removedResult = _releaseVariantService.RemoveFromCollection(loggedInUser, releaseVariantResult.Data!);
-
-                    if (removedResult.Success)
-                    {
-                        _notificationHandler.ShowSuccessToast("Release variant has been removed from your collection");
-                    }
-                    else
-                    {
-                        _notificationHandler.ShowErrorToast(removedResult.ErrorMessage ?? ErrorMessage.GenericError);
-                    }
-
+                    _notificationHandler.ShowSuccessOrErrorToast(removedResult.Success, "Release variant has been removed from your collection", removedResult.ErrorMessage);
                     actionResult = this.TryRedirectToReturnUrl(returnUrl, RedirectToAction("Details", "ReleaseVariants", new { id }));
                 }
                 else
