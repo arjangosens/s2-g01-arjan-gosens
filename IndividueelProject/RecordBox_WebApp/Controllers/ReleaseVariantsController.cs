@@ -232,7 +232,8 @@ namespace RecordBox_WebApp.Controllers
 
             return actionResult;
         }
-        private List<ReleaseVariantImageVM> GetImageVMsOfReleaseVariant(ReleaseVariant releaseVariant, out Guid? thumbnailId)
+
+        private static List<ReleaseVariantImageVM> GetImageVMsOfReleaseVariant(ReleaseVariant releaseVariant, out Guid? thumbnailId)
         {
             List<ReleaseVariantImageVM> rvImageVMs = [];
             thumbnailId = null;

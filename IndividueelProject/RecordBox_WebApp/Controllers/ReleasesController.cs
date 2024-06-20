@@ -470,16 +470,7 @@ namespace RecordBox_WebApp.Controllers
 
                 if (getMainArtistsResult.Success)
                 {
-                    List<Artist> mainArtists = getMainArtistsResult.Data!;
-                    foreach (Artist artist in mainArtists)
-                    {
-                        release.AddMainArtist(artist);
-
-                        if (artist.ArtistId == artistId)
-                        {
-                            artistToRemove = artist;
-                        }
-                    }
+                    release = AddArtistsToRelease(release, true, getMainArtistsResult.Data!, artistId, out artistToRemove);
                 }
                 else
                 {
@@ -487,26 +478,19 @@ namespace RecordBox_WebApp.Controllers
                 }
 
                 DataResult<List<Artist>> getFeaturedArtistsResult = _artistService.GetByRelease(release.ReleaseId, false);
-
                 if (getFeaturedArtistsResult.Success)
                 {
-                    List<Artist> featuredArtists = getFeaturedArtistsResult.Data!;
-                    foreach (Artist artist in featuredArtists)
-                    {
-                        release.AddFeaturedArtist(artist);
+                    release = AddArtistsToRelease(release, false, getFeaturedArtistsResult.Data!, artistId, out Artist? featuredArtistToRemove);
 
-                        if (artist.ArtistId == artistId)
-                        {
-                            artistToRemove = artist;
-                        }
+                    if (featuredArtistToRemove != null)
+                    {
+                        artistToRemove = featuredArtistToRemove;
                     }
                 }
-                else
+                else if (getFeaturedArtistsResult.ErrorMessage != ErrorMessage.NotFound)
                 {
-                    if (getFeaturedArtistsResult.ErrorMessage != ErrorMessage.NotFound)
-                    {
-                        _notificationHandler.ShowErrorToast($"Unable to load featured artists: {getFeaturedArtistsResult.ErrorMessage ?? ErrorMessage.GenericError}");
-                    }
+                    _notificationHandler.ShowErrorToast($"Unable to load featured artists: {getFeaturedArtistsResult.ErrorMessage ?? ErrorMessage.GenericError}");
+
                 }
 
                 if (artistToRemove != null)
@@ -521,6 +505,30 @@ namespace RecordBox_WebApp.Controllers
             }
 
             return actionResult;
+        }
+
+        private static Release AddArtistsToRelease(Release release, bool isMainArtist, List<Artist> artists, Guid artistToRemoveId, out Artist? artistToRemove)
+        {
+            artistToRemove = null;
+
+            foreach (Artist artist in artists)
+            {
+                if (isMainArtist)
+                {
+                    release.AddMainArtist(artist);
+                }
+                else
+                {
+                    release.AddFeaturedArtist(artist);
+                }
+
+                if (artist.ArtistId == artistToRemoveId)
+                {
+                    artistToRemove = artist;
+                }
+            }
+
+            return release;
         }
     }
 }
