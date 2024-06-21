@@ -56,7 +56,7 @@ namespace RecordBox_WebApp.Controllers
             }
             else if (ModelState.IsValid)
             {
-                if (_userService.Login(loggedInUser.Email, model.CurrentPassword!) != null)
+                if (_userService.Login(loggedInUser.Email, model.CurrentPassword!).Success)
                 {
                     User user = new(loggedInUser.UserId, model.FirstName!, model.LastName!, model.Email!, loggedInUser.Role);
 
