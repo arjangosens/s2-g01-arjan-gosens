@@ -4,6 +4,8 @@ using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Extensions;
+using RecordBox_WebApp.Filters;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.User;
 
@@ -15,6 +17,7 @@ namespace RecordBox_WebApp.Controllers
         private readonly ReleaseVariantService _releaseVariantService;
         private readonly AuthHandler _authHandler;
         private readonly NotificationHandler _notificationHandler;
+        private readonly ErrorHandler _errorHandler;
 
 
         public MyCollectionController(IUserDal userDal, IReleaseVariantDal releaseVariantDal, IReleaseVariantImageDal rvImageDal, IReleaseDal releaseDal)
@@ -22,6 +25,7 @@ namespace RecordBox_WebApp.Controllers
             _releaseVariantService = new ReleaseVariantService(releaseVariantDal, releaseDal, rvImageDal);
             _authHandler = new AuthHandler(new UserService(userDal), this);
             _notificationHandler = new NotificationHandler(this);
+            _errorHandler = new ErrorHandler(this);
         }
 
         public IActionResult Index()
@@ -38,9 +42,9 @@ namespace RecordBox_WebApp.Controllers
             {
                 DataResult<List<ReleaseVariant>> getCollectionResult = _releaseVariantService.GetByUser(loggedInUser.UserId);
 
-                if (getCollectionResult.Success && getCollectionResult.Data != null)
+                if (getCollectionResult.IsSuccessWithData())
                 {
-                    foreach (ReleaseVariant releaseVariant in getCollectionResult.Data)
+                    foreach (ReleaseVariant releaseVariant in getCollectionResult.Data!)
                     {
                         Guid? thumbnailId = null;
                         if (releaseVariant.Images.Count > 0)
@@ -61,12 +65,9 @@ namespace RecordBox_WebApp.Controllers
                         collectionItemVMs.Add(collectionItemVM);
                     }
                 }
-                else
+                else if (getCollectionResult.ErrorMessage != ErrorMessage.NotFound)
                 {
-                    if (getCollectionResult.ErrorMessage != ErrorMessage.NotFound)
-                    {
-                        _notificationHandler.ShowErrorToast(getCollectionResult.ErrorMessage ?? ErrorMessage.GenericError);
-                    }
+                    _notificationHandler.ShowErrorToast(getCollectionResult.ErrorMessage ?? ErrorMessage.GenericError);
                 }
 
                 CollectionVM collectionVM = new()
@@ -80,27 +81,20 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [ValidateModelState]
         public IActionResult Add(Guid id)
         {
             IActionResult actionResult;
             User? loggedInUser = _authHandler.GetLoggedInUser();
             DataResult<ReleaseVariant?> releaseVariantResult = _releaseVariantService.GetById(id);
 
-            if (!ModelState.IsValid)
-            {
-                actionResult = RedirectToAction("BadRequestError", "Error");
-            }
-            else if (loggedInUser == null)
+            if (loggedInUser == null)
             {
                 actionResult = RedirectToAction("ServerError", "Error", new { message = ErrorMessage.NoLoggedInUser });
             }
-            else if (!releaseVariantResult.Success || releaseVariantResult.Data == null)
+            else if (releaseVariantResult.IsSuccessWithData())
             {
-                actionResult = RedirectToAction("PageNotFound", "Error");
-            }
-            else
-            {
-                ReleaseVariant releaseVariant = releaseVariantResult.Data;
+                ReleaseVariant releaseVariant = releaseVariantResult.Data!;
                 DataResult<bool> checkIfInCollectionResult = _releaseVariantService.CheckIfInCollection(loggedInUser, releaseVariant);
                 if (!checkIfInCollectionResult.Success)
                 {
@@ -109,48 +103,36 @@ namespace RecordBox_WebApp.Controllers
                 else if (!checkIfInCollectionResult.Data)
                 {
                     _releaseVariantService.AddToCollection(loggedInUser, releaseVariant);
-                    _notificationHandler.ShowSuccessToast("Release variant has been added to your collection");
                 }
-                else
-                {
-                    _notificationHandler.ShowErrorToast("Release variant is already in your collection");
-                }
-
+                _notificationHandler.ShowSuccessOrErrorToast(!checkIfInCollectionResult.Data, "Release variant has been added to your collection", "Release variant is already in your collection");
                 actionResult = RedirectToAction("Details", "ReleaseVariants", new { id });
+            }
+            else
+            {
+                actionResult = _errorHandler.GetErrorActionResult(releaseVariantResult);
             }
 
             return actionResult;
         }
 
+        [ValidateModelState]
         public IActionResult Remove(Guid id, string? returnUrl = null)
         {
             IActionResult actionResult;
             User? loggedInUser = _authHandler.GetLoggedInUser();
             DataResult<ReleaseVariant?> releaseVariantResult = _releaseVariantService.GetById(id);
 
-            if (!ModelState.IsValid)
-            {
-                actionResult = RedirectToAction("BadRequestError", "Error");
-            }
-            else if (loggedInUser == null)
+            if (loggedInUser == null)
             {
                 actionResult = RedirectToAction("ServerError", "Error", new { message = ErrorMessage.NoLoggedInUser });
             }
-            else if (!releaseVariantResult.Success || releaseVariantResult.Data == null)
-            {
-                actionResult = RedirectToAction("PageNotFound", "Error");
-            }
-            else
+            else if (releaseVariantResult.IsSuccessWithData())
             {
                 DataResult<List<ReleaseVariant>> getCollectionResult = _releaseVariantService.GetByUser(loggedInUser.UserId);
 
-                if (!getCollectionResult.Success || getCollectionResult.Data == null)
+                if (getCollectionResult.IsSuccessWithData())
                 {
-                    actionResult = RedirectToAction("ServerError", "Error", new { message = getCollectionResult.ErrorMessage });
-                }
-                else
-                {
-                    foreach (ReleaseVariant rv in getCollectionResult.Data)
+                    foreach (ReleaseVariant rv in getCollectionResult.Data!)
                     {
                         if (rv.ReleaseVariantId == id)
                         {
@@ -158,26 +140,18 @@ namespace RecordBox_WebApp.Controllers
                         }
                     }
 
-                    Result removedResult = _releaseVariantService.RemoveFromCollection(loggedInUser, releaseVariantResult.Data);
-
-                    if (removedResult.Success)
-                    {
-                        _notificationHandler.ShowSuccessToast("Release variant has been removed to your collection");
-                    }
-                    else
-                    {
-                        _notificationHandler.ShowErrorToast(removedResult.ErrorMessage ?? ErrorMessage.GenericError);
-                    }
-
-                    if (returnUrl != null)
-                    {
-                        actionResult = Redirect(returnUrl);
-                    }
-                    else
-                    {
-                        actionResult = RedirectToAction("Details", "ReleaseVariants", new { id });
-                    }
+                    Result removedResult = _releaseVariantService.RemoveFromCollection(loggedInUser, releaseVariantResult.Data!);
+                    _notificationHandler.ShowSuccessOrErrorToast(removedResult.Success, "Release variant has been removed from your collection", removedResult.ErrorMessage);
+                    actionResult = this.TryRedirectToReturnUrl(returnUrl, RedirectToAction("Details", "ReleaseVariants", new { id }));
                 }
+                else
+                {
+                    actionResult = _errorHandler.GetErrorActionResult(getCollectionResult);
+                }
+            }
+            else
+            {
+                actionResult = _errorHandler.GetErrorActionResult(releaseVariantResult);
             }
 
             return actionResult;

@@ -28,5 +28,21 @@ namespace RecordBox_WebApp.Handlers
 
             return actionResult;
         }
+
+        public IActionResult GetErrorActionResult(Result result)
+        {
+            IActionResult actionResult;
+
+            if (result.ErrorMessage == ErrorMessage.NotFound)
+            {
+                actionResult = _controller.RedirectToAction("PageNotFound", "Error");
+            }
+            else
+            {
+                actionResult = _controller.RedirectToAction("ServerError", "Error", new { message = result.ErrorMessage });
+            }
+
+            return actionResult;
+        }
     }
 }

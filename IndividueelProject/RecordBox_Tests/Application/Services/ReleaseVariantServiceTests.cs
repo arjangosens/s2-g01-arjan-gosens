@@ -4,8 +4,8 @@ using RecordBox_Application.DataTransferObjects.ReleaseVariant;
 using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Domain.Enums;
 using RecordBox_Domain.Entities;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_Tests.Application.Services
 {
@@ -191,6 +191,76 @@ namespace RecordBox_Tests.Application.Services
         }
 
         [Test]
+        public void GetByUser_NoReleaseVariants_ReturnsNotFoundFailureResult()
+        {
+            // Arrange
+            _releaseVariantDal.GetByUser(Guid.Empty).ReturnsForAnyArgs(DataResult<List<ReleaseVariantCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
+
+            // Act
+            DataResult<List<ReleaseVariant>> result = _releaseVariantService.GetByUser(Guid.Empty);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
+        }
+
+        [Test]
+        public void GetByUser_ValidReleaseVariants_ReturnsReleaseVariants()
+        {
+            // Arrange
+            Guid userId = Guid.NewGuid();
+            ReleaseDto releaseDto = new() { ReleaseId = Guid.NewGuid(), Name = "Test release", ReleaseType = ReleaseType.Single };
+            List<ReleaseVariantCollectionItemDto> releaseVariantDtos =
+            [
+                new ReleaseVariantCollectionItemDto { ReleaseVariantId = Guid.NewGuid(), ReleaseId = releaseDto.ReleaseId, Format = ReleaseFormat.CD, Location = "Location 1", ReleaseDate = new DateOnly(2024, 4, 23) },
+                new ReleaseVariantCollectionItemDto { ReleaseVariantId = Guid.NewGuid(), ReleaseId = releaseDto.ReleaseId, Format = ReleaseFormat.CD, Location = "Location 2", ReleaseDate = new DateOnly(2023, 1, 1) }
+            ];
+
+            _releaseVariantDal.GetByUser(userId).Returns(DataResult<List<ReleaseVariantCollectionItemDto>>.SuccessResult(releaseVariantDtos));
+            _releaseDal.GetById(releaseDto.ReleaseId).Returns(DataResult<ReleaseDto?>.SuccessResult(releaseDto));
+            _releaseVariantImageDal.GetByReleaseVariantId(Guid.Empty, true).ReturnsForAnyArgs(DataResult<List<ReleaseVariantImageInfoDto>>.FailureResult(ErrorMessage.NotFound));
+
+            // Act
+            DataResult<List<ReleaseVariant>> result = _releaseVariantService.GetByUser(userId);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Has.Count.EqualTo(2));
+            });
+        }
+
+        [Test]
+        public void GetByUser_NoMatchingRelease_ReturnsFailureResult()
+        {
+            // Arrange
+            Guid userId = Guid.NewGuid();
+            List<ReleaseVariantCollectionItemDto> releaseVariantDtos =
+            [
+                new ReleaseVariantCollectionItemDto { ReleaseVariantId = Guid.NewGuid(), ReleaseId = Guid.NewGuid(), Format = ReleaseFormat.CD, Location = "Location 1", ReleaseDate = new DateOnly(2024, 4, 23) },
+                new ReleaseVariantCollectionItemDto { ReleaseVariantId = Guid.NewGuid(), ReleaseId = Guid.NewGuid(), Format = ReleaseFormat.CD, Location = "Location 2", ReleaseDate = new DateOnly(2023, 1, 1) }
+            ];
+
+            _releaseVariantDal.GetByUser(userId).Returns(DataResult<List<ReleaseVariantCollectionItemDto>>.SuccessResult(releaseVariantDtos));
+            _releaseDal.GetById(Guid.Empty).ReturnsForAnyArgs(DataResult<ReleaseDto?>.FailureResult(ErrorMessage.NotFound));
+
+            // Act
+            DataResult<List<ReleaseVariant>> result = _releaseVariantService.GetByUser(userId);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Release not found for ReleaseVariant"));
+            });
+
+        }
+
+        [Test]
         public void Create_Succeeded_ReturnsSuccessResult()
         {
             // Arrange
@@ -346,7 +416,7 @@ namespace RecordBox_Tests.Application.Services
             Assert.Multiple(() =>
             {
                 Assert.That(result.Success, Is.False);
-                Assert.That(result.ErrorMessage, Is.EqualTo("Image data cannot be null"));
+                Assert.That(result.ErrorMessage, Is.EqualTo("Data is required"));
             });
         }
 
@@ -443,7 +513,7 @@ namespace RecordBox_Tests.Application.Services
             Assert.Multiple(() =>
             {
                 Assert.That(result.Success, Is.False);
-                Assert.That(result.ErrorMessage, Is.EqualTo("Image data cannot be null"));
+                Assert.That(result.ErrorMessage, Is.EqualTo("Data is required"));
             });
         }
 
@@ -465,6 +535,207 @@ namespace RecordBox_Tests.Application.Services
                 Assert.That(result.Success, Is.True);
                 Assert.That(result.ErrorMessage, Is.Null);
             });
+        }
+
+        [Test]
+        public void AddToCollection_WithValidUserAndReleaseVariant_ReturnsSuccessResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), new(Guid.NewGuid(), "Test release", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+
+            _releaseVariantDal.AddToCollection(user.UserId, releaseVariant.ReleaseVariantId).Returns(Result.SuccessResult());
+
+            // Act
+            Result result = _releaseVariantService.AddToCollection(user, releaseVariant);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
+        }
+
+        [Test]
+        public void AddToCollection_AlreadyInCollection_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), new(Guid.NewGuid(), "Test release", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+            user.AddToCollection(releaseVariant);
+
+            // Act
+            Result result = _releaseVariantService.AddToCollection(user, releaseVariant);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Release variant already exists in collected variants"));
+            });
+        }
+
+        [Test]
+        public void AddToCollection_WithInvalidUser_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.Empty, "", "", "not an email address", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), new(Guid.NewGuid(), "Test release", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+
+            // Act
+            Result result = _releaseVariantService.AddToCollection(user, releaseVariant);
+
+            // Assert
+            Assert.That(result.Success, Is.False);
+        }
+
+        [Test]
+        public void AddToCollection_WithInvalidReleaseVariant_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.Empty, new(Guid.NewGuid(), "", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "");
+
+            // Act
+            Result result = _releaseVariantService.AddToCollection(user, releaseVariant);
+
+            // Assert
+            Assert.That(result.Success, Is.False);
+        }
+
+        [Test]
+        public void RemoveFromCollection_WithValidUserAndReleaseVariant_ReturnsSuccessResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), new(Guid.NewGuid(), "Test release", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+            user.AddToCollection(releaseVariant);
+
+            _releaseVariantDal.RemoveFromCollection(user.UserId, releaseVariant.ReleaseVariantId).Returns(Result.SuccessResult());
+
+            // Act
+            Result result = _releaseVariantService.RemoveFromCollection(user, releaseVariant);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
+        }
+
+        [Test]
+        public void RemoveFromCollection_NotInCollection_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), new(Guid.NewGuid(), "Test release", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+
+            // Act
+            Result result = _releaseVariantService.RemoveFromCollection(user, releaseVariant);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
+        }
+
+        [Test]
+        public void RemoveFromCollection_WithInvalidUser_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.Empty, "", "", "not an email address", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), new(Guid.NewGuid(), "Test release", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+
+            // Act
+            Result result = _releaseVariantService.RemoveFromCollection(user, releaseVariant);
+
+            // Assert
+            Assert.That(result.Success, Is.False);
+        }
+
+        [Test]
+        public void RemoveFromCollection_WithInvalidReleaseVariant_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.Empty, new(Guid.NewGuid(), "", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "");
+
+            // Act
+            Result result = _releaseVariantService.RemoveFromCollection(user, releaseVariant);
+
+            // Assert
+            Assert.That(result.Success, Is.False);
+        }
+
+        [Test]
+        public void CheckIfInCollection_WithValidUserAndReleaseVariantAndInCollection_ReturnsTrue()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), new(Guid.NewGuid(), "Test release", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+
+            _releaseVariantDal.CheckIfInCollection(user.UserId, releaseVariant.ReleaseVariantId).Returns(DataResult<bool>.SuccessResult(true));
+
+            // Act
+            DataResult<bool> result = _releaseVariantService.CheckIfInCollection(user, releaseVariant);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Is.True);
+            });
+        }
+
+        [Test]
+        public void CheckIfInCollection_WithValidUserAndReleaseVariantAndNotInCollection_ReturnsFalse()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), new(Guid.NewGuid(), "Test release", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+            _releaseVariantDal.CheckIfInCollection(user.UserId, releaseVariant.ReleaseVariantId).Returns(DataResult<bool>.SuccessResult(false));
+
+            // Act
+            DataResult<bool> result = _releaseVariantService.CheckIfInCollection(user, releaseVariant);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Is.False);
+            });
+        }
+
+        [Test]
+        public void CheckIfInCollection_WithInvalidUser_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.Empty, "", "", "not an email address", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.NewGuid(), new(Guid.NewGuid(), "Test release", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "Location 1");
+
+            // Act
+            DataResult<bool> result = _releaseVariantService.CheckIfInCollection(user, releaseVariant);
+
+            // Assert
+            Assert.That(result.Success, Is.False);
+        }
+
+        [Test]
+        public void CheckIfInCollection_WithInvalidReleaseVariant_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            ReleaseVariant releaseVariant = new(Guid.Empty, new(Guid.NewGuid(), "", ReleaseType.Single), ReleaseFormat.CD, new DateOnly(2024, 4, 23), "");
+
+            // Act
+            DataResult<bool> result = _releaseVariantService.CheckIfInCollection(user, releaseVariant);
+
+            // Assert
+            Assert.That(result.Success, Is.False);
         }
     }
 }

@@ -1,26 +1,21 @@
 ﻿using RecordBox_Application.DataTransferObjects.User;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace RecordBox_Application.Mappers
+namespace RecordBox_Application.MapperExtensions
 {
-    public static class UserMapper
+    public static class UserMapperExtensions
     {
-        public static User ToDomain(UserDto dto)
+        public static User ToDomain(this UserDto dto)
         {
             return new User(dto.UserId, dto.FirstName, dto.LastName, dto.Email, dto.Role);
         }
 
-        public static User ToDomain(UserCollectionItemDto dto)
+        public static User ToDomain(this UserCollectionItemDto dto)
         {
             return new User(dto.UserId, dto.FirstName, dto.LastName, dto.Email, dto.Role);
         }
 
-        public static UserDto ToUserDTO(User user)
+        public static UserDto ToUserDTO(this User user)
         {
             return new UserDto()
             {
@@ -32,7 +27,7 @@ namespace RecordBox_Application.Mappers
             };
         }
 
-        public static UserCreationDto ToUserCreationDto(User user)
+        public static UserCreationDto ToUserCreationDto(this User user)
         {
             if (user.Password == null)
             {
@@ -48,7 +43,7 @@ namespace RecordBox_Application.Mappers
             };
         }
 
-        public static UpdateUserDto ToUpdateUserDto(User user)
+        public static UpdateUserDto ToUpdateUserDto(this User user)
         {
             return new UpdateUserDto()
             {

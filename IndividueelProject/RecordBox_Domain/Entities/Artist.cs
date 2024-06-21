@@ -18,8 +18,8 @@ namespace RecordBox_Domain.Entities
             Name = name;
             Description = description;
             ImageUrl = imageUrl;
-            _releasesAsMainArtist = new List<Release>();
-            _releasesAsFeaturedArtist = new List<Release>();
+            _releasesAsMainArtist = [];
+            _releasesAsFeaturedArtist = [];
         }
 
         public bool CanBeDeleted()

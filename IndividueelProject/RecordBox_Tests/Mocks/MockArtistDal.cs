@@ -1,11 +1,6 @@
 ﻿using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Tests.Mocks
 {
@@ -51,12 +46,6 @@ namespace RecordBox_Tests.Mocks
             return (Result)_results[nameof(Delete)];
         }
 
-        public DataResult<List<ArtistDto>> GetAll()
-        {
-            _isCalled[nameof(GetAll)] = true;
-            return (DataResult<List<ArtistDto>>)_results[nameof(GetAll)];
-        }
-
         public DataResult<ArtistDto?> GetById(Guid id)
         {
             _isCalled[nameof(GetById)] = true;
@@ -76,6 +65,13 @@ namespace RecordBox_Tests.Mocks
             _isCalled[nameof(Update)] = true;
             _parameters[nameof(Update)] = artist;
             return (Result)_results[nameof(Update)];
+        }
+
+        public DataResult<List<ArtistDto>> GetAll(ArtistFilterDto filterDto)
+        {
+            _isCalled[nameof(GetAll)] = true;
+            _parameters[nameof(GetAll)] = filterDto;
+            return (DataResult<List<ArtistDto>>)_results[nameof(GetAll)];
         }
     }
 }

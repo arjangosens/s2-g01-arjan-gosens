@@ -1,6 +1,6 @@
 ﻿using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
-using RecordBox_Application.Mappers;
+using RecordBox_Application.MapperExtensions;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
@@ -175,7 +175,7 @@ namespace RecordBox_Tests.Application.Services
             Assert.Multiple(() =>
             {
                 Assert.That(_artistDal.IsCalled(nameof(IArtistDal.Create)), Is.True);
-                Assert.That(_artistDal.GetParameters(nameof(IArtistDal.Create)), Is.EqualTo(ArtistMapper.ToArtistDTO(artist)));
+                Assert.That(_artistDal.GetParameters(nameof(IArtistDal.Create)), Is.EqualTo(artist.ToArtistDTO()));
                 Assert.That(result.Success, Is.True);
                 Assert.That(result.ErrorMessage, Is.Null);
             });
@@ -196,7 +196,7 @@ namespace RecordBox_Tests.Application.Services
             Assert.Multiple(() =>
             {
                 Assert.That(_artistDal.IsCalled(nameof(IArtistDal.Create)), Is.True);
-                Assert.That(_artistDal.GetParameters(nameof(IArtistDal.Create)), Is.EqualTo(ArtistMapper.ToArtistDTO(artist)));
+                Assert.That(_artistDal.GetParameters(nameof(IArtistDal.Create)), Is.EqualTo(artist.ToArtistDTO()));
                 Assert.That(result.Success, Is.False);
                 Assert.That(result.ErrorMessage, Is.EqualTo(errorMsg));
             });
@@ -216,7 +216,7 @@ namespace RecordBox_Tests.Application.Services
             Assert.Multiple(() =>
             {
                 Assert.That(_artistDal.IsCalled(nameof(IArtistDal.Update)), Is.True);
-                Assert.That(_artistDal.GetParameters(nameof(IArtistDal.Update)), Is.EqualTo(ArtistMapper.ToArtistDTO(artist)));
+                Assert.That(_artistDal.GetParameters(nameof(IArtistDal.Update)), Is.EqualTo(artist.ToArtistDTO()));
                 Assert.That(result.Success, Is.True);
                 Assert.That(result.ErrorMessage, Is.Null);
             });
@@ -237,7 +237,7 @@ namespace RecordBox_Tests.Application.Services
             Assert.Multiple(() =>
             {
                 Assert.That(_artistDal.IsCalled(nameof(IArtistDal.Update)), Is.True);
-                Assert.That(_artistDal.GetParameters(nameof(IArtistDal.Update)), Is.EqualTo(ArtistMapper.ToArtistDTO(artist)));
+                Assert.That(_artistDal.GetParameters(nameof(IArtistDal.Update)), Is.EqualTo(artist.ToArtistDTO()));
                 Assert.That(result.Success, Is.False);
                 Assert.That(result.ErrorMessage, Is.EqualTo(errorMsg));
             });

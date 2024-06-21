@@ -77,6 +77,69 @@ namespace RecordBox_Tests.Application.Services
         }
 
         [Test]
+        public void GetAll_NoUsersFound_ReturnsFailureResult()
+        {
+            // Arrange
+            _userDal.GetAll(Arg.Any<UserFilterDto>()).Returns(DataResult<List<UserCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
+
+            // Act
+            DataResult<List<User>> result = _userService.GetAll();
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+            });
+        }
+
+        [Test]
+        public void GetAll_WithValidUsers_ReturnsUsers()
+        {
+            // Arrange
+            List<UserCollectionItemDto> userCollectionItemDtos = new()
+            {
+                new UserCollectionItemDto { UserId = Guid.NewGuid(), Email = "john.doe@test.com", FirstName = "John", LastName = "Doe", Role = Role.Member},
+                new UserCollectionItemDto { UserId = Guid.NewGuid(), Email = "jane.doe@test.com", FirstName = "Jane", LastName = "Doe", Role = Role.Member}
+            };
+
+            _userDal.GetAll(Arg.Any<UserFilterDto>()).Returns(DataResult<List<UserCollectionItemDto>>.SuccessResult(userCollectionItemDtos));
+
+            // Act
+            DataResult<List<User>> result = _userService.GetAll();
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.Data, Is.Not.Null);
+                Assert.That(result.Data!, Has.Count.EqualTo(2));
+            });
+        }
+
+        [Test]
+        public void GetAll_WithInvalidUser_ReturnsFailureResult()
+        {
+            // Arrange
+            List<UserCollectionItemDto> userCollectionItemDtos = new()
+            {
+                new UserCollectionItemDto { UserId = Guid.Empty, Email = "", FirstName = "", LastName = "", Role = Role.Member},
+                new UserCollectionItemDto { UserId = Guid.NewGuid(), Email = "jane.doe@test.com", FirstName = "Jane", LastName = "Doe", Role = Role.Member}
+            };
+
+            _userDal.GetAll(Arg.Any<UserFilterDto>()).Returns(DataResult<List<UserCollectionItemDto>>.SuccessResult(userCollectionItemDtos));
+
+            // Act
+            DataResult<List<User>> result = _userService.GetAll();
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+            });
+        }
+
+        [Test]
         public void GetByEmail_ExistingEmail_ReturnsUser()
         {
             // Arrange
@@ -175,7 +238,7 @@ namespace RecordBox_Tests.Application.Services
         }
 
         [Test]
-        public void Login_WrongPassword_ReturnsFailureResult ()
+        public void Login_WrongPassword_ReturnsFailureResult()
         {
             // Arrange
             string email = "john.doe@test.com";
@@ -211,6 +274,100 @@ namespace RecordBox_Tests.Application.Services
             {
                 Assert.That(result.Success, Is.False);
                 Assert.That(result.ErrorMessage, Is.EqualTo("Invalid email or password"));
+            });
+        }
+
+        [Test]
+        public void UpdateRole_ValidUser_ReturnsSuccessResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            Role role = Role.Admin;
+
+            _userDal.Update(Arg.Any<UpdateUserDto>()).Returns(Result.SuccessResult());
+
+            // Act
+            Result result = _userService.UpdateRole(user, role);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
+        }
+
+        [Test]
+        public void UpdateRole_InvalidUser_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.Empty, "", "", "", Role.Member);
+            Role role = Role.Admin;
+
+            // Act
+            Result result = _userService.UpdateRole(user, role);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.Not.Null);
+            });
+        }
+
+        [Test]
+        public void UpdateRole_DalFailure_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member);
+            Role role = Role.Admin;
+
+            _userDal.Update(Arg.Any<UpdateUserDto>()).Returns(Result.FailureResult("Error"));
+
+            // Act
+            Result result = _userService.UpdateRole(user, role);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo("Error"));
+            });
+        }
+
+        [Test]
+        public void Update_ValidUser_ReturnsSuccessResult()
+        {
+            // Arrange
+            User user = new(Guid.NewGuid(), "John", "Doe", "john.doe@test.com", Role.Member, "qwerty123");
+
+            _userDal.Update(Arg.Any<UpdateUserDto>()).Returns(Result.SuccessResult());
+
+            // Act
+            Result result = _userService.Update(user);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+            });
+        }
+
+        [Test]
+        public void Update_InvalidUser_ReturnsFailureResult()
+        {
+            // Arrange
+            User user = new(Guid.Empty, "", "", "", Role.Member);
+
+            // Act
+            Result result = _userService.Update(user);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.Not.Null);
             });
         }
     }

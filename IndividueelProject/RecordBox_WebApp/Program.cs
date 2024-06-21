@@ -54,6 +54,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Artists}/{action=Index}/{id?}");
+    pattern: "{controller=Releases}/{action=Index}/{id?}");
 
 await app.RunAsync();

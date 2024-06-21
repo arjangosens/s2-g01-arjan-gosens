@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace RecordBox_WebApp.ViewModels.Artist
 {
@@ -18,6 +13,7 @@ namespace RecordBox_WebApp.ViewModels.Artist
 
         public string? Description { get; init; }
 
+        [Url(ErrorMessage = "Invalid URL")]
         public string? ImageUrl { get; init; }
     }
 }

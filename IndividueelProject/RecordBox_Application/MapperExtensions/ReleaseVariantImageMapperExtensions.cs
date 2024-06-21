@@ -1,16 +1,16 @@
 ﻿using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Domain.Entities;
 
-namespace RecordBox_Application.Mappers
+namespace RecordBox_Application.MapperExtensions
 {
-    public static class ReleaseVariantImageMapper
+    public static class ReleaseVariantImageMapperExtensions
     {
-        public static ReleaseVariantImage ToDomain(ReleaseVariantImageInfoDto dto)
+        public static ReleaseVariantImage ToDomain(this ReleaseVariantImageInfoDto dto)
         {
             return new ReleaseVariantImage(dto.RvImageId, dto.ReleaseVariantId, dto.Name, dto.IsThumbnail);
         }
 
-        public static ReleaseVariantImageInfoDto ToInfoDto(ReleaseVariantImage releaseVariantImage)
+        public static ReleaseVariantImageInfoDto ToInfoDto(this ReleaseVariantImage releaseVariantImage)
         {
             return new ReleaseVariantImageInfoDto()
             {
@@ -21,7 +21,7 @@ namespace RecordBox_Application.Mappers
             };
         }
 
-        public static ReleaseVariantImageCreationDto ToCreationDto(ReleaseVariantImage releaseVariantImage)
+        public static ReleaseVariantImageCreationDto ToCreationDto(this ReleaseVariantImage releaseVariantImage)
         {
             if (releaseVariantImage.Data == null)
             {
@@ -38,7 +38,7 @@ namespace RecordBox_Application.Mappers
             };
         }
 
-        public static ReleaseVariantImageUpdateDto ToUpdateDto(ReleaseVariantImage releaseVariantImage)
+        public static ReleaseVariantImageUpdateDto ToUpdateDto(this ReleaseVariantImage releaseVariantImage)
         {
             if (releaseVariantImage.Data == null)
             {

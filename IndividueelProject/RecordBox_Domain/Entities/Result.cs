@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace RecordBox_Domain.Entities
+﻿namespace RecordBox_Domain.Entities
 {
     public class Result
     {
@@ -13,7 +7,7 @@ namespace RecordBox_Domain.Entities
 
         public static Result SuccessResult()
         {
-            return new Result { Success = true};
+            return new Result { Success = true };
         }
 
         public static Result FailureResult(string errorMessage)
