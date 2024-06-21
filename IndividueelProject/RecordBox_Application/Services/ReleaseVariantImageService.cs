@@ -1,13 +1,9 @@
 ﻿using RecordBox_Application.DataTransferObjects.ReleaseVariantImage;
 using RecordBox_Application.Interfaces;
-using RecordBox_Application.Mappers;
+using RecordBox_Application.MapperExtensions;
+using RecordBox_Application.Utilities;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Application.Services
 {
@@ -30,10 +26,10 @@ namespace RecordBox_Application.Services
             DataResult<ReleaseVariantImage?> result;
             DataResult<ReleaseVariantImageInfoDto?> releaseVariantImageInfoDto = _releaseVariantImageDal.GetInfoById(rvImageId);
 
-            if (releaseVariantImageInfoDto.Success && releaseVariantImageInfoDto.Data != null)
+            if (releaseVariantImageInfoDto.IsSuccessWithData())
             {
-                ReleaseVariantImage? releaseVariantImage = ReleaseVariantImageMapper.ToDomain(releaseVariantImageInfoDto.Data);
-                result = DataResult<ReleaseVariantImage?>.SuccessResult(releaseVariantImage);
+                ReleaseVariantImage? releaseVariantImage = releaseVariantImageInfoDto.Data!.ToDomain();
+                result = ValidationUtils.ValidateRVImage(releaseVariantImage).ToDataResult(releaseVariantImage);
             }
             else
             {

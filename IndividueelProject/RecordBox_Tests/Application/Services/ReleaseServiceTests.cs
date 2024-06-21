@@ -1,10 +1,10 @@
 ﻿using NSubstitute;
 using RecordBox_Application.DataTransferObjects.Artist;
+using RecordBox_Application.DataTransferObjects.Common;
 using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Application.DataTransferObjects.ReleaseArtist;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Domain;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
 
@@ -28,7 +28,9 @@ namespace RecordBox_Tests.Application.Services
         public void GetAll_NoReleases_ReturnsNotFoundFailureResult()
         {
             // Arrange
-            _releaseDal.GetAll().Returns(DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
+            ReleaseFilterDto filterDto = new();
+            PaginationDto paginationDto = new();
+            _releaseDal.GetAll(filterDto, paginationDto).Returns(DataResult<List<ReleaseCollectionItemDto>>.FailureResult(ErrorMessage.NotFound));
 
             // Act
             DataResult<List<Release>> result = _releaseService.GetAll();
@@ -46,13 +48,15 @@ namespace RecordBox_Tests.Application.Services
         public void GetAll_WithExistingReleases_ReturnsReleases()
         {
             // Arrange
+            ReleaseFilterDto filterDto = new();
+            PaginationDto paginationDto = new();
             List<ReleaseCollectionItemDto> releaseDtos =
             [
                 new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 1", ReleaseType = ReleaseType.Single },
                 new ReleaseCollectionItemDto { ReleaseId = Guid.NewGuid(), Name = "Release 2", ReleaseType = ReleaseType.Album }
             ];
 
-            _releaseDal.GetAll().Returns(DataResult<List<ReleaseCollectionItemDto>>.SuccessResult(releaseDtos));
+            _releaseDal.GetAll(filterDto, paginationDto).Returns(DataResult<List<ReleaseCollectionItemDto>>.SuccessResult(releaseDtos));
 
             // Act
             DataResult<List<Release>> result = _releaseService.GetAll();
@@ -63,6 +67,48 @@ namespace RecordBox_Tests.Application.Services
                 Assert.That(result.Success, Is.True);
                 Assert.That(result.ErrorMessage, Is.Null);
                 Assert.That(result.Data, Has.Count.EqualTo(2));
+            });
+        }
+
+        [Test]
+        public void GetAllPaginationInfo_ReturnsPaginationInfo()
+        {
+            // Arrange
+            ReleaseFilterDto filterDto = new();
+            int itemsPerPage = 20;
+            _releaseDal.GetAllCount(filterDto).Returns(DataResult<int>.SuccessResult(100));
+
+            // Act
+            DataResult<Pagination> result = _releaseService.GetAllPaginationInfo();
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.True);
+                Assert.That(result.ErrorMessage, Is.Null);
+                Assert.That(result.Data, Is.Not.Null);
+                Assert.That(result.Data!.TotalItems, Is.EqualTo(100));
+                Assert.That(result.Data.ItemsPerPage, Is.EqualTo(itemsPerPage));
+                Assert.That(result.Data.TotalPages, Is.EqualTo(5));
+            });
+        }
+
+        [Test]
+        public void GetAllPaginationInfo_Failure_ReturnsFailureResult()
+        {
+            // Arrange
+            ReleaseFilterDto filterDto = new();
+            _releaseDal.GetAllCount(filterDto).Returns(DataResult<int>.FailureResult(ErrorMessage.NotFound));
+
+            // Act
+            DataResult<Pagination> result = _releaseService.GetAllPaginationInfo();
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Success, Is.False);
+                Assert.That(result.ErrorMessage, Is.EqualTo(ErrorMessage.NotFound));
+                Assert.That(result.Data, Is.Null);
             });
         }
 

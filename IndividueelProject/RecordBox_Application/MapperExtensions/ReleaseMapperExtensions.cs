@@ -1,18 +1,11 @@
-﻿using RecordBox_Application.DataTransferObjects.Artist;
-using RecordBox_Application.DataTransferObjects.Release;
+﻿using RecordBox_Application.DataTransferObjects.Release;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml.Linq;
 
-namespace RecordBox_Application.Mappers
+namespace RecordBox_Application.MapperExtensions
 {
-    public static class ReleaseMapper
+    public static class ReleaseMapperExtensions
     {
-        public static Release ToDomain(ReleaseCollectionItemDto releaseDTO)
+        public static Release ToDomain(this ReleaseCollectionItemDto releaseDTO)
         {
             Release release = new Release(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType)
             {
@@ -22,7 +15,7 @@ namespace RecordBox_Application.Mappers
             return release;
         }
 
-        public static Release ToDomain(ReleaseDto releaseDTO)
+        public static Release ToDomain(this ReleaseDto releaseDTO)
         {
             Release release = new Release(releaseDTO.ReleaseId, releaseDTO.Name, releaseDTO.ReleaseType)
             {
@@ -39,7 +32,7 @@ namespace RecordBox_Application.Mappers
             return release;
         }
 
-        public static ReleaseCreationDto ToReleaseCreationDTO(Release release, Guid artistId)
+        public static ReleaseCreationDto ToReleaseCreationDTO(this Release release, Guid artistId)
         {
             string? songs = null;
 
@@ -61,7 +54,7 @@ namespace RecordBox_Application.Mappers
             };
         }
 
-        public static ReleaseDto ToReleaseDTO(Release release)
+        public static ReleaseDto ToReleaseDTO(this Release release)
         {
             return new ReleaseDto()
             {

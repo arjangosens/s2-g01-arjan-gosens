@@ -1,16 +1,34 @@
-﻿using RecordBox_Domain;
-using RecordBox_Domain.Entities;
+﻿using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Tests.Domain
 {
     public class ReleaseTests
     {
+        [Test]
+        public void Constructor_SetsProperties()
+        {
+            // Arrange
+            Guid releaseId = Guid.NewGuid();
+            string name = "Test release";
+            ReleaseType releaseType = ReleaseType.Single;
+
+            // Act
+            Release release = new(releaseId, name, releaseType);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(release.ReleaseId, Is.EqualTo(releaseId));
+                Assert.That(release.Name, Is.EqualTo(name));
+                Assert.That(release.ReleaseType, Is.EqualTo(releaseType));
+                Assert.That(release.Songs, Is.Empty);
+                Assert.That(release.MainArtists, Is.Empty);
+                Assert.That(release.FeaturedArtists, Is.Empty);
+                Assert.That(release.Variants, Is.Empty);
+            });
+        }
+
         [Test]
         public void AddSong_WithUniqueName_AddsSong()
         {
@@ -42,7 +60,7 @@ namespace RecordBox_Tests.Domain
             Assert.Multiple(() =>
             {
 
-                Assert.That(release.Songs.Count, Is.EqualTo(1));
+                Assert.That(release.Songs, Has.Count.EqualTo(1));
                 Assert.That(result.Success, Is.False);
                 Assert.That(result.ErrorMessage, Is.EqualTo("Song already exists in release"));
             });

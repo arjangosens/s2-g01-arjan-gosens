@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using RecordBox_Domain.Enums;
 
 namespace RecordBox_WebApp.Handlers
 {
@@ -29,10 +30,22 @@ namespace RecordBox_WebApp.Handlers
             _controller.TempData["ToastMessage"] = message;
         }
 
-        public void ShowErrorToast(string message)
+        public void ShowErrorToast(string? message = null)
         {
             _controller.TempData["ToastType"] = "error";
-            _controller.TempData["ToastMessage"] = message;
+            _controller.TempData["ToastMessage"] = message ?? ErrorMessage.GenericError;
+        }
+
+        public void ShowSuccessOrErrorToast(bool isSuccess, string successMessage, string? errorMessage = null)
+        {
+            if (isSuccess)
+            {
+                ShowSuccessToast(successMessage);
+            }
+            else
+            {
+                ShowErrorToast(errorMessage ?? ErrorMessage.GenericError);
+            }
         }
     }
 }

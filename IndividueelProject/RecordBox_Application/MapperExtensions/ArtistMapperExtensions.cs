@@ -1,21 +1,16 @@
 ﻿using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace RecordBox_Application.Mappers
+namespace RecordBox_Application.MapperExtensions
 {
-    public static class ArtistMapper
+    public static class ArtistMapperExtensions
     {
-        public static Artist ToDomain(ArtistDto artistDTO)
+        public static Artist ToDomain(this ArtistDto artistDTO)
         {
             return new Artist(artistDTO.ArtistId, artistDTO.Name, artistDTO.Description, artistDTO.ImageUrl);
         }
 
-        public static ArtistDto ToArtistDTO(Artist artist)
+        public static ArtistDto ToArtistDTO(this Artist artist)
         {
             return new ArtistDto()
             {

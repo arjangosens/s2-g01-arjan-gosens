@@ -1,16 +1,10 @@
 ﻿using Microsoft.Data.SqlClient;
-using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.DataTransferObjects.User;
 using RecordBox_Application.Interfaces;
-using RecordBox_Domain;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_Persistence
 {
@@ -234,14 +228,6 @@ namespace RecordBox_Persistence
                 Email = reader.GetString("Email"),
                 Role = (Role)reader.GetInt32("Role")
             };
-        }
-
-        private static void AddSqlParameterIfExists(SqlCommand command, string parameterName, object? value)
-        {
-            if (value != null && value.ToString() != "")
-            {
-                command.Parameters.Add(new SqlParameter(parameterName, value));
-            }
         }
     }
 }

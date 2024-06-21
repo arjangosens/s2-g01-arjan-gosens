@@ -1,0 +1,11 @@
+﻿using RecordBox_Domain.Enums;
+
+namespace RecordBox_Application.DataTransferObjects.Artist
+{
+    public record ArtistFilterDto
+    {
+        public string? Name { get; init; }
+        public ArtistSortField SortField { get; init; } = ArtistSortField.Name;
+        public bool SortOrderAsc { get; init; } = true;
+    }
+}

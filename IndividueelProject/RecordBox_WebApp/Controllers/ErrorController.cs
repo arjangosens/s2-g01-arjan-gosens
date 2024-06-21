@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Filters;
 using RecordBox_WebApp.ViewModels.Error;
 
 namespace RecordBox_WebApp.Controllers
@@ -18,27 +19,18 @@ namespace RecordBox_WebApp.Controllers
 
         public IActionResult BadRequestError()
         {
-            return View();
+            return View("BadRequest");
         }
 
+        [ValidateModelState]
         public IActionResult ServerError(string? message)
         {
-            IActionResult actionResult;
-            if (!ModelState.IsValid)
+            ServerErrorVM serverErrorVM = new()
             {
-                actionResult = BadRequestError();
-            }
-            else
-            {
-                ServerErrorVM serverErrorVM = new()
-                {
-                    Message = message ?? ErrorMessage.GenericError
-                };
+                Message = message ?? ErrorMessage.GenericError
+            };
 
-                actionResult = View(serverErrorVM);
-            }
-
-            return actionResult;
+            return View(serverErrorVM);
         }
     }
 }

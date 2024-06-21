@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
-using RecordBox_Domain;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
 using RecordBox_WebApp.Handlers;
@@ -35,14 +34,14 @@ namespace RecordBox_WebApp.Controllers
             IActionResult actionResult = RedirectToAction("PageNotFound", "Error");
             DataResult<ReleaseVariant?> releaseVariantResult = _releaseVariantService.GetById(id, includeImages: true);
 
-            if (releaseVariantResult.Success && releaseVariantResult.Data != null)
+            if (releaseVariantResult.IsSuccessWithData())
             {
-                ReleaseVariant releaseVariant = releaseVariantResult.Data;
+                ReleaseVariant releaseVariant = releaseVariantResult.Data!;
                 DataResult<Release?> getReleaseByIdResult = _releaseService.GetById(releaseVariant.Release.ReleaseId);
 
-                if (getReleaseByIdResult.Success && getReleaseByIdResult.Data != null)
+                if (getReleaseByIdResult.IsSuccessWithData())
                 {
-                    Release release = getReleaseByIdResult.Data;
+                    Release release = getReleaseByIdResult.Data!;
                     ReleaseItemVM releaseVM = new()
                     {
                         ReleaseId = release.ReleaseId,
@@ -53,26 +52,7 @@ namespace RecordBox_WebApp.Controllers
 
                     };
 
-                    List<ReleaseVariantImageVM> rvImageVMs = [];
-
-                    Guid? ThumbnailId = null;
-                    foreach (ReleaseVariantImage rvImage in releaseVariant.Images)
-                    {
-                        ReleaseVariantImageVM rvImageVM = new()
-                        {
-                            RvImageId = rvImage.RvImageId,
-                            ReleaseVariantId = releaseVariant.ReleaseVariantId,
-                            Name = rvImage.Name,
-                            IsThumbnail = rvImage.IsThumbnail
-                        };
-
-                        if (rvImage.IsThumbnail)
-                        {
-                            ThumbnailId = rvImage.RvImageId;
-                        }
-
-                        rvImageVMs.Add(rvImageVM);
-                    }
+                    List<ReleaseVariantImageVM> rvImageVMs = GetImageVMsOfReleaseVariant(releaseVariant, out Guid? thumbnailId);
 
                     bool? isInUserCollection = null;
                     if (loggedInUser != null)
@@ -97,7 +77,7 @@ namespace RecordBox_WebApp.Controllers
                         Rpm = releaseVariant.Rpm,
                         Is180Gram = releaseVariant.Is180Gram,
                         Images = rvImageVMs,
-                        ThumbnailId = ThumbnailId,
+                        ThumbnailId = thumbnailId,
                         IsInUserCollection = isInUserCollection,
                         LoggedInUser = _authHandler.GetLoggedInUserVM()
                     };
@@ -107,7 +87,7 @@ namespace RecordBox_WebApp.Controllers
             }
             else if (releaseVariantResult.ErrorMessage != ErrorMessage.NotFound)
             {
-                _notificationHandler.ShowErrorToast(releaseVariantResult.ErrorMessage ?? ErrorMessage.GenericError);
+                _notificationHandler.ShowErrorToast(releaseVariantResult.ErrorMessage);
             }
 
             return actionResult;
@@ -250,6 +230,31 @@ namespace RecordBox_WebApp.Controllers
             }
 
             return actionResult;
+        }
+
+        private static List<ReleaseVariantImageVM> GetImageVMsOfReleaseVariant(ReleaseVariant releaseVariant, out Guid? thumbnailId)
+        {
+            List<ReleaseVariantImageVM> rvImageVMs = [];
+            thumbnailId = null;
+            foreach (ReleaseVariantImage rvImage in releaseVariant.Images)
+            {
+                ReleaseVariantImageVM rvImageVM = new()
+                {
+                    RvImageId = rvImage.RvImageId,
+                    ReleaseVariantId = releaseVariant.ReleaseVariantId,
+                    Name = rvImage.Name,
+                    IsThumbnail = rvImage.IsThumbnail
+                };
+
+                rvImageVMs.Add(rvImageVM);
+
+                if (rvImage.IsThumbnail)
+                {
+                    thumbnailId = rvImage.RvImageId;
+                }
+            }
+
+            return rvImageVMs;
         }
     }
 }

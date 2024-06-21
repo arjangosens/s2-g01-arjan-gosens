@@ -30,6 +30,7 @@
             <div class="mb-3">
                 <label asp-for="ImageUrl" class="form-label">Image URL</label>
                 <input asp-for="ImageUrl" placeholder="https://www.example.com/image.jpg" type="text" class="form-control" />
+                <span asp-validation-for="ImageUrl" class="text-danger"></span>
             </div>
 
             <input type="submit" value="Submit" class="btn btn-primary" />

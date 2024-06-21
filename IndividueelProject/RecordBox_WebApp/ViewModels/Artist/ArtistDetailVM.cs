@@ -1,10 +1,5 @@
 ﻿using RecordBox_WebApp.ViewModels.Release;
 using RecordBox_WebApp.ViewModels.User;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RecordBox_WebApp.ViewModels.Artist
 {

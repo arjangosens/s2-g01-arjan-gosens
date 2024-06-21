@@ -1,14 +1,13 @@
-﻿using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecordBox_Application.Interfaces;
 using RecordBox_Application.Services;
 using RecordBox_Domain.Entities;
 using RecordBox_Domain.Enums;
+using RecordBox_WebApp.Extensions;
+using RecordBox_WebApp.Filters;
 using RecordBox_WebApp.Handlers;
 using RecordBox_WebApp.ViewModels.User;
-using System.Security.Claims;
 
 namespace RecordBox_WebApp.Controllers
 {
@@ -40,7 +39,7 @@ namespace RecordBox_WebApp.Controllers
             if (ModelState.IsValid)
             {
                 DataResult<User?> existingUserResult = _userService.GetByEmail(model.Email!);
-                if (existingUserResult.Data == null)
+                if (!existingUserResult.IsSuccessWithData())
                 {
                     User user = new(Guid.NewGuid(), model.FirstName!, model.LastName!, model.Email!, Role.Member, model.Password!);
                     Result registerResult = _userService.Register(user);
@@ -64,27 +63,20 @@ namespace RecordBox_WebApp.Controllers
             return actionResult;
         }
 
+        [ValidateModelState]
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
-            IActionResult actionResult = RedirectToAction("BadRequestError", "Error");
-
-            if (ModelState.IsValid)
+            LoginUserVM loginUserVM = new()
             {
-                LoginUserVM loginUserVM = new()
-                {
-                    ReturnUrl = returnUrl
-                };
+                ReturnUrl = returnUrl
+            };
 
-                if (returnUrl != null)
-                {
-                    _notificationHandler.ShowInfoToast("You must be logged in to do this");
-                }
-
-                actionResult = View(loginUserVM);
+            if (returnUrl != null)
+            {
+                _notificationHandler.ShowInfoToast("You must be logged in to do this");
             }
-
-            return actionResult;
+            return View(loginUserVM);
         }
 
         [HttpPost]
@@ -111,15 +103,7 @@ namespace RecordBox_WebApp.Controllers
             {
                 await _authHandler.SignIn(loggedInUser);
                 _notificationHandler.ShowSuccessToast($"Logged in as {loggedInUser.FirstName} {loggedInUser.LastName}");
-
-                if (!string.IsNullOrEmpty(model.ReturnUrl))
-                {
-                    actionResult = Redirect(model.ReturnUrl);
-                }
-                else
-                {
-                    actionResult = RedirectToAction("Index", "Artists");
-                }
+                actionResult = this.TryRedirectToReturnUrl(model.ReturnUrl, RedirectToAction("Index", "Releases"));
             }
             else
             {
@@ -135,7 +119,7 @@ namespace RecordBox_WebApp.Controllers
         {
             await _authHandler.SignOut();
             _notificationHandler.ShowSuccessToast("Logged out");
-            return RedirectToAction("Index", "Artists");
+            return RedirectToAction("Index", "Releases");
         }
     }
 }

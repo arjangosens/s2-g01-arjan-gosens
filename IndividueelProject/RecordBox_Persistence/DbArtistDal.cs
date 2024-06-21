@@ -1,15 +1,10 @@
 ﻿using Microsoft.Data.SqlClient;
 using RecordBox_Application.DataTransferObjects.Artist;
 using RecordBox_Application.Interfaces;
-using RecordBox_Domain;
 using RecordBox_Domain.Entities;
-using System;
-using System.Collections.Generic;
+using RecordBox_Domain.Enums;
 using System.Data;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
-using System.Xml;
 
 namespace RecordBox_Persistence
 {
@@ -76,7 +71,7 @@ namespace RecordBox_Persistence
             return result;
         }
 
-        public DataResult<List<ArtistDto>> GetAll()
+        public DataResult<List<ArtistDto>> GetAll(ArtistFilterDto filterDto)
         {
             DataResult<List<ArtistDto>> result;
             try
@@ -87,6 +82,13 @@ namespace RecordBox_Persistence
                 {
                     CommandType = CommandType.StoredProcedure
                 };
+
+                string sortField = filterDto.SortField.ToString() ?? ArtistSortField.Name.ToString();
+                string sortOrder = filterDto.SortOrderAsc ? "ASC" : "DESC";
+
+                AddSqlParameterIfExists(command, "@Name", filterDto.Name);
+                AddSqlParameterIfExists(command, "@SortField", sortField);
+                AddSqlParameterIfExists(command, "@SortOrder", sortOrder);
 
                 using SqlDataReader reader = command.ExecuteReader();
                 List<ArtistDto> artists = [];
@@ -178,7 +180,8 @@ namespace RecordBox_Persistence
 
                 result = GetListDataResult(artists);
 
-            } catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 result = DataResult<List<ArtistDto>>.FailureResult(ex.Message);
             }
@@ -210,9 +213,10 @@ namespace RecordBox_Persistence
 
                 result = Result.SuccessResult();
 
-            } catch (Exception ex)
+            }
+            catch (Exception ex)
             {
-                   result = Result.FailureResult(ex.Message);
+                result = Result.FailureResult(ex.Message);
             }
 
             return result;
